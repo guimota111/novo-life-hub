@@ -7,6 +7,7 @@ import {
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Wind, Play, Pause, RotateCcw, Plus, Minus, Check, Trash2 } from 'lucide-react';
+import { Panel, PanelTitle, Seg, StatTile, Field, Button, Empty, Tag } from '@/components/ui';
 
 interface MeditationSession {
   id: string;
@@ -116,7 +117,7 @@ export default function MeditacaoPage() {
   const canSave = useTimer ? timerSeconds >= 30 && !timerRunning : manualMinutes >= 1;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
 
       {/* Stats strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -125,95 +126,86 @@ export default function MeditacaoPage() {
           { label: 'Minutos este mês', value: fmtMin(totalThisMonth) },
           { label: 'Total de sessões', value: String(sessions.length) },
         ].map(item => (
-          <div key={item.label} className="rounded-2xl border border-white/5 bg-slate-900/40 p-4">
-            <p className="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-600">{item.label}</p>
-            <p className="text-xl font-bold text-white">{item.value}</p>
-          </div>
+          <StatTile key={item.label} label={item.label} value={item.value} />
         ))}
       </div>
 
       {/* Timer / Entry card */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+      <Panel>
+        <PanelTitle icon={Wind} right={
+          useTimer && timerSeconds > 0
+            ? <Tag tone={timerRunning ? 'done' : 'part'}>{timerRunning ? 'Meditando' : 'Pausado'}</Tag>
+            : undefined
+        }>
+          Nova sessão
+        </PanelTitle>
+
         {/* Mode toggle */}
-        <div className="mb-6 flex gap-1 rounded-2xl border border-white/5 bg-slate-900/40 p-1">
-          <button
-            onClick={() => setUseTimer(true)}
-            className={`flex-1 rounded-xl py-2 text-xs font-medium transition ${
-              useTimer ? 'bg-teal-500/20 text-teal-300' : 'text-slate-500 hover:text-slate-300'
-            }`}
-          >
-            Timer
-          </button>
-          <button
-            onClick={() => setUseTimer(false)}
-            className={`flex-1 rounded-xl py-2 text-xs font-medium transition ${
-              !useTimer ? 'bg-teal-500/20 text-teal-300' : 'text-slate-500 hover:text-slate-300'
-            }`}
-          >
-            Manual
-          </button>
-        </div>
+        <Seg<'timer' | 'manual'>
+          grow
+          className="mb-6"
+          value={useTimer ? 'timer' : 'manual'}
+          onChange={v => setUseTimer(v === 'timer')}
+          options={[{ value: 'timer', label: 'Timer' }, { value: 'manual', label: 'Manual' }]}
+        />
 
         {useTimer ? (
           <div className="flex flex-col items-center gap-6">
-            <div className={`text-6xl font-mono font-bold tabular-nums transition-colors ${
-              timerRunning ? 'text-teal-300' : timerSeconds > 0 ? 'text-white' : 'text-slate-600'
+            <div className={`num text-6xl leading-none transition-colors ${
+              timerRunning ? 'text-done' : timerSeconds > 0 ? 'text-ink' : 'text-ink-3'
             }`}>
               {timerMM}:{timerSS}
             </div>
             <div className="flex gap-3">
-              <button
+              <Button
+                variant={timerRunning ? 'outline' : 'solid'}
                 onClick={() => setTimerRunning(r => !r)}
-                className={`flex items-center gap-2 rounded-2xl border px-6 py-3 text-sm font-semibold transition ${
-                  timerRunning
-                    ? 'border-amber-500/30 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'
-                    : 'border-teal-500/30 bg-teal-500/20 text-teal-300 hover:bg-teal-500/30'
-                }`}
+                className="px-6 py-3"
               >
                 {timerRunning
                   ? <><Pause size={16} /> Pausar</>
                   : <><Play size={16} /> {timerSeconds > 0 ? 'Retomar' : 'Iniciar'}</>
                 }
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => { setTimerRunning(false); setTimerSeconds(0); }}
-                className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-400 transition hover:border-white/20 hover:text-white"
+                className="px-4 py-3"
+                aria-label="Zerar"
               >
                 <RotateCcw size={14} />
-              </button>
+              </Button>
             </div>
             {timerSeconds > 0 && !timerRunning && (
-              <p className="text-sm text-teal-300/70">{durationMinutes} min registrados</p>
+              <p className="label-muted">{durationMinutes} min registrados</p>
             )}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-5">
-              <button
+              <Button
                 onClick={() => setManualMinutes(m => Math.max(1, m - 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/60 text-slate-400 transition hover:border-teal-500/30 hover:text-teal-300"
+                className="h-11 w-11 p-0"
+                aria-label="Menos um minuto"
               >
                 <Minus size={16} />
-              </button>
-              <span className="min-w-[80px] text-center text-5xl font-bold text-white tabular-nums">{manualMinutes}</span>
-              <button
+              </Button>
+              <span className="num min-w-[80px] text-center text-5xl leading-none text-ink">{manualMinutes}</span>
+              <Button
                 onClick={() => setManualMinutes(m => m + 1)}
-                className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/60 text-slate-400 transition hover:border-teal-500/30 hover:text-teal-300"
+                className="h-11 w-11 p-0"
+                aria-label="Mais um minuto"
               >
                 <Plus size={16} />
-              </button>
+              </Button>
             </div>
-            <p className="text-sm text-slate-500">minutos</p>
+            <p className="label-muted">minutos</p>
             <div className="flex flex-wrap justify-center gap-2">
               {[5, 10, 15, 20, 30].map(m => (
                 <button
                   key={m}
+                  type="button"
                   onClick={() => setManualMinutes(m)}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-                    manualMinutes === m
-                      ? 'border-teal-500/40 bg-teal-500/20 text-teal-300'
-                      : 'border-white/10 bg-slate-900/40 text-slate-400 hover:border-teal-500/30 hover:text-teal-300'
-                  }`}
+                  className={manualMinutes === m ? 'tag-solid px-2.5 py-1.5' : 'tag px-2.5 py-1.5 hover:bg-paper-2'}
                 >
                   {m}min
                 </button>
@@ -223,75 +215,72 @@ export default function MeditacaoPage() {
         )}
 
         {/* Save section */}
-        <div className="mt-6 space-y-4 border-t border-white/10 pt-6">
+        <div className="rule mt-6 space-y-4 pt-5">
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-400">Data</label>
+            <Field label="Data">
               <input
                 type="date"
                 value={ssDate}
                 onChange={e => setSsDate(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 outline-none transition focus:border-teal-500/50"
+                className="input"
               />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-400">Duração</label>
-              <div className="flex h-[42px] items-center rounded-xl border border-white/10 bg-white/5 px-3">
-                <span className="text-sm font-semibold text-teal-300">{durationMinutes} min</span>
+            </Field>
+            <Field label="Duração">
+              <div className="inset flex h-[42px] items-center">
+                <span className="num text-sm text-ink">{durationMinutes} min</span>
               </div>
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Observações (opcional)</label>
+          <Field label="Observações (opcional)">
             <input
               value={ssNotes}
               onChange={e => setSsNotes(e.target.value)}
               placeholder="Como foi a sessão?"
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-teal-500/50"
+              className="input"
             />
-          </div>
+          </Field>
 
-          <button
+          <Button
+            variant="solid"
             onClick={handleSave}
             disabled={saving || !canSave}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-teal-500/30 bg-teal-500/15 py-3 text-sm font-semibold text-teal-300 transition hover:bg-teal-500/25 disabled:opacity-40"
+            className="w-full py-3"
           >
             {saving ? 'Salvando...' : <><Check size={16} /> Salvar sessão</>}
-          </button>
+          </Button>
           {useTimer && timerSeconds < 30 && timerSeconds > 0 && (
-            <p className="text-center text-xs text-slate-600">Mínimo de 30 segundos para salvar</p>
+            <p className="text-center text-[11px] text-ink-3">Mínimo de 30 segundos para salvar</p>
           )}
         </div>
-      </div>
+      </Panel>
 
       {/* History */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-        <p className="mb-4 text-xs font-medium uppercase tracking-widest text-slate-500">Histórico</p>
+      <Panel>
+        <PanelTitle right={`${sessions.length} registro${sessions.length === 1 ? '' : 's'}`}>Histórico</PanelTitle>
         {loading ? (
-          <p className="text-center text-sm text-slate-600">Carregando...</p>
+          <p className="py-4 text-center text-sm text-ink-3">Carregando...</p>
         ) : sessions.length === 0 ? (
-          <div className="py-8 text-center">
-            <Wind size={32} className="mx-auto mb-3 text-slate-700" />
-            <p className="text-sm text-slate-600">Nenhuma sessão registrada ainda.</p>
-          </div>
+          <Empty>Nenhuma sessão registrada ainda.</Empty>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y divide-rule-soft">
             {[...sessions]
               .sort((a, b) => b.date.localeCompare(a.date))
               .map(s => (
-                <div key={s.id} className="flex items-center gap-3 rounded-2xl border border-white/5 bg-slate-900/30 px-4 py-3">
-                  <Wind size={14} className="shrink-0 text-teal-400" />
+                <div key={s.id} className="flex items-center gap-3 py-2.5">
+                  <Wind size={14} className="shrink-0 text-ink" strokeWidth={2.4} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-white">{fmtMin(s.durationMinutes)}</p>
-                    {s.notes && <p className="truncate text-xs text-slate-500">{s.notes}</p>}
+                    <p className="num text-sm text-ink">{fmtMin(s.durationMinutes)}</p>
+                    {s.notes && <p className="truncate text-xs text-ink-2">{s.notes}</p>}
                   </div>
-                  <p className="shrink-0 text-xs text-slate-400">
+                  <p className="shrink-0 font-mono text-[11px] font-semibold text-ink-2">
                     {new Date(s.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
                   </p>
                   <button
+                    type="button"
                     onClick={() => handleDelete(s.id)}
-                    className="shrink-0 text-slate-700 transition hover:text-red-400"
+                    aria-label="Apagar sessão"
+                    className="shrink-0 p-1 text-ink-3 transition-colors hover:text-low"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -299,7 +288,7 @@ export default function MeditacaoPage() {
               ))}
           </div>
         )}
-      </div>
+      </Panel>
 
     </div>
   );

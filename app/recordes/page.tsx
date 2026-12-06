@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import Sidebar from '@/components/Sidebar';
+import AppShell from '@/components/AppShell';
+import { Tag, StatTile, cx } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePush } from '@/contexts/PushContext';
 import { db } from '@/lib/firebase';
@@ -174,27 +175,12 @@ const TROPHIES: TrophyDef[] = [
   { key: 'el_campeon',         nome: 'El Campeón',          req: 'Desbloqueie 50 troféus',                             cat: 'Meta',       icon: Crown,        canCheck: true  },
 ];
 
-const CAT_STYLE: Record<string, { border: string; bg: string; text: string; iconBg: string }> = {
-  'Hidratação': { border: 'border-blue-500/25',    bg: 'bg-blue-500/10',    text: 'text-blue-300',    iconBg: 'bg-blue-500/20'    },
-  'Passos':     { border: 'border-emerald-500/25', bg: 'bg-emerald-500/10', text: 'text-emerald-300', iconBg: 'bg-emerald-500/20' },
-  'Exercícios': { border: 'border-pink-500/25',    bg: 'bg-pink-500/10',    text: 'text-pink-300',    iconBg: 'bg-pink-500/20'    },
-  'Leitura':    { border: 'border-amber-500/25',   bg: 'bg-amber-500/10',   text: 'text-amber-300',   iconBg: 'bg-amber-500/20'   },
-  'Estudo':     { border: 'border-violet-500/25',  bg: 'bg-violet-500/10',  text: 'text-violet-300',  iconBg: 'bg-violet-500/20'  },
-  'Meditação':  { border: 'border-teal-500/25',    bg: 'bg-teal-500/10',    text: 'text-teal-300',    iconBg: 'bg-teal-500/20'    },
-  'Filmes':     { border: 'border-orange-500/25',  bg: 'bg-orange-500/10',  text: 'text-orange-300',  iconBg: 'bg-orange-500/20'  },
-  'Creatina':   { border: 'border-cyan-500/25',    bg: 'bg-cyan-500/10',    text: 'text-cyan-300',    iconBg: 'bg-cyan-500/20'    },
-  'Geral':      { border: 'border-yellow-500/25',  bg: 'bg-yellow-500/10',  text: 'text-yellow-300',  iconBg: 'bg-yellow-500/20'  },
-  'Combo':      { border: 'border-rose-500/25',    bg: 'bg-rose-500/10',    text: 'text-rose-300',    iconBg: 'bg-rose-500/20'    },
-  'Meta':       { border: 'border-purple-500/25',  bg: 'bg-purple-500/10',  text: 'text-purple-300',  iconBg: 'bg-purple-500/20'  },
-};
-
 // ── Record row definitions ────────────────────────────────────────────────────
 
 interface RecordRow {
   id: string;
   label: string;
   icon: LucideIcon;
-  cor: string;
   day:   (r: Records) => string;
   week:  (r: Records) => string | null;
   month: (r: Records) => string | null;
@@ -203,61 +189,61 @@ interface RecordRow {
 
 const RECORD_ROWS: RecordRow[] = [
   {
-    id: 'passos', label: 'Passos', icon: Footprints, cor: 'text-emerald-400',
+    id: 'passos', label: 'Passos', icon: Footprints,
     day:   r => fmtSteps(r.steps_day),
     week:  r => fmtSteps(r.steps_week),
     month: r => fmtSteps(r.steps_month),
   },
   {
-    id: 'distancia', label: 'Distância', icon: Ruler, cor: 'text-cyan-400',
+    id: 'distancia', label: 'Distância', icon: Ruler,
     day:   r => fmtKm(r.km_day),
     week:  r => fmtKm(r.km_week),
     month: r => fmtKm(r.km_month),
   },
   {
-    id: 'hidra', label: 'Hidratação', icon: Droplet, cor: 'text-blue-400',
+    id: 'hidra', label: 'Hidratação', icon: Droplet,
     day:   r => fmtL(r.water_day),
     week:  r => fmtL(r.water_week),
     month: r => fmtL(r.water_month),
   },
   {
-    id: 'leitura', label: 'Leitura', icon: BookOpen, cor: 'text-amber-400',
+    id: 'leitura', label: 'Leitura', icon: BookOpen,
     day:   r => fmtPags(r.reading_day),
     week:  r => fmtPags(r.reading_week),
     month: r => fmtPags(r.reading_month),
   },
   {
-    id: 'estudo', label: 'Estudo', icon: GraduationCap, cor: 'text-violet-400',
+    id: 'estudo', label: 'Estudo', icon: GraduationCap,
     day:   r => fmtH(r.study_day),
     week:  r => fmtH(r.study_week),
     month: r => fmtH(r.study_month),
   },
   {
-    id: 'meditacao', label: 'Meditação', icon: HeartPulse, cor: 'text-teal-400',
+    id: 'meditacao', label: 'Meditação', icon: HeartPulse,
     day:   r => fmtH(r.meditation_day),
     week:  r => fmtH(r.meditation_week),
     month: r => fmtH(r.meditation_month),
   },
   {
-    id: 'academia', label: 'Academia', icon: Dumbbell, cor: 'text-rose-400',
+    id: 'academia', label: 'Academia', icon: Dumbbell,
     day:   r => fmtDias(r.gym_streak),
     week:  () => null,
     month: () => null,
   },
   {
-    id: 'creatina', label: 'Creatina', icon: Pill, cor: 'text-purple-400',
+    id: 'creatina', label: 'Creatina', icon: Pill,
     day:   r => fmtDias(r.creatine_streak),
     week:  () => null,
     month: () => null,
   },
   {
-    id: 'streak', label: 'Sequência Perfeita', icon: Flame, cor: 'text-orange-400',
+    id: 'streak', label: 'Sequência Perfeita', icon: Flame,
     day:   r => fmtDias(r.general_streak),
     week:  () => null,
     month: () => null,
   },
   {
-    id: 'dia_perfeito', label: 'Dias Perfeitos', icon: CheckCircle2, cor: 'text-yellow-400',
+    id: 'dia_perfeito', label: 'Dias Perfeitos', icon: CheckCircle2,
     day:   r => fmtDias(r.perfect_day_count),
     week:  () => null,
     month: () => null,
@@ -421,314 +407,297 @@ export default function RecordesPage() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
+  const notifActive = permission === 'granted' && !!subscription;
+
   return (
-    <main className="min-h-screen bg-[#08101a] text-slate-100">
-      <div className="mx-auto flex min-h-screen w-full gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <Sidebar />
+    <AppShell
+      title={<>Recordes &amp; Troféus</>}
+      subtitle="Supere seus próprios limites. Cada dia é uma nova chance."
+      icon={Trophy}
+    >
+      {/* Ações + contagem de troféus */}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Notification button */}
+        <button
+          type="button"
+          onClick={enable}
+          disabled={requesting || permission === 'granted' && !!subscription || permission === 'denied' || permission === 'unsupported'}
+          className={cx(notifActive ? 'btn-done' : 'btn', 'disabled:cursor-default')}
+        >
+          {notifActive ? <Bell size={14} /> : <BellOff size={14} />}
+          {notifBtnLabel()}
+        </button>
 
-        <section className="min-w-0 flex-1 space-y-5">
+        {/* Check achievements button */}
+        <button
+          type="button"
+          onClick={checkAndNotify}
+          disabled={checking || loading || !subscription}
+          title={!subscription ? 'Ative as notificações primeiro' : undefined}
+          className="btn disabled:cursor-default"
+        >
+          <RefreshCw size={14} className={checking ? 'animate-spin' : ''} />
+          {checking ? 'Verificando...' : 'Verificar conquistas'}
+        </button>
 
-          {/* Header */}
-          <header className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <Trophy className="text-yellow-400" size={28} />
-                <div>
-                  <h1 className="text-2xl font-semibold text-white">Recordes &amp; Troféus</h1>
-                  <p className="text-sm text-slate-400">Supere seus próprios limites. Cada dia é uma nova chance.</p>
-                </div>
-              </div>
+        {/* Stats */}
+        <div className="flex divide-x-2 divide-ink border-2 border-ink sm:ml-auto">
+          <div className="px-3 py-1 text-center sm:px-4">
+            <p className="num text-xl leading-none text-ink">{loading ? '—' : earnedCount}</p>
+            <p className="label-muted mt-1">Troféus</p>
+          </div>
+          <div className="px-3 py-1 text-center sm:px-4">
+            <p className="num text-xl leading-none text-ink-2">{totalTrophies}</p>
+            <p className="label-muted mt-1">Total</p>
+          </div>
+        </div>
+      </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Notification button */}
-                <button
-                  onClick={enable}
-                  disabled={requesting || permission === 'granted' && !!subscription || permission === 'denied' || permission === 'unsupported'}
-                  className={[
-                    'flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-medium transition disabled:cursor-default disabled:opacity-50',
-                    permission === 'granted' && subscription
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                      : 'border-white/10 bg-white/5 text-slate-300 hover:border-tamagochi-400/40 hover:bg-tamagochi-500/10 hover:text-tamagochi-300',
-                  ].join(' ')}
-                >
-                  {permission === 'granted' && subscription ? <Bell size={15} /> : <BellOff size={15} />}
-                  {notifBtnLabel()}
-                </button>
+      {/* New achievements banner */}
+      {!loading && (newRecordsCount > 0 || newTrophiesCount > 0) && (
+        <div className="flex items-center gap-3 border-2 border-ink bg-hi px-4 py-3 text-on-hi">
+          <Sparkles size={16} className="shrink-0" />
+          <p className="text-sm font-bold">
+            {newTrophiesCount > 0 && `${newTrophiesCount} troféu${newTrophiesCount > 1 ? 's' : ''} novo${newTrophiesCount > 1 ? 's' : ''}!`}
+            {newTrophiesCount > 0 && newRecordsCount > 0 && ' · '}
+            {newRecordsCount > 0 && `${newRecordsCount} recorde${newRecordsCount > 1 ? 's' : ''} batido${newRecordsCount > 1 ? 's' : ''}!`}
+            {' '}Clique em "Verificar conquistas" para notificar.
+          </p>
+        </div>
+      )}
 
-                {/* Check achievements button */}
-                <button
-                  onClick={checkAndNotify}
-                  disabled={checking || loading || !subscription}
-                  title={!subscription ? 'Ative as notificações primeiro' : undefined}
-                  className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-tamagochi-400/40 hover:bg-tamagochi-500/10 hover:text-tamagochi-300 disabled:cursor-default disabled:opacity-40"
-                >
-                  <RefreshCw size={14} className={checking ? 'animate-spin' : ''} />
-                  {checking ? 'Verificando...' : 'Verificar conquistas'}
-                </button>
+      {/* Records table */}
+      <div className="border-2 border-ink bg-paper">
+        <div className="hidden items-center gap-4 border-b-2 border-ink px-4 py-2.5 sm:grid sm:grid-cols-[1fr_auto_auto_auto] sm:px-5">
+          <span className="label-muted">Métrica</span>
+          <span className="label-muted w-28 text-center">Melhor dia</span>
+          <span className="label-muted w-28 text-center">Melhor semana</span>
+          <span className="label-muted w-28 text-center">Melhor mês</span>
+        </div>
 
-                {/* Stats */}
-                <div className="flex items-center gap-0 rounded-2xl border border-white/5 bg-slate-900/60">
-                  <div className="px-4 py-2 text-center">
-                    <p className="text-xl font-bold text-white">{loading ? '—' : earnedCount}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-500">Troféus</p>
-                  </div>
-                  <div className="border-l border-white/10 px-4 py-2 text-center">
-                    <p className="text-xl font-bold text-slate-400">{totalTrophies}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-500">Total</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div className="divide-y divide-rule-soft">
+          {RECORD_ROWS.map(row => {
+            const Icon = row.icon;
+            const dayVal   = loading ? '—' : row.day(records);
+            const weekVal  = row.week(records);
+            const monthVal = row.month(records);
 
-            {/* New achievements banner */}
-            {!loading && (newRecordsCount > 0 || newTrophiesCount > 0) && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-yellow-500/25 bg-yellow-500/10 px-4 py-3">
-                <Sparkles size={16} className="shrink-0 text-yellow-400" />
-                <p className="text-sm text-yellow-200">
-                  {newTrophiesCount > 0 && `${newTrophiesCount} troféu${newTrophiesCount > 1 ? 's' : ''} novo${newTrophiesCount > 1 ? 's' : ''}!`}
-                  {newTrophiesCount > 0 && newRecordsCount > 0 && ' · '}
-                  {newRecordsCount > 0 && `${newRecordsCount} recorde${newRecordsCount > 1 ? 's' : ''} batido${newRecordsCount > 1 ? 's' : ''}!`}
-                  {' '}Clique em "Verificar conquistas" para notificar.
-                </p>
-              </div>
-            )}
-          </header>
+            const isStreak = weekVal === null;
+            const streakLabel = row.id === 'dia_perfeito' ? 'Total' : 'Melhor sequência';
 
-          {/* Records table */}
-          <div className="rounded-[2rem] border border-white/10 bg-white/5 shadow-glow backdrop-blur-xl overflow-hidden">
-            <div className="hidden items-center gap-4 border-b border-white/10 px-5 py-3 sm:grid sm:grid-cols-[1fr_auto_auto_auto]">
-              <span className="text-xs font-medium uppercase tracking-widest text-slate-500">Métrica</span>
-              <span className="w-28 text-center text-xs font-medium uppercase tracking-widest text-slate-500">Melhor dia</span>
-              <span className="w-28 text-center text-xs font-medium uppercase tracking-widest text-slate-500">Melhor semana</span>
-              <span className="w-28 text-center text-xs font-medium uppercase tracking-widest text-slate-500">Melhor mês</span>
-            </div>
-
-            {RECORD_ROWS.map((row, i) => {
-              const Icon = row.icon;
-              const separator = i < RECORD_ROWS.length - 1 ? 'border-b border-white/5' : '';
-              const dayVal   = loading ? '—' : row.day(records);
-              const weekVal  = row.week(records);
-              const monthVal = row.month(records);
-
-              const isStreak = weekVal === null;
-              const streakLabel = row.id === 'dia_perfeito' ? 'Total' : 'Melhor sequência';
-
-              if (isStreak) {
-                return (
-                  <div key={row.id} className={`flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/5 ${separator}`}>
-                    <div className="flex flex-1 items-center gap-3 min-w-0">
-                      <Icon size={16} className={row.cor} />
-                      <span className="truncate text-sm font-medium text-slate-200">{row.label}</span>
-                    </div>
-                    <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-900/50 px-4 py-1.5">
-                      <span className="text-xs text-slate-500">{streakLabel}</span>
-                      <span className={`text-sm font-semibold ${loading ? 'text-slate-600' : 'text-white'}`}>{dayVal}</span>
-                    </div>
-                  </div>
-                );
-              }
-
+            if (isStreak) {
               return (
-                <div key={row.id} className={`flex flex-col gap-3 px-5 py-3.5 transition hover:bg-white/5 sm:grid sm:grid-cols-[1fr_auto_auto_auto] sm:items-center sm:gap-4 ${separator}`}>
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Icon size={16} className={row.cor} />
-                    <span className="truncate text-sm font-medium text-slate-200">{row.label}</span>
+                <div key={row.id} className="flex items-center gap-4 px-4 py-3 transition hover:bg-paper-2 sm:px-5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Icon size={16} strokeWidth={2.4} className="shrink-0 text-ink" />
+                    <span className="truncate text-sm font-bold text-ink">{row.label}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 sm:contents">
-                    {[
-                      { label: 'Dia', v: dayVal },
-                      { label: 'Semana', v: loading ? '—' : weekVal! },
-                      { label: 'Mês', v: loading ? '—' : monthVal! },
-                    ].map(({ label, v }, j) => (
-                      <div key={j} className="rounded-xl border border-white/5 bg-slate-900/50 px-3 py-1.5 text-center sm:w-28">
-                        <p className={`text-sm font-semibold ${loading || v === '0' ? 'text-slate-600' : 'text-white'}`}>{v}</p>
-                        <p className="mt-0.5 text-[9px] uppercase tracking-widest text-slate-600 sm:hidden">{label}</p>
-                      </div>
-                    ))}
+                  <div className="inset flex items-center gap-3 px-3 py-1.5">
+                    <span className="label-muted">{streakLabel}</span>
+                    <span className={cx('num text-sm', loading ? 'text-ink-3' : 'text-ink')}>{dayVal}</span>
                   </div>
                 </div>
               );
-            })}
-          </div>
+            }
 
-          {/* Totals */}
-          <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-            <h2 className="mb-4 text-lg font-semibold text-white">Totais Acumulados</h2>
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-              {[
-                { label: 'Passos',      value: loading ? '—' : totals.steps.toLocaleString('pt-BR'),  icon: Footprints, cor: 'text-emerald-400', iconBg: 'bg-emerald-500/15' },
-                { label: 'Distância',   value: loading ? '—' : `${totals.km} km`,                     icon: Ruler,      cor: 'text-cyan-400',    iconBg: 'bg-cyan-500/15'    },
-                { label: 'Água',        value: loading ? '—' : `${totals.water_l} L`,                  icon: Droplet,    cor: 'text-blue-400',    iconBg: 'bg-blue-500/15'    },
-                { label: 'Páginas',     value: loading ? '—' : totals.pages.toLocaleString('pt-BR'),   icon: BookOpen,   cor: 'text-amber-400',   iconBg: 'bg-amber-500/15'   },
-                { label: 'Estudo',      value: loading ? '—' : `${totals.study_h} h`,                  icon: GraduationCap, cor: 'text-violet-400', iconBg: 'bg-violet-500/15' },
-                { label: 'Meditação',   value: loading ? '—' : `${totals.meditation_h} h`,             icon: HeartPulse, cor: 'text-teal-400',    iconBg: 'bg-teal-500/15'    },
-                { label: 'Academia',    value: loading ? '—' : fmtDias(totals.gym_days),               icon: Dumbbell,   cor: 'text-rose-400',    iconBg: 'bg-rose-500/15'    },
-                { label: 'Creatina',    value: loading ? '—' : fmtDias(totals.creatine_days),          icon: Pill,       cor: 'text-purple-400',  iconBg: 'bg-purple-500/15'  },
-                { label: 'Dias Ativos', value: loading ? '—' : fmtDias(totals.active_days),            icon: Activity,   cor: 'text-yellow-400',  iconBg: 'bg-yellow-500/15'  },
-              ].map(({ label, value, icon: Icon, cor, iconBg }) => (
-                <div key={label} className="flex flex-col gap-2 rounded-2xl border border-white/5 bg-slate-900/50 p-3">
-                  <div className={`flex h-7 w-7 items-center justify-center rounded-xl ${iconBg}`}>
-                    <Icon size={13} className={cor} />
-                  </div>
-                  <p className={`text-base font-bold leading-none ${loading ? 'text-slate-600' : 'text-white'}`}>{value}</p>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-500">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Recordes de carga (aba Treinos) */}
-          {gymPRs.length > 0 && (
-            <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-              <h2 className="mb-1 text-lg font-semibold text-white">Recordes de Carga</h2>
-              <p className="mb-4 text-xs text-slate-500">Maior peso por exercício · 1RM estimado por Epley</p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {gymPRs.map(p => (
-                  <div key={p.name} className="flex items-center gap-3 rounded-2xl border border-white/5 bg-slate-900/50 p-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/15">
-                      <Dumbbell size={14} className="text-rose-400" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-white">{p.name}</p>
-                      <p className="text-[11px] text-slate-500">{fmtDatePt(p.date, true)} · 1RM ≈ {fmtKg(Math.round(p.e1rm))}</p>
-                    </div>
-                    <p className="shrink-0 text-base font-bold text-white">
-                      {fmtKg(p.weight)} <span className="text-xs font-normal text-slate-400">× {p.reps}</span>
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Trophy gallery */}
-          <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-white">Galeria de Troféus</h2>
-                {lastChecked && (
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    Verificado às {lastChecked.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-slate-500">{earnedCount} / {totalTrophies} desbloqueados</span>
-                {loading && <RefreshCw size={14} className="animate-spin text-slate-600" />}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11">
-              {TROPHIES.map((t) => {
-                const Icon  = t.icon;
-                const style = CAT_STYLE[t.cat] ?? CAT_STYLE['Geral'];
-                const earned = t.canCheck ? earnedKeys.has(t.key) : false;
-                const isNew  = earned && !storedTrophies.includes(t.key) && storedTrophies.length > 0;
-
-                const tooltipOpen = openTrophy === t.key;
-
-                return (
-                  <div
-                    key={t.key}
-                    onClick={() => setOpenTrophy((prev) => (prev === t.key ? null : t.key))}
-                    className={[
-                      'group relative flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition hover:z-10 hover:scale-105',
-                      tooltipOpen ? 'z-10' : '',
-                      earned
-                        ? `${style.border} ${style.bg}`
-                        : 'border-white/5 bg-slate-900/40 opacity-40 hover:opacity-60',
-                      isNew ? 'ring-2 ring-yellow-400/60 ring-offset-2 ring-offset-[#08101a]' : '',
-                    ].join(' ')}
-                  >
-                    {isNew && (
-                      <span className="absolute -top-1.5 -right-1.5 flex h-3 w-3">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-400 opacity-75" />
-                        <span className="relative inline-flex h-3 w-3 rounded-full bg-yellow-400" />
-                      </span>
-                    )}
-
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-full ${earned ? style.iconBg : 'bg-slate-800'}`}>
-                      <Icon size={14} className={earned ? style.text : 'text-slate-600'} />
-                    </div>
-
-                    <p className={`text-[10px] font-medium leading-tight ${earned ? 'text-white' : 'text-slate-600'}`}>
-                      {t.nome}
-                    </p>
-
-                    {!t.canCheck && (
-                      <span className="text-[8px] text-slate-700">sem dados</span>
-                    )}
-
-                    {/* Tooltip — só no desktop: no celular um troféu de borda ficaria
-                        metade fora da tela, então lá o detalhe vira a folha fixa abaixo. */}
-                    <div className={`pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 hidden w-44 -translate-x-1/2 rounded-xl border border-white/10 bg-[#0d1b2a] px-3 py-2 shadow-xl transition-opacity duration-150 group-hover:opacity-100 sm:block ${tooltipOpen ? 'opacity-100' : 'opacity-0'}`}>
-                      <p className={`mb-1 text-[10px] font-semibold uppercase tracking-widest ${style.text}`}>{t.cat}</p>
-                      <p className="text-xs leading-snug text-slate-300">{t.req}</p>
-                      {!t.canCheck && (
-                        <p className="mt-1 text-[10px] text-slate-600">Requer dados não rastreados ainda</p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Tapping outside a trophy closes its tooltip on touch devices */}
-            {openTrophy && (
-              <div className="fixed inset-0 z-0" onClick={() => setOpenTrophy(null)} />
-            )}
-          </div>
-
-          {/* Detalhe do troféu no celular — folha fixa acima da barra inferior */}
-          {openTrophy && (() => {
-            const t = TROPHIES.find(x => x.key === openTrophy);
-            if (!t) return null;
-            const style = CAT_STYLE[t.cat] ?? CAT_STYLE['Geral'];
-            const Icon = t.icon;
             return (
-              <div className="fixed inset-x-3 bottom-[5.5rem] z-50 rounded-2xl border border-white/10 bg-[#0d1b2a] p-4 shadow-2xl sm:hidden">
-                <div className="flex items-start gap-3">
-                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${style.iconBg}`}>
-                    <Icon size={16} className={style.text} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-[10px] font-semibold uppercase tracking-widest ${style.text}`}>{t.cat}</p>
-                    <p className="text-sm font-semibold text-white">{t.nome}</p>
-                    <p className="mt-1 text-xs leading-snug text-slate-300">{t.req}</p>
-                    {!t.canCheck && (
-                      <p className="mt-1 text-[10px] text-slate-500">Requer dados não rastreados ainda</p>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => setOpenTrophy(null)}
-                    aria-label="Fechar"
-                    className="-mr-1 -mt-1 shrink-0 p-1 text-slate-500 transition hover:text-white"
-                  >
-                    <X size={16} />
-                  </button>
+              <div key={row.id} className="flex flex-col gap-3 px-4 py-3 transition hover:bg-paper-2 sm:grid sm:grid-cols-[1fr_auto_auto_auto] sm:items-center sm:gap-4 sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Icon size={16} strokeWidth={2.4} className="shrink-0 text-ink" />
+                  <span className="truncate text-sm font-bold text-ink">{row.label}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 sm:contents">
+                  {[
+                    { label: 'Dia', v: dayVal },
+                    { label: 'Semana', v: loading ? '—' : weekVal! },
+                    { label: 'Mês', v: loading ? '—' : monthVal! },
+                  ].map(({ label, v }, j) => (
+                    <div key={j} className="inset px-2 py-1.5 text-center sm:w-28">
+                      <p className={cx('num text-sm', loading || v === '0' ? 'text-ink-3' : 'text-ink')}>{v}</p>
+                      <p className="label-muted mt-0.5 text-[9px] sm:hidden">{label}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             );
-          })()}
+          })}
+        </div>
+      </div>
 
-          {/* Push notification info card */}
-          {permission !== 'granted' && permission !== 'unsupported' && (
-            <div className="rounded-[2rem] border border-tamagochi-400/20 bg-tamagochi-500/5 p-6 backdrop-blur-xl">
-              <div className="flex items-start gap-4">
-                <Bell className="mt-0.5 shrink-0 text-tamagochi-300" size={20} />
-                <div>
-                  <p className="font-semibold text-white">Receba notificações no celular</p>
-                  <p className="mt-1 text-sm text-slate-400">
-                    Clique em "Ativar notificações" acima para receber um push no celular quando bater um recorde ou desbloquear um troféu.
-                    No Android, funciona em background. No iOS, adicione o app à tela inicial primeiro (Safari → Compartilhar → Adicionar à Tela de Início).
-                  </p>
+      {/* Totals */}
+      <div className="panel">
+        <h2 className="panel-title">Totais Acumulados</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {[
+            { label: 'Passos',      value: loading ? '—' : totals.steps.toLocaleString('pt-BR'),  icon: Footprints },
+            { label: 'Distância',   value: loading ? '—' : `${totals.km} km`,                     icon: Ruler },
+            { label: 'Água',        value: loading ? '—' : `${totals.water_l} L`,                  icon: Droplet },
+            { label: 'Páginas',     value: loading ? '—' : totals.pages.toLocaleString('pt-BR'),   icon: BookOpen },
+            { label: 'Estudo',      value: loading ? '—' : `${totals.study_h} h`,                  icon: GraduationCap },
+            { label: 'Meditação',   value: loading ? '—' : `${totals.meditation_h} h`,             icon: HeartPulse },
+            { label: 'Academia',    value: loading ? '—' : fmtDias(totals.gym_days),               icon: Dumbbell },
+            { label: 'Creatina',    value: loading ? '—' : fmtDias(totals.creatine_days),          icon: Pill },
+            { label: 'Dias Ativos', value: loading ? '—' : fmtDias(totals.active_days),            icon: Activity },
+          ].map(({ label, value, icon }) => (
+            <StatTile key={label} label={label} value={value} icon={icon} className={loading ? 'text-ink-3' : undefined} />
+          ))}
+        </div>
+      </div>
+
+      {/* Recordes de carga (aba Treinos) */}
+      {gymPRs.length > 0 && (
+        <div className="panel">
+          <h2 className="panel-title mb-1">Recordes de Carga</h2>
+          <p className="mb-4 text-xs font-medium text-ink-2">Maior peso por exercício · 1RM estimado por Epley</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {gymPRs.map(p => (
+              <div key={p.name} className="inset flex items-center gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-ink bg-paper text-ink">
+                  <Dumbbell size={14} strokeWidth={2.4} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-ink">{p.name}</p>
+                  <p className="font-mono text-[11px] font-medium text-ink-2">{fmtDatePt(p.date, true)} · 1RM ≈ {fmtKg(Math.round(p.e1rm))}</p>
+                </div>
+                <p className="num shrink-0 text-base text-ink">
+                  {fmtKg(p.weight)} <span className="text-xs font-medium text-ink-2">× {p.reps}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Trophy gallery */}
+      <div className="panel">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="label">Galeria de Troféus</h2>
+            {lastChecked && (
+              <p className="mt-1 font-mono text-[11px] font-medium text-ink-3">
+                Verificado às {lastChecked.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="label-muted">{earnedCount} / {totalTrophies} desbloqueados</span>
+            {loading && <RefreshCw size={14} className="animate-spin text-ink-3" />}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11">
+          {TROPHIES.map((t) => {
+            const Icon  = t.icon;
+            const earned = t.canCheck ? earnedKeys.has(t.key) : false;
+            const isNew  = earned && !storedTrophies.includes(t.key) && storedTrophies.length > 0;
+
+            const tooltipOpen = openTrophy === t.key;
+
+            return (
+              <div
+                key={t.key}
+                onClick={() => setOpenTrophy((prev) => (prev === t.key ? null : t.key))}
+                className={cx(
+                  'group relative flex cursor-pointer flex-col items-center gap-1.5 p-2 text-center transition hover:z-10',
+                  tooltipOpen ? 'z-10' : '',
+                  earned
+                    ? 'border-2 border-ink bg-paper hover:shadow-hard-sm'
+                    : 'hatch border border-rule-soft opacity-60 hover:opacity-100',
+                  isNew ? 'shadow-hard' : '',
+                )}
+              >
+                {isNew && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping bg-hi opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 border border-ink bg-hi" />
+                  </span>
+                )}
+
+                <div className={cx(
+                  'flex h-8 w-8 items-center justify-center border-2',
+                  earned ? 'border-ink bg-ink text-paper' : 'border-ink bg-paper text-ink-2',
+                )}>
+                  <Icon size={14} strokeWidth={2.4} />
+                </div>
+
+                <p className={cx('text-[10px] font-bold leading-tight', earned ? 'text-ink' : 'bg-paper px-0.5 text-ink-2')}>
+                  {t.nome}
+                </p>
+
+                {!t.canCheck && (
+                  <span className="bg-paper px-0.5 font-mono text-[8px] font-semibold uppercase text-ink-3">sem dados</span>
+                )}
+
+                {/* Tooltip — só no desktop: no celular um troféu de borda ficaria
+                    metade fora da tela, então lá o detalhe vira a folha fixa abaixo. */}
+                <div className={cx(
+                  'dialog pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 hidden w-44 -translate-x-1/2 px-3 py-2 text-left shadow-hard-sm transition-opacity duration-150 group-hover:opacity-100 sm:block',
+                  tooltipOpen ? 'opacity-100' : 'opacity-0',
+                )}>
+                  <Tag className="mb-1.5">{t.cat}</Tag>
+                  <p className="text-xs font-medium leading-snug text-ink">{t.req}</p>
+                  {!t.canCheck && (
+                    <p className="mt-1 font-mono text-[10px] font-medium text-ink-3">Requer dados não rastreados ainda</p>
+                  )}
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })}
+        </div>
 
-        </section>
+        {/* Tapping outside a trophy closes its tooltip on touch devices */}
+        {openTrophy && (
+          <div className="fixed inset-0 z-0" onClick={() => setOpenTrophy(null)} />
+        )}
       </div>
-    </main>
+
+      {/* Detalhe do troféu no celular — folha fixa acima da barra inferior */}
+      {openTrophy && (() => {
+        const t = TROPHIES.find(x => x.key === openTrophy);
+        if (!t) return null;
+        const Icon = t.icon;
+        return (
+          <div className="dialog fixed inset-x-3 bottom-[5.5rem] z-50 p-4 sm:hidden">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-ink text-paper">
+                <Icon size={16} strokeWidth={2.4} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <Tag>{t.cat}</Tag>
+                <p className="mt-1 text-sm font-bold text-ink">{t.nome}</p>
+                <p className="mt-1 text-xs font-medium leading-snug text-ink-2">{t.req}</p>
+                {!t.canCheck && (
+                  <p className="mt-1 font-mono text-[10px] font-medium text-ink-3">Requer dados não rastreados ainda</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpenTrophy(null)}
+                aria-label="Fechar"
+                className="btn btn-icon shrink-0"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Push notification info card */}
+      {permission !== 'granted' && permission !== 'unsupported' && (
+        <div className="panel-soft">
+          <div className="flex items-start gap-4">
+            <Bell className="mt-0.5 shrink-0 text-ink" size={20} strokeWidth={2.4} />
+            <div>
+              <p className="font-bold text-ink">Receba notificações no celular</p>
+              <p className="mt-1 text-sm font-medium text-ink-2">
+                Clique em "Ativar notificações" acima para receber um push no celular quando bater um recorde ou desbloquear um troféu.
+                No Android, funciona em background. No iOS, adicione o app à tela inicial primeiro (Safari → Compartilhar → Adicionar à Tela de Início).
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </AppShell>
   );
 }

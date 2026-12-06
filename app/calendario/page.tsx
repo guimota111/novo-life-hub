@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import Sidebar from '@/components/Sidebar';
+import AppShell from '@/components/AppShell';
+import { Score, Track, LEVEL_CLASS, level, cx } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
@@ -35,14 +36,29 @@ const emptyDay = (): DailyData => ({
 // ── Habits ────────────────────────────────────────────────────────────────────
 
 const HABITS = [
-  { key: 'water',      label: 'Água',       icon: Droplet,       textColor: 'text-blue-400',   cellDone: 'bg-blue-400',   cellMiss: 'bg-blue-400/10',  iconBg: 'bg-blue-400/15',   done: (d: DailyData, g: Goals) => d.water_ml >= g.water_ml },
-  { key: 'steps',      label: 'Passos',     icon: Footprints,    textColor: 'text-emerald-400', cellDone: 'bg-emerald-400', cellMiss: 'bg-emerald-400/10', iconBg: 'bg-emerald-400/15', done: (d: DailyData, g: Goals) => d.steps >= g.steps },
-  { key: 'reading',    label: 'Leitura',    icon: BookOpen,      textColor: 'text-amber-400',   cellDone: 'bg-amber-400',   cellMiss: 'bg-amber-400/10',  iconBg: 'bg-amber-400/15',   done: (d: DailyData, g: Goals) => d.reading_pages >= g.reading_pages },
-  { key: 'gym',        label: 'Academia',   icon: Dumbbell,      textColor: 'text-rose-400',    cellDone: 'bg-rose-400',    cellMiss: 'bg-rose-400/10',   iconBg: 'bg-rose-400/15',    done: (d: DailyData, g: Goals) => d.gym_done },
-  { key: 'creatine',   label: 'Creatina',   icon: Pill,          textColor: 'text-purple-400',  cellDone: 'bg-purple-400',  cellMiss: 'bg-purple-400/10', iconBg: 'bg-purple-400/15',  done: (d: DailyData, g: Goals) => d.creatine_done },
-  { key: 'study',      label: 'Estudo',     icon: GraduationCap, textColor: 'text-violet-400',  cellDone: 'bg-violet-400',  cellMiss: 'bg-violet-400/10', iconBg: 'bg-violet-400/15',  done: (d: DailyData, g: Goals) => d.study_minutes >= g.study_minutes },
-  { key: 'meditation', label: 'Meditação',  icon: Wind,          textColor: 'text-teal-400',    cellDone: 'bg-teal-400',    cellMiss: 'bg-teal-400/10',   iconBg: 'bg-teal-400/15',    done: (d: DailyData, g: Goals) => d.meditation_minutes >= g.meditation_minutes },
+  { key: 'water',      label: 'Água',       icon: Droplet,       done: (d: DailyData, g: Goals) => d.water_ml >= g.water_ml },
+  { key: 'steps',      label: 'Passos',     icon: Footprints,    done: (d: DailyData, g: Goals) => d.steps >= g.steps },
+  { key: 'reading',    label: 'Leitura',    icon: BookOpen,      done: (d: DailyData, g: Goals) => d.reading_pages >= g.reading_pages },
+  { key: 'gym',        label: 'Academia',   icon: Dumbbell,      done: (d: DailyData, g: Goals) => d.gym_done },
+  { key: 'creatine',   label: 'Creatina',   icon: Pill,          done: (d: DailyData, g: Goals) => d.creatine_done },
+  { key: 'study',      label: 'Estudo',     icon: GraduationCap, done: (d: DailyData, g: Goals) => d.study_minutes >= g.study_minutes },
+  { key: 'meditation', label: 'Meditação',  icon: Wind,          done: (d: DailyData, g: Goals) => d.meditation_minutes >= g.meditation_minutes },
 ] as const;
+
+// Célula do heatmap: feito = nível cheio (lv4), não feito = vazio (lv0).
+const cellLevel = (done: boolean) => LEVEL_CLASS[level(done ? 100 : 0)];
+
+// Ícone pequeno em caixa (linhas do painel lateral).
+function MiniIcon({ icon: Icon, on = true }: { icon: React.ElementType; on?: boolean }) {
+  return (
+    <span className={cx(
+      'inline-flex h-7 w-7 shrink-0 items-center justify-center border',
+      on ? 'border-ink bg-ink text-paper' : 'border-rule-soft bg-paper text-ink-3',
+    )}>
+      <Icon size={13} strokeWidth={2.4} />
+    </span>
+  );
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -206,381 +222,356 @@ export default function CalendarioPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <main className="min-h-screen bg-[#08101a] text-slate-100">
-      <div className="mx-auto flex min-h-screen w-full gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <Sidebar />
+    <AppShell
+      title="Calendário"
+      subtitle="Todos os hábitos, o ano inteiro."
+      icon={Calendar}
+      right={
+        <div className="flex items-center border-2 border-ink">
+          <button type="button" onClick={() => setViewYear(y => y - 1)} aria-label="Ano anterior" className="btn-ghost btn-icon border-0">
+            <ChevronLeft size={16} />
+          </button>
+          <span className="num w-16 border-x-2 border-ink py-1 text-center text-base text-ink">{viewYear}</span>
+          <button
+            type="button"
+            onClick={() => setViewYear(y => y + 1)}
+            disabled={viewYear >= now.getFullYear()}
+            aria-label="Próximo ano"
+            className="btn-ghost btn-icon border-0 disabled:cursor-default"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      }
+    >
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[1fr_288px]">
 
-        <section className="min-w-0 flex-1 space-y-6">
+        {/* Heatmap card */}
+        <div className="panel min-w-0">
 
-          {/* Header */}
-          <header className="flex flex-col items-start justify-between gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <div className="flex items-center gap-3">
-                <Calendar className="shrink-0 text-tamagochi-300" size={28} />
-                <h1 className="text-2xl font-semibold text-white sm:text-3xl">Calendário</h1>
+          {loading ? (
+            <div className="space-y-4">
+              {HABITS.map(h => (
+                <div key={h.key} className="flex items-center gap-4">
+                  <div className="h-5 w-20 animate-pulse bg-paper-2" />
+                  <div className="h-5 flex-1 animate-pulse bg-paper-2" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="-mx-1 overflow-x-auto px-1">
+              <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-3 sm:hidden">deslize para o lado →</p>
+              <div className="min-w-max">
+
+                {/* Month labels row */}
+                <div className="mb-2 flex">
+                  <div className="sticky left-0 z-10 w-24 shrink-0 bg-paper sm:w-28" />
+                  <div className="flex gap-[3px]">
+                    {yearWeeks.map((_, wi) => (
+                      <div key={wi} className="w-2.5 shrink-0 font-mono text-[9px] font-semibold uppercase leading-none text-ink-2">
+                        {monthLabels[wi] ?? ''}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Day-of-week row (Seg / Qua / Sex only, on the right of first habit) */}
+                {/* Embedded in habit rows below */}
+
+                {/* Habit rows */}
+                <div className="space-y-1">
+                  {HABITS.map((h, hi) => {
+                    const Icon = h.icon;
+                    return (
+                      <div key={h.key} className="flex items-center gap-3">
+
+                        {/* Habit label — fica fixo à esquerda enquanto o heatmap rola no celular */}
+                        <div className="sticky left-0 z-10 flex w-24 shrink-0 items-center gap-2 bg-paper sm:w-28">
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center border border-ink bg-paper text-ink">
+                            <Icon size={12} strokeWidth={2.4} />
+                          </div>
+                          <span className="truncate text-xs font-bold text-ink">{h.label}</span>
+                        </div>
+
+                        {/* Week columns */}
+                        <div className="flex gap-[3px]">
+                          {yearWeeks.map((week, wi) => (
+                            <div key={wi} className="flex flex-col gap-[3px]">
+                              {week.map((cell, di) => {
+                                if (!cell) {
+                                  return <div key={di} className="h-2.5 w-2.5" />;
+                                }
+                                const data = logs[cell.key];
+                                const done = data ? h.done(data, goals) : false;
+                                const isFuture = !cell.isPast;
+                                const isSelected = cell.key === selectedDay;
+                                return (
+                                  <button
+                                    key={di}
+                                    type="button"
+                                    title={`${cell.key}${data ? ` · ${done ? '✓' : '✗'} ${h.label}` : ''}`}
+                                    onClick={() => cell.isPast && setSelectedDay(isSelected ? null : cell.key)}
+                                    disabled={isFuture}
+                                    className={cx(
+                                      'cell h-2.5 w-2.5 transition-all',
+                                      isFuture ? 'lv-future cursor-default' : cellLevel(done),
+                                      !isFuture && 'hover:outline hover:outline-1 hover:outline-ink',
+                                      (isSelected || cell.isToday) && 'today-ring relative z-[1]',
+                                      isSelected && 'outline-low',
+                                    )}
+                                  />
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Year % */}
+                        <span className="num w-10 shrink-0 text-right text-xs text-ink">
+                          {yearStats[hi]}%
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Day labels below (Mon / Wed / Fri) */}
+                <div className="mt-2 flex">
+                  <div className="sticky left-0 z-10 w-24 shrink-0 bg-paper sm:w-28" />
+                  <div className="flex gap-[3px]">
+                    {yearWeeks.map((_, wi) => (
+                      <div key={wi} className="flex w-2.5 flex-col gap-[3px]">
+                        {[0,1,2,3,4,5,6].map(di => (
+                          <div key={di} className="h-2.5 w-2.5 text-center font-mono text-[7px] font-semibold leading-[10px] text-ink-2">
+                            {wi === 0 && (di === 0 || di === 2 || di === 4) ? DOW_LABELS[di].charAt(0) : ''}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
               </div>
-              <p className="mt-2 text-slate-400">Todos os hábitos, o ano inteiro.</p>
             </div>
-            <div className="flex items-center gap-2 rounded-3xl border border-white/10 bg-white/5 px-3 py-2">
-              <button onClick={() => setViewYear(y => y - 1)} className="rounded-full p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white">
-                <ChevronLeft size={18} />
-              </button>
-              <span className="w-16 text-center text-lg font-semibold text-white">{viewYear}</span>
-              <button
-                onClick={() => setViewYear(y => y + 1)}
-                disabled={viewYear >= now.getFullYear()}
-                className="rounded-full p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:cursor-default disabled:opacity-30"
-              >
-                <ChevronRight size={18} />
-              </button>
+          )}
+
+          {/* Legend */}
+          <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-rule-soft pt-4 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">
+            <div className="flex items-center gap-1.5">
+              <div className="cell lv0 h-2.5 w-2.5" />
+              <span>Não feito</span>
             </div>
-          </header>
+            <div className="flex items-center gap-1.5">
+              <div className="cell lv4 h-2.5 w-2.5" />
+              <span>Feito</span>
+            </div>
+            <div className="ml-auto normal-case tracking-normal text-ink-3">
+              Clique num quadradinho para ver os detalhes do dia
+            </div>
+          </div>
+        </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1fr_288px]">
+        {/* Sidebar */}
+        <aside className="space-y-4">
 
-            {/* Heatmap card */}
-            <div className="min-w-0 rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-glow backdrop-blur-xl sm:p-6">
+          {/* Selected day detail / edit */}
+          {selectedDay ? (
+            <div className="panel">
 
-              {loading ? (
-                <div className="space-y-4">
-                  {HABITS.map(h => (
-                    <div key={h.key} className="flex items-center gap-4">
-                      <div className="h-5 w-20 animate-pulse rounded-lg bg-slate-800" />
-                      <div className="h-5 flex-1 animate-pulse rounded-lg bg-slate-800" />
+              {/* Header row */}
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <p className="label capitalize leading-relaxed">
+                  {selectedDate}
+                </p>
+                {!editMode ? (
+                  <button
+                    type="button"
+                    onClick={startEdit}
+                    className="btn btn-sm shrink-0"
+                  >
+                    <Pencil size={11} />
+                    Editar
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={cancelEdit}
+                    aria-label="Cancelar edição"
+                    className="btn btn-icon shrink-0"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+
+              {/* Read-only view */}
+              {!editMode && (
+                <>
+                  {selectedData ? (
+                    <>
+                      <p className="mb-4 flex items-baseline gap-2">
+                        <Score>{selectedScore}%</Score>
+                        <span className="label-muted">do dia</span>
+                      </p>
+                      <div className="space-y-2.5">
+                        {HABITS.map(h => {
+                          const done = h.done(selectedData, goals);
+                          const rawVal = (() => {
+                            if (h.key === 'water')      return `${selectedData.water_ml} ml`;
+                            if (h.key === 'steps')      return selectedData.steps.toLocaleString('pt-BR');
+                            if (h.key === 'reading')    return `${selectedData.reading_pages} pág`;
+                            if (h.key === 'study')      return `${selectedData.study_minutes} min`;
+                            if (h.key === 'meditation') return `${selectedData.meditation_minutes} min`;
+                            return null;
+                          })();
+                          return (
+                            <div key={h.key} className="flex items-center gap-2.5">
+                              <MiniIcon icon={h.icon} on={done} />
+                              <span className={cx('flex-1 text-sm font-semibold', done ? 'text-ink' : 'text-ink-3')}>{h.label}</span>
+                              {rawVal
+                                ? <span className={cx('num text-xs', done ? 'text-done' : 'text-ink-3')}>{rawVal}</span>
+                                : done
+                                  ? <Check size={13} strokeWidth={3} className="text-done" />
+                                  : <span className="font-mono text-xs text-ink-3">—</span>
+                              }
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-sm font-medium text-ink-2">Sem dados. Clique em Editar para adicionar.</p>
+                  )}
+                </>
+              )}
+
+              {/* Edit form */}
+              {editMode && (
+                <div className="space-y-2.5">
+
+                  {/* Numeric fields */}
+                  {([
+                    { key: 'water',      field: 'water_ml',          label: 'Água',      unit: 'ml',  icon: HABITS[0].icon },
+                    { key: 'steps',      field: 'steps',             label: 'Passos',    unit: 'pss', icon: HABITS[1].icon },
+                    { key: 'reading',    field: 'reading_pages',     label: 'Leitura',   unit: 'pág', icon: HABITS[2].icon },
+                    { key: 'study',      field: 'study_minutes',     label: 'Estudo',    unit: 'min', icon: HABITS[5].icon },
+                    { key: 'meditation', field: 'meditation_minutes',label: 'Meditação', unit: 'min', icon: HABITS[6].icon },
+                  ] as const).map(({ field, label, unit, icon }) => (
+                    <div key={field} className="flex items-center gap-2">
+                      <MiniIcon icon={icon} />
+                      <span className="flex-1 text-sm font-semibold text-ink">{label}</span>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min={0}
+                          value={editValues[field] as number}
+                          onChange={e => setEditValues(v => ({ ...v, [field]: Math.max(0, Number(e.target.value)) }))}
+                          className="input w-20 px-2 py-1 text-right font-mono"
+                        />
+                        <span className="label-muted w-8">{unit}</span>
+                      </div>
                     </div>
                   ))}
-                </div>
-              ) : (
-                <div className="-mx-1 overflow-x-auto px-1">
-                  <p className="mb-2 text-[11px] text-slate-500 sm:hidden">deslize para o lado →</p>
-                  <div className="min-w-max">
 
-                    {/* Month labels row */}
-                    <div className="mb-2 flex">
-                      <div className="sticky left-0 z-10 w-24 shrink-0 bg-[#141c25] sm:w-28" />
-                      <div className="flex gap-[3px]">
-                        {yearWeeks.map((_, wi) => (
-                          <div key={wi} className="w-2.5 shrink-0 text-[9px] leading-none text-slate-600">
-                            {monthLabels[wi] ?? ''}
-                          </div>
-                        ))}
+                  {/* Boolean toggles */}
+                  {([
+                    { field: 'gym_done',      label: 'Academia', icon: HABITS[3].icon },
+                    { field: 'creatine_done',  label: 'Creatina', icon: HABITS[4].icon },
+                  ] as const).map(({ field, label, icon }) => {
+                    const val = editValues[field] as boolean;
+                    return (
+                      <div key={field} className="flex items-center gap-2">
+                        <MiniIcon icon={icon} on={val} />
+                        <span className="flex-1 text-sm font-semibold text-ink">{label}</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditValues(v => ({ ...v, [field]: !val }))}
+                          className={cx('btn-sm', val ? 'btn-done' : 'btn text-ink-2')}
+                        >
+                          {val ? <><Check size={10} strokeWidth={3} /> Feito</> : 'Não feito'}
+                        </button>
                       </div>
-                    </div>
+                    );
+                  })}
 
-                    {/* Day-of-week row (Seg / Qua / Sex only, on the right of first habit) */}
-                    {/* Embedded in habit rows below */}
-
-                    {/* Habit rows */}
-                    <div className="space-y-1">
-                      {HABITS.map((h, hi) => {
-                        const Icon = h.icon;
-                        return (
-                          <div key={h.key} className="flex items-center gap-3">
-
-                            {/* Habit label — fica fixo à esquerda enquanto o heatmap rola no celular */}
-                            <div className="sticky left-0 z-10 flex w-24 shrink-0 items-center gap-2 bg-[#141c25] sm:w-28">
-                              <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${h.iconBg}`}>
-                                <Icon size={12} className={h.textColor} />
-                              </div>
-                              <span className="truncate text-xs font-medium text-slate-400">{h.label}</span>
-                            </div>
-
-                            {/* Week columns */}
-                            <div className="flex gap-[3px]">
-                              {yearWeeks.map((week, wi) => (
-                                <div key={wi} className="flex flex-col gap-[3px]">
-                                  {week.map((cell, di) => {
-                                    if (!cell) {
-                                      return <div key={di} className="h-2.5 w-2.5" />;
-                                    }
-                                    const data = logs[cell.key];
-                                    const done = data ? h.done(data, goals) : false;
-                                    const isFuture = !cell.isPast;
-                                    const isSelected = cell.key === selectedDay;
-
-                                    return (
-                                      <button
-                                        key={di}
-                                        title={`${cell.key}${data ? ` · ${done ? '✓' : '✗'} ${h.label}` : ''}`}
-                                        onClick={() => cell.isPast && setSelectedDay(isSelected ? null : cell.key)}
-                                        disabled={isFuture}
-                                        className={[
-                                          'h-2.5 w-2.5 rounded-sm transition-all',
-                                          isSelected ? 'ring-1 ring-white/60 ring-offset-1 ring-offset-[#08101a]' : '',
-                                          cell.isToday ? 'ring-1 ring-white/30 ring-offset-1 ring-offset-[#08101a]' : '',
-                                          isFuture
-                                            ? 'bg-slate-900/30 cursor-default'
-                                            : done
-                                            ? `${h.cellDone} hover:brightness-125`
-                                            : `${h.cellMiss} hover:brightness-150`,
-                                        ].join(' ')}
-                                      />
-                                    );
-                                  })}
-                                </div>
-                              ))}
-                            </div>
-
-                            {/* Year % */}
-                            <span className={`w-10 shrink-0 text-right text-xs font-semibold ${h.textColor}`}>
-                              {yearStats[hi]}%
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Day labels below (Mon / Wed / Fri) */}
-                    <div className="mt-2 flex">
-                      <div className="sticky left-0 z-10 w-24 shrink-0 bg-[#141c25] sm:w-28" />
-                      <div className="flex gap-[3px]">
-                        {yearWeeks.map((_, wi) => (
-                          <div key={wi} className="flex w-2.5 flex-col gap-[3px]">
-                            {[0,1,2,3,4,5,6].map(di => (
-                              <div key={di} className="h-2.5 w-2.5 text-center text-[7px] leading-[10px] text-slate-700">
-                                {wi === 0 && (di === 0 || di === 2 || di === 4) ? DOW_LABELS[di].charAt(0) : ''}
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
+                  {/* Save / Cancel */}
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={saveEdit}
+                      disabled={saving}
+                      className="btn-solid flex-1"
+                    >
+                      {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+                      {saving ? 'Salvando…' : 'Salvar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelEdit}
+                      disabled={saving}
+                      className="btn"
+                    >
+                      Cancelar
+                    </button>
                   </div>
                 </div>
               )}
 
-              {/* Legend */}
-              <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/5 pt-4">
-                <div className="flex items-center gap-1.5">
-                  <div className="h-2.5 w-2.5 rounded-sm bg-slate-700/40" />
-                  <span className="text-[10px] text-slate-600">Não feito</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-                  <span className="text-[10px] text-slate-600">Feito</span>
-                </div>
-                <div className="ml-auto text-[10px] text-slate-600">
-                  Clique num quadradinho para ver os detalhes do dia
-                </div>
-              </div>
             </div>
+          ) : (
+            <div className="hatch border border-ink p-5 text-center">
+              <span className="inline-block bg-paper px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-label text-ink-2">Clique num dia para ver os detalhes</span>
+            </div>
+          )}
 
-            {/* Sidebar */}
-            <aside className="space-y-4">
-
-              {/* Selected day detail / edit */}
-              {selectedDay ? (
-                <div className="rounded-[2rem] border border-tamagochi-400/25 bg-tamagochi-500/5 p-5 backdrop-blur-xl">
-
-                  {/* Header row */}
-                  <div className="mb-3 flex items-start justify-between gap-2">
-                    <p className="text-[10px] uppercase tracking-widest text-tamagochi-300 capitalize leading-relaxed">
-                      {selectedDate}
-                    </p>
-                    {!editMode ? (
-                      <button
-                        onClick={startEdit}
-                        className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-400 transition hover:border-tamagochi-400/40 hover:text-white"
-                      >
-                        <Pencil size={11} />
-                        Editar
-                      </button>
-                    ) : (
-                      <button
-                        onClick={cancelEdit}
-                        className="flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-slate-500 transition hover:text-white"
-                      >
-                        <X size={11} />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Read-only view */}
-                  {!editMode && (
-                    <>
-                      {selectedData ? (
-                        <>
-                          <p className={`mb-4 text-2xl font-bold ${selectedScore! >= 80 ? 'text-emerald-400' : selectedScore! >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
-                            {selectedScore}% do dia
-                          </p>
-                          <div className="space-y-2.5">
-                            {HABITS.map(h => {
-                              const Icon = h.icon;
-                              const done = h.done(selectedData, goals);
-                              const rawVal = (() => {
-                                if (h.key === 'water')      return `${selectedData.water_ml} ml`;
-                                if (h.key === 'steps')      return selectedData.steps.toLocaleString('pt-BR');
-                                if (h.key === 'reading')    return `${selectedData.reading_pages} pág`;
-                                if (h.key === 'study')      return `${selectedData.study_minutes} min`;
-                                if (h.key === 'meditation') return `${selectedData.meditation_minutes} min`;
-                                return null;
-                              })();
-                              return (
-                                <div key={h.key} className="flex items-center gap-2.5">
-                                  <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${done ? h.iconBg : 'bg-white/5'}`}>
-                                    <Icon size={13} className={done ? h.textColor : 'text-slate-700'} />
-                                  </div>
-                                  <span className={`flex-1 text-sm ${done ? 'text-slate-200' : 'text-slate-600'}`}>{h.label}</span>
-                                  {rawVal
-                                    ? <span className={`text-xs tabular-nums ${done ? h.textColor : 'text-slate-600'}`}>{rawVal}</span>
-                                    : done
-                                      ? <Check size={13} className="text-emerald-400" />
-                                      : <span className="text-xs text-slate-700">—</span>
-                                  }
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </>
-                      ) : (
-                        <p className="mt-1 text-sm text-slate-500">Sem dados. Clique em Editar para adicionar.</p>
-                      )}
-                    </>
-                  )}
-
-                  {/* Edit form */}
-                  {editMode && (
-                    <div className="space-y-2.5">
-
-                      {/* Numeric fields */}
-                      {([
-                        { key: 'water',      field: 'water_ml',          label: 'Água',      unit: 'ml',  icon: HABITS[0].icon, textColor: HABITS[0].textColor, iconBg: HABITS[0].iconBg },
-                        { key: 'steps',      field: 'steps',             label: 'Passos',    unit: 'pss', icon: HABITS[1].icon, textColor: HABITS[1].textColor, iconBg: HABITS[1].iconBg },
-                        { key: 'reading',    field: 'reading_pages',     label: 'Leitura',   unit: 'pág', icon: HABITS[2].icon, textColor: HABITS[2].textColor, iconBg: HABITS[2].iconBg },
-                        { key: 'study',      field: 'study_minutes',     label: 'Estudo',    unit: 'min', icon: HABITS[5].icon, textColor: HABITS[5].textColor, iconBg: HABITS[5].iconBg },
-                        { key: 'meditation', field: 'meditation_minutes',label: 'Meditação', unit: 'min', icon: HABITS[6].icon, textColor: HABITS[6].textColor, iconBg: HABITS[6].iconBg },
-                      ] as const).map(({ field, label, unit, icon: Icon, textColor, iconBg }) => (
-                        <div key={field} className="flex items-center gap-2">
-                          <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>
-                            <Icon size={13} className={textColor} />
-                          </div>
-                          <span className="flex-1 text-sm text-slate-400">{label}</span>
-                          <div className="flex items-center gap-1">
-                            <input
-                              type="number"
-                              min={0}
-                              value={editValues[field] as number}
-                              onChange={e => setEditValues(v => ({ ...v, [field]: Math.max(0, Number(e.target.value)) }))}
-                              className="w-20 rounded-xl border border-white/10 bg-slate-900/60 px-2.5 py-1 text-right text-sm text-white focus:border-tamagochi-400/50 focus:outline-none"
-                            />
-                            <span className="w-8 text-[10px] text-slate-600">{unit}</span>
-                          </div>
-                        </div>
-                      ))}
-
-                      {/* Boolean toggles */}
-                      {([
-                        { field: 'gym_done',      label: 'Academia', icon: HABITS[3].icon, textColor: HABITS[3].textColor, iconBg: HABITS[3].iconBg, activeColor: 'bg-rose-400/20 border-rose-400/30 text-rose-300' },
-                        { field: 'creatine_done',  label: 'Creatina', icon: HABITS[4].icon, textColor: HABITS[4].textColor, iconBg: HABITS[4].iconBg, activeColor: 'bg-purple-400/20 border-purple-400/30 text-purple-300' },
-                      ] as const).map(({ field, label, icon: Icon, textColor, iconBg, activeColor }) => {
-                        const val = editValues[field] as boolean;
-                        return (
-                          <div key={field} className="flex items-center gap-2">
-                            <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${val ? iconBg : 'bg-white/5'}`}>
-                              <Icon size={13} className={val ? textColor : 'text-slate-700'} />
-                            </div>
-                            <span className="flex-1 text-sm text-slate-400">{label}</span>
-                            <button
-                              onClick={() => setEditValues(v => ({ ...v, [field]: !val }))}
-                              className={[
-                                'flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-medium transition',
-                                val ? activeColor : 'border-white/10 bg-white/5 text-slate-600 hover:text-slate-400',
-                              ].join(' ')}
-                            >
-                              {val ? <><Check size={10} /> Feito</> : 'Não feito'}
-                            </button>
-                          </div>
-                        );
-                      })}
-
-                      {/* Save / Cancel */}
-                      <div className="flex gap-2 pt-1">
-                        <button
-                          onClick={saveEdit}
-                          disabled={saving}
-                          className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-tamagochi-500/20 border border-tamagochi-400/30 py-2 text-sm font-medium text-tamagochi-300 transition hover:bg-tamagochi-500/30 disabled:opacity-50"
-                        >
-                          {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-                          {saving ? 'Salvando…' : 'Salvar'}
-                        </button>
-                        <button
-                          onClick={cancelEdit}
-                          disabled={saving}
-                          className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-500 transition hover:text-white disabled:opacity-50"
-                        >
-                          Cancelar
-                        </button>
-                      </div>
+          {/* Streaks */}
+          <div className="panel">
+            <div className="panel-title">
+              <span className="inline-flex items-center gap-2"><Flame size={13} strokeWidth={2.4} /> Sequências atuais</span>
+            </div>
+            <div className="space-y-2.5">
+              {HABITS.map((h, idx) => {
+                const streak = streaks[idx];
+                return (
+                  <div key={h.key} className="flex items-center gap-2.5">
+                    <MiniIcon icon={h.icon} on={streak > 0} />
+                    <span className="flex-1 text-sm font-semibold text-ink">{h.label}</span>
+                    <div className={cx('inline-flex items-center gap-1', streak > 0 ? 'text-ink' : 'text-ink-3')}>
+                      {streak > 0 && <Flame size={11} strokeWidth={2.4} />}
+                      <span className="num text-sm">
+                        {streak}d
+                      </span>
                     </div>
-                  )}
-
-                </div>
-              ) : (
-                <div className="rounded-[2rem] border border-white/5 bg-white/[0.03] p-5 text-center backdrop-blur-xl">
-                  <p className="text-xs text-slate-600">Clique num dia para ver os detalhes</p>
-                </div>
-              )}
-
-              {/* Streaks */}
-              <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                <div className="mb-4 flex items-center gap-2">
-                  <Flame className="text-orange-400" size={16} />
-                  <h2 className="text-sm font-semibold text-white">Sequências atuais</h2>
-                </div>
-                <div className="space-y-2.5">
-                  {HABITS.map((h, idx) => {
-                    const Icon = h.icon;
-                    const streak = streaks[idx];
-                    return (
-                      <div key={h.key} className="flex items-center gap-2.5">
-                        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${h.iconBg}`}>
-                          <Icon size={13} className={h.textColor} />
-                        </div>
-                        <span className="flex-1 text-sm text-slate-400">{h.label}</span>
-                        <div className="flex items-center gap-1">
-                          {streak > 0 && <Flame size={11} className="text-orange-400" />}
-                          <span className={`text-sm font-semibold tabular-nums ${streak > 0 ? 'text-orange-300' : 'text-slate-700'}`}>
-                            {streak}d
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Year stats */}
-              <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                <p className="mb-4 text-[10px] uppercase tracking-widest text-slate-600">
-                  Taxa de conclusão em {viewYear}
-                </p>
-                <div className="space-y-3">
-                  {HABITS.map((h, idx) => {
-                    const Icon = h.icon;
-                    return (
-                      <div key={h.key}>
-                        <div className="mb-1 flex items-center gap-2">
-                          <Icon size={11} className={h.textColor} />
-                          <span className="flex-1 text-xs text-slate-500">{h.label}</span>
-                          <span className={`text-xs font-bold ${h.textColor}`}>{yearStats[idx]}%</span>
-                        </div>
-                        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
-                          <div
-                            className={`h-full rounded-full transition-all ${h.cellDone}`}
-                            style={{ width: `${yearStats[idx]}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-            </aside>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </section>
+
+          {/* Year stats */}
+          <div className="panel">
+            <p className="label-muted mb-4">
+              Taxa de conclusão em {viewYear}
+            </p>
+            <div className="space-y-3">
+              {HABITS.map((h, idx) => {
+                const Icon = h.icon;
+                return (
+                  <div key={h.key}>
+                    <div className="mb-1 flex items-center gap-2">
+                      <Icon size={11} strokeWidth={2.4} className="text-ink" />
+                      <span className="flex-1 text-xs font-semibold text-ink-2">{h.label}</span>
+                      <span className="num text-xs text-ink">{yearStats[idx]}%</span>
+                    </div>
+                    <Track pct={yearStats[idx]} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+        </aside>
       </div>
-    </main>
+    </AppShell>
   );
 }
