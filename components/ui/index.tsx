@@ -3,8 +3,8 @@
 import type { ReactNode, ButtonHTMLAttributes, ElementType } from 'react';
 import { X } from 'lucide-react';
 
-// Primitivas do design "Painel e-ink". Tudo quadrado, borda de tinta, mono em
-// caixa alta para rótulos e números. As cores vêm dos tokens em globals.css.
+// Primitivas do design Stepal: cartões brancos arredondados, pílulas, rótulos
+// pequenos em caixa alta e números em peso black. Cores em globals.css.
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(' ');
@@ -16,14 +16,14 @@ export function Panel({ className, children, soft = false }: { className?: strin
   return <div className={cx(soft ? 'panel-soft' : 'panel', className)}>{children}</div>;
 }
 
-/** Título de seção dentro de um Panel: rótulo mono à esquerda, extra à direita. */
+/** Título de seção dentro de um Panel: rótulo à esquerda, extra à direita. */
 export function PanelTitle({ children, right, className, icon: Icon }: {
   children: ReactNode; right?: ReactNode; className?: string; icon?: ElementType;
 }) {
   return (
     <div className={cx('panel-title', className)}>
       <span className="inline-flex items-center gap-2">
-        {Icon && <Icon size={13} strokeWidth={2.4} />}
+        {Icon && <Icon size={14} strokeWidth={2.4} />}
         {children}
       </span>
       {right && <span className="label-muted normal-case tracking-normal">{right}</span>}
@@ -45,7 +45,7 @@ export function Num({ children, className }: { children: ReactNode; className?: 
   return <span className={cx('num', className)}>{children}</span>;
 }
 
-/** Bloco de score (ex.: 68%). Amarelo no modo Cor, tinta no P&B. */
+/** Pílula de score (ex.: 68%). */
 export function Score({ children, className, size = 'md' }: { children: ReactNode; className?: string; size?: 'sm' | 'md' | 'lg' }) {
   const sz = size === 'lg' ? 'text-4xl sm:text-5xl px-3 py-1' : size === 'sm' ? 'text-sm px-1.5' : 'text-2xl';
   return <span className={cx('score', sz, className)}>{children}</span>;
@@ -156,13 +156,13 @@ export function StatTile({ label, value, sub, icon: Icon, className, tone }: {
   label: ReactNode; value: ReactNode; sub?: ReactNode; icon?: ElementType; className?: string; tone?: 'done' | 'part' | 'low' | 'hi';
 }) {
   return (
-    <div className={cx('inset flex flex-col gap-1', className)}>
+    <div className={cx('inset flex flex-col gap-1.5 p-4', className)}>
       <div className="flex items-center justify-between gap-2">
         <span className="label-muted leading-tight">{label}</span>
         {Icon && <Icon size={13} className={tone ? TEXT_CLASS[tone] : 'text-ink'} strokeWidth={2.4} />}
       </div>
-      <span className={cx('num text-xl leading-none truncate', tone && TEXT_CLASS[tone])}>{value}</span>
-      {sub && <span className="text-[11px] text-ink-2 truncate">{sub}</span>}
+      <span className={cx('num text-2xl leading-none truncate', tone && TEXT_CLASS[tone])}>{value}</span>
+      {sub && <span className="text-[11px] font-bold text-ink-3 truncate">{sub}</span>}
     </div>
   );
 }
@@ -171,8 +171,8 @@ export function StatTile({ label, value, sub, icon: Icon, className, tone }: {
 
 export function Empty({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx('hatch border border-ink p-6 text-center', className)}>
-      <span className="inline-block bg-paper px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-label text-ink-2">{children}</span>
+    <div className={cx('rounded-2xl border border-dashed border-rule bg-paper-2 px-6 py-8 text-center', className)}>
+      <span className="text-[13px] font-bold text-ink-3">{children}</span>
     </div>
   );
 }
@@ -187,14 +187,14 @@ export function Modal({ title, onClose, children, wide = false, eyebrow }: {
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={cx('dialog max-h-[92vh] w-full overflow-y-auto overscroll-contain', wide ? 'sm:max-w-3xl' : 'sm:max-w-md')}
         role="dialog" aria-modal="true">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b-2 border-ink bg-paper px-4 py-3 sm:px-5">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-rule-soft bg-paper px-5 py-4 sm:px-6">
           <div className="min-w-0">
             {eyebrow && <p className="label-muted">{eyebrow}</p>}
-            <h2 className="truncate text-base font-bold leading-tight text-ink sm:text-lg">{title}</h2>
+            <h2 className="truncate text-lg font-black leading-tight text-ink sm:text-xl">{title}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="btn btn-icon shrink-0"><X size={15} /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="btn-ghost btn-icon shrink-0 bg-paper-2"><X size={16} /></button>
         </div>
-        <div className="p-4 sm:p-5">{children}</div>
+        <div className="p-5 sm:p-6">{children}</div>
       </div>
     </div>
   );
@@ -204,7 +204,7 @@ export function Modal({ title, onClose, children, wide = false, eyebrow }: {
 
 export function IconBox({ icon: Icon, className, size = 16, solid = false }: { icon: ElementType; className?: string; size?: number; solid?: boolean }) {
   return (
-    <span className={cx('inline-flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink', solid ? 'bg-ink text-paper' : 'bg-paper text-ink', className)}>
+    <span className={cx('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', solid ? 'bg-done text-white' : 'bg-paper-2 text-ink-2', className)}>
       <Icon size={size} strokeWidth={2.2} />
     </span>
   );

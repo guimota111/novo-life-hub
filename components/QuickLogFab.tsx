@@ -158,7 +158,7 @@ export default function QuickLogFab() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Registro rápido"
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center border-2 border-ink bg-hi text-on-hi shadow-hard transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 md:bottom-6 md:right-6"
+        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-done text-white shadow-glow transition-transform hover:-translate-y-0.5 active:scale-95 md:bottom-6 md:right-6"
       >
         <Zap size={22} strokeWidth={2.4} />
       </button>
@@ -167,11 +167,11 @@ export default function QuickLogFab() {
         <div className="fixed inset-0 z-50">
           <div className="scrim absolute inset-0" onClick={() => setOpen(false)} />
 
-          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overscroll-contain border-t-3 border-ink bg-paper md:bottom-24 md:left-auto md:right-6 md:w-96 md:border-2 md:shadow-hard-lg" role="dialog" aria-modal="true" aria-label="Registro rápido">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3">
+          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-paper shadow-card-lg md:bottom-24 md:left-auto md:right-6 md:w-96 md:rounded-[24px]" role="dialog" aria-modal="true" aria-label="Registro rápido">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-rule-soft bg-paper px-5 py-4">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center border-2 border-ink bg-hi text-on-hi"><Zap size={14} strokeWidth={2.4} /></span>
-                <h2 className="label">Registro rápido</h2>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-done-soft text-done"><Zap size={15} strokeWidth={2.4} /></span>
+                <h2 className="text-[17px] font-black text-ink">Registro rápido</h2>
               </div>
               <button onClick={() => setOpen(false)} className="btn btn-icon" aria-label="Fechar">
                 <X size={15} />

@@ -193,7 +193,7 @@ export default function TamagochiCompanion({
   const stage = getStage(progress, hour, signals);
   const tone = progress >= 100 ? 'tag-done' : progress < 39 ? 'tag-low' : 'tag-part';
 
-  // Bloco do mascote como no painel e-ink: imagem à esquerda, etiqueta do
+  // Bloco do mascote: imagem à esquerda, etiqueta do
   // estágio em caixa alta e a fala do mascote ao lado.
   return (
     <aside

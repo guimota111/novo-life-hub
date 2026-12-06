@@ -3,201 +3,196 @@
 @tailwind utilities;
 
 /* ─── Tokens ──────────────────────────────────────────────────────────────────
-   Painel e-ink: papel + tinta. O modo "color" (padrão) usa as quatro cores do
-   e-paper Spectra 6; o modo "bw" leva tudo para preto e substitui cor por
-   hachura, como no painel 7,5" preto e branco. */
+   Stepal: creme quente, cartões brancos, verde como cor principal e o mascote
+   do Tamagochi. Veja DESIGN.md. */
 :root {
   color-scheme: light;
-  --ink: #000000;
-  --ink-2: #4a4a4a;
-  --ink-3: #8a8a8a;
-  --paper: #ffffff;
-  --paper-2: #f4f4f0;
-  --rule-soft: #d8d8d2;
+  --bg:        #faf6ef;   /* fundo creme */
+  --ink:       #2b2520;   /* texto principal */
+  --ink-2:     #6f655b;   /* texto secundário */
+  --ink-3:     #a69b8c;   /* rótulos, apagado */
+  --paper:     #ffffff;   /* cartão */
+  --paper-2:   #f6f0e6;   /* bege de apoio (insets, trilhos) */
+  --paper-3:   #efe7da;   /* bege mais forte (quadradinho vazio) */
+  --line:      #ece3d5;   /* bordas */
+  --line-soft: #f3ede3;   /* divisórias */
+  --rule-soft: var(--line-soft);
 
-  --c-done: #1e823c;   /* verde: meta batida */
-  --c-part: #1e46aa;   /* azul: em andamento */
-  --c-low:  #c81e1e;   /* vermelho: atrasado / alerta */
-  --c-hi:   #f0c800;   /* amarelo: destaque / score */
-  --on-hi:  #000000;
+  --c-done: #2fbf6c;  --c-done-soft: #e2f6e9;  --t-done: #1d9a52;   /* verde: feito */
+  --c-part: #f5a83b;  --c-part-soft: #fdf1dd;  --t-part: #b8730f;   /* mel: em andamento */
+  --c-low:  #ef6b5b;  --c-low-soft:  #fde7e3;  --t-low:  #cf4535;   /* coral: atrasado */
+  --c-hi:   #ffd25e;  --c-hi-soft:   #fff5d6;  --t-hi:   #a87a00;   /* sol: destaque */
+  --on-hi:  #4d3a00;
 
-  font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background-color: var(--paper);
+  font-family: Nunito, ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: var(--bg);
   color: var(--ink);
-}
-
-html.bw {
-  --c-done: #000000;
-  --c-part: #000000;
-  --c-low:  #000000;
-  --c-hi:   #000000;
-  --on-hi:  #ffffff;
 }
 
 html, body {
   min-height: 100%;
   overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
-  background: var(--paper);
 }
 
 body {
   margin: 0;
-  font-weight: 500;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgba(255, 214, 178, 0.55), transparent 65%),
+    radial-gradient(820px 480px at 100% -6%, rgba(196, 238, 210, 0.55), transparent 62%),
+    var(--bg);
+  background-attachment: fixed;
 }
 
 * { box-sizing: border-box; }
 
-::selection { background: var(--c-hi); color: var(--on-hi); }
-html.bw ::selection { background: #000; color: #fff; }
-
-img { image-rendering: auto; }
+::selection { background: var(--c-done-soft); color: var(--ink); }
 
 input, select, textarea, button { font-family: inherit; }
-
-/* Inputs de data/número do navegador ficam coerentes com o papel */
 input[type='date'], input[type='time'] { color-scheme: light; }
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--c-done); }
+
+/* Toda caixa com borda inteira ganha cantos arredondados (as páginas usam
+   border / border-2 / border-3 para caixas). Utilitários rounded-* sobrescrevem. */
+@layer base {
+  .border, .border-2, .border-3 { border-radius: 14px; }
+}
 
 /* ─── Componentes ───────────────────────────────────────────────────────────── */
 @layer components {
-  /* Caixa principal: borda de tinta, sem raio, sem sombra. */
+  /* Cartão principal: branco, cantos 20px, sombra leve, sem borda. */
   .panel {
-    @apply border-2 border-ink bg-paper p-4 sm:p-5;
+    @apply rounded-card bg-paper p-4 shadow-card sm:p-6;
   }
   .panel-soft {
-    @apply border border-rule-soft bg-paper p-4 sm:p-5;
+    @apply rounded-card border border-rule bg-paper p-4 sm:p-5;
   }
-  /* Caixa interna (dentro de um panel). */
+  /* Caixa interna (dentro de um cartão). */
   .inset {
-    @apply border border-ink bg-paper-2 p-3;
+    @apply rounded-2xl bg-paper-2 p-3;
   }
 
-  /* Rótulo mono em caixa alta, como "ÚLTIMOS 7 DIAS". */
+  /* Rótulo pequeno em caixa alta, como "HOJE · 06 DE DEZEMBRO". */
   .label {
-    @apply font-mono text-[11px] font-semibold uppercase tracking-label text-ink;
+    @apply text-[11px] font-extrabold uppercase tracking-label text-ink-2;
   }
   .label-muted {
-    @apply font-mono text-[11px] font-semibold uppercase tracking-label text-ink-3;
+    @apply text-[11px] font-extrabold uppercase tracking-label text-ink-3;
   }
-  /* Título de seção dentro de um panel. */
   .panel-title {
-    @apply label mb-3 flex items-center justify-between gap-3;
+    @apply label mb-4 flex items-center justify-between gap-3;
   }
-  /* Número grande em mono. */
+  /* Número grande, peso black. */
   .num {
-    @apply font-mono font-semibold tabular-nums;
+    @apply font-black tabular-nums tracking-tight;
   }
 
-  /* Bloco de score: tinta sólida com texto de papel (amarelo no modo Cor). */
+  /* Pílula de destaque (score, "0 dias sem furar"). */
   .score {
-    @apply inline-flex items-center justify-center bg-ink px-2.5 py-0.5 font-mono font-bold leading-none text-paper;
+    @apply inline-flex items-center justify-center gap-1 rounded-full bg-done-soft px-3 py-1 font-black leading-none text-done;
   }
-  html:not(.bw) .score { background: var(--c-hi); color: var(--on-hi); }
 
-  /* Etiqueta: borda 2px, caixa alta. */
+  /* Etiqueta em pílula */
   .tag {
-    @apply inline-flex items-center gap-1 border-2 border-ink px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-label leading-none text-ink;
+    @apply inline-flex items-center gap-1 rounded-full bg-paper-2 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-label leading-tight text-ink-2;
   }
-  .tag-solid { @apply tag bg-ink text-paper; }
-  .tag-done  { @apply tag border-done text-done; }
-  .tag-part  { @apply tag border-part text-part; }
-  .tag-low   { @apply tag border-low bg-low text-paper; }
-  .tag-hi    { @apply tag bg-hi border-hi text-on-hi; }
+  .tag-solid { @apply tag bg-ink text-white; }
+  .tag-done  { @apply tag bg-done-soft text-done; }
+  .tag-part  { @apply tag bg-part-soft text-part; }
+  .tag-low   { @apply tag bg-low-soft text-low; }
+  .tag-hi    { @apply tag bg-hi-soft text-hi; }
 
-  /* Botões */
+  /* Botões: pílulas */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-ink bg-paper px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-label text-ink transition-colors;
-    @apply hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-rule bg-paper px-4 py-2 text-[13px] font-extrabold text-ink transition;
+    @apply hover:bg-paper-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-solid {
-    @apply btn bg-ink text-paper hover:bg-paper hover:text-ink;
+    @apply btn border-transparent bg-done text-white shadow-glow hover:bg-done hover:brightness-95;
   }
   .btn-hi {
-    @apply btn border-hi bg-hi text-on-hi hover:bg-ink hover:border-ink hover:text-paper;
+    @apply btn border-transparent bg-hi text-on-hi hover:bg-hi hover:brightness-95;
   }
   .btn-done {
-    @apply btn border-done text-done hover:bg-done hover:text-paper;
+    @apply btn border-transparent bg-done-soft text-done hover:bg-done hover:text-white;
   }
   .btn-low {
-    @apply btn border-low text-low hover:bg-low hover:text-paper;
+    @apply btn border-transparent bg-low-soft text-low hover:bg-low hover:text-white;
   }
   .btn-ghost {
-    @apply btn border-transparent hover:border-ink hover:bg-paper hover:text-ink;
+    @apply btn border-transparent bg-transparent text-ink-2 hover:bg-paper-2 hover:text-ink;
   }
-  .btn-sm { @apply px-2 py-1 text-[10px]; }
-  .btn-icon { @apply h-8 w-8 p-0; }
+  .btn-sm { @apply px-3 py-1.5 text-[12px]; }
+  .btn-icon { @apply h-9 w-9 p-0; }
 
   /* Campo de formulário */
   .input {
-    @apply w-full border-2 border-ink bg-paper px-3 py-2 text-sm font-medium text-ink placeholder:text-ink-3 outline-none transition-shadow;
-    @apply focus:shadow-hard-sm;
+    @apply w-full rounded-xl border border-rule bg-paper px-3 py-2.5 text-sm font-semibold text-ink placeholder:text-ink-3 outline-none transition;
+    @apply focus:border-done focus:ring-4 focus:ring-done-soft;
   }
   .field-label {
-    @apply label-muted mb-1 block;
+    @apply label-muted mb-1.5 block;
   }
 
-  /* Controle segmentado (abas) */
+  /* Controle segmentado: trilho bege, aba ativa em cartão branco */
   .seg {
-    @apply inline-flex border-2 border-ink bg-paper;
+    @apply inline-flex gap-1 rounded-full bg-paper-2 p-1;
   }
   .seg > button, .seg > a {
-    @apply flex-1 whitespace-nowrap px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-label text-ink transition-colors;
-    @apply border-r-2 border-ink last:border-r-0 hover:bg-paper-2;
+    @apply flex-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-extrabold text-ink-2 transition;
+    @apply hover:text-ink;
   }
   .seg > button.active, .seg > a.active {
-    @apply bg-ink text-paper hover:bg-ink;
+    @apply bg-paper text-ink shadow-hard-sm;
   }
 
-  /* Barra de progresso: trilho com borda, preenchimento por estado */
+  /* Barra de progresso */
   .track {
-    @apply relative h-3 w-full border-2 border-ink bg-paper;
+    @apply relative h-2.5 w-full overflow-hidden rounded-full bg-paper-3;
   }
-  .track-lg { @apply h-4; }
-  .bar { @apply block h-full; }
+  .track-lg { @apply h-3.5; }
+  /* Barra solta (gráficos): topo arredondado. Dentro do trilho: pílula. */
+  .bar { @apply block h-full; border-radius: 6px 6px 2px 2px; }
+  .track > .bar { border-radius: 9999px; }
   .bar-done { background: var(--c-done); }
   .bar-part { background: var(--c-part); }
   .bar-low  { background: var(--c-low); }
-  .bar-ink  { background: var(--ink); }
+  .bar-ink  { background: var(--c-done); }
   .bar-hi   { background: var(--c-hi); }
-  html.bw .bar-part { background: repeating-linear-gradient(45deg, #000 0 2px, #fff 2px 4px); }
-  html.bw .bar-low  { background: repeating-linear-gradient(45deg, #000 0 1px, #fff 1px 4px); }
-  html.bw .bar-hi   { background: #000; }
 
-  /* Células de heatmap, 5 níveis (lv0 vazio … lv4 cheio) */
-  .cell { @apply border border-ink bg-paper; }
-  .lv0 { background: var(--paper); border-color: var(--ink); }
-  .lv1 { background: var(--c-hi); border-color: var(--c-hi); }
-  .lv2 { background: repeating-linear-gradient(45deg, var(--c-part) 0 2px, var(--paper) 2px 4px); border-color: var(--c-part); }
-  .lv3 { background: var(--c-part); border-color: var(--c-part); }
-  .lv4 { background: var(--c-done); border-color: var(--c-done); }
-  .lv-future { background: transparent; border-color: var(--rule-soft); }
-  html.bw .lv1 { background: radial-gradient(#000 0.8px, transparent 1.1px) 0 0 / 3px 3px; border-color: #000; }
-  html.bw .lv2 { background: repeating-linear-gradient(45deg, #000 0 1px, #fff 1px 3px); border-color: #000; }
-  html.bw .lv3 { background: repeating-linear-gradient(45deg, #000 0 2px, #fff 2px 3px); border-color: #000; }
-  html.bw .lv4 { background: #000; border-color: #000; }
+  /* Quadradinhos do heatmap: bege = faltou, verdes = feito */
+  .cell { border-radius: 25%; background: var(--paper-3); }
+  .lv0 { background: var(--paper-3); }
+  .lv1 { background: #c9eed6; }
+  .lv2 { background: #8edcaa; }
+  .lv3 { background: #52cb81; }
+  .lv4 { background: var(--c-done); }
+  .lv-future { background: var(--paper-2); }
 
-  /* Hachuras utilitárias */
-  .hatch       { background: repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 4px); }
-  .hatch-dense { background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 4px); }
-  .dots        { background: radial-gradient(var(--ink) 0.8px, transparent 1.1px) 0 0 / 4px 4px; }
+  /* Texturas suaves para vazio / bloqueado */
+  .hatch       { background: repeating-linear-gradient(45deg, var(--paper-3) 0 6px, var(--paper-2) 6px 12px); }
+  .hatch-dense { background: repeating-linear-gradient(45deg, #ddd2c1 0 3px, var(--paper-2) 3px 6px); }
+  .dots        { background: radial-gradient(#d8ccb9 1.2px, transparent 1.6px) 0 0 / 6px 6px, var(--paper-2); }
 
-  /* Marca de "hoje" em células e barras */
-  .today-ring { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* Marca de "hoje" */
+  .today-ring { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--c-done); }
 
-  /* Fundo dos modais: papel escurecido com pontilhado */
+  /* Fundo dos modais */
   .scrim {
-    background: radial-gradient(rgba(0,0,0,0.9) 0.6px, transparent 1px) 0 0 / 3px 3px, rgba(255,255,255,0.72);
+    background: rgba(60, 44, 26, 0.32);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
   }
 
-  /* Caixa de diálogo */
   .dialog {
-    @apply border-2 border-ink bg-paper shadow-hard-lg;
+    @apply rounded-t-[28px] bg-paper shadow-card-lg sm:rounded-[28px];
   }
 
-  /* Linha divisória em tinta */
-  .rule { @apply border-t-2 border-ink; }
+  .rule { @apply border-t border-rule; }
   .rule-soft { @apply border-t border-rule-soft; }
 }
 

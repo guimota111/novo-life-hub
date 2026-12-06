@@ -17,19 +17,17 @@ import {
 } from '@/components/ui';
 
 // ─── Padrões por área ─────────────────────────────────────────────────────────
-// A chave de cor continua salva no Firestore, mas no painel e-ink cada chave vira
-// um padrão de tinta (sólido, hachura, pontilhado ou uma das quatro cores
-// semânticas) — assim as áreas seguem distinguíveis nos modos Cor e P&B.
+// A chave de cor fica salva no Firestore; cada uma tem um tom próprio.
 
 const COLORS = [
-  { key: 'cyan',    swatch: 'bg-ink' },
-  { key: 'sky',     swatch: 'hatch-dense' },
-  { key: 'emerald', swatch: 'hatch' },
-  { key: 'violet',  swatch: 'dots' },
-  { key: 'amber',   swatch: 'bg-part' },
-  { key: 'rose',    swatch: 'bg-done' },
-  { key: 'orange',  swatch: 'bg-hi' },
-  { key: 'pink',    swatch: 'bg-low' },
+  { key: 'cyan',    swatch: 'bg-[#3cc6d8]' },
+  { key: 'sky',     swatch: 'bg-[#5aa9f0]' },
+  { key: 'emerald', swatch: 'bg-[#2fbf6c]' },
+  { key: 'violet',  swatch: 'bg-[#9a7cf0]' },
+  { key: 'amber',   swatch: 'bg-[#f5a83b]' },
+  { key: 'rose',    swatch: 'bg-[#ef6b8a]' },
+  { key: 'orange',  swatch: 'bg-[#f2814a]' },
+  { key: 'pink',    swatch: 'bg-[#e77fd0]' },
 ] as const;
 
 type ColorKey = typeof COLORS[number]['key'];
@@ -40,7 +38,7 @@ function getColor(key: string) {
 
 /** Quadradinho com o padrão da área (sem matiz, só tinta/hachura/cor semântica). */
 function AreaSwatch({ colorKey, className }: { colorKey: string; className?: string }) {
-  return <span aria-hidden className={cx('inline-block h-2.5 w-2.5 shrink-0 border border-ink', getColor(colorKey).swatch, className)} />;
+  return <span aria-hidden className={cx('inline-block h-2.5 w-2.5 shrink-0 rounded-full', getColor(colorKey).swatch, className)} />;
 }
 
 // ─── types ────────────────────────────────────────────────────────────────────

@@ -1,132 +1,83 @@
-# Design do Tamagochi Me — "Painel e-ink"
+# Design — Stepal + mascote do Tamagochi
 
-O site segue o modelo feito no Claude Design para o painel e-ink do Tamagochi
-(TRMNL 7,5" P&B e reTerminal E1002 colorido). Papel branco, tinta preta,
-bordas retas e grossas, hachuras no lugar de meios-tons, rótulos em mono
-caixa alta e quatro cores semânticas. **Nada é arredondado, nada tem sombra
-difusa, nada tem gradiente ou blur.**
+Visual amigável e macio: fundo creme com um degradê suave (pêssego à esquerda,
+menta à direita), cartões brancos com cantos de 20px e sombra leve, tipografia
+arredondada (Nunito) e verde como cor principal. O mascote do Tamagochi (a gota
+com broto, em `public/mascot/`) aparece na marca, no cabeçalho de cada página e
+nos estados da tela.
 
-## Tokens (app/globals.css + tailwind.config.ts)
+A página de **Creatina** é a referência do modelo: botão redondo "Tomei hoje",
+semana em quadradinhos, cartão de sequência e o ano inteiro em quadradinhos
+verdes/bege.
 
-| Token Tailwind | Uso |
-|---|---|
-| `bg-paper` / `text-paper` | fundo (branco) |
-| `bg-paper-2` | fundo de caixa interna (`#f4f4f0`) |
-| `text-ink`, `border-ink` | tinta principal (preto) |
-| `text-ink-2` | texto secundário (`#4a4a4a`) |
-| `text-ink-3` | texto terciário / placeholder (`#8a8a8a`) |
-| `border-rule-soft` | divisória suave (`#d8d8d2`) |
-| `done` (verde) | meta batida, concluído, positivo |
-| `part` (azul) | em andamento, parcial, informativo |
-| `low` (vermelho) | atrasado, alerta, apagar, negativo |
-| `hi` (amarelo) + `text-on-hi` | destaque / score |
+## Onde fica cada coisa
 
-Há dois modos, trocados na barra lateral: **Cor** (padrão) e **P&B**
-(`<html class="bw">`), em que done/part/low/hi viram preto e as barras e
-células usam hachura. Por isso **nunca** use `bg-blue-500`, `text-emerald-400`
-etc.: use só os tokens acima. A cor identifica estado, não categoria —
-Água, Passos, Leitura… não têm mais cada um sua cor; o ícone já identifica.
+| Arquivo | Papel |
+| --- | --- |
+| `app/globals.css` | Tokens (variáveis CSS) e classes de componente |
+| `tailwind.config.ts` | Liga os tokens às classes do Tailwind |
+| `components/ui/index.tsx` | Primitivas React: Panel, Seg, Track, StatTile, Modal… |
+| `components/AppShell.tsx` | Moldura da página: barra lateral + cabeçalho com mascote |
+| `components/Sidebar.tsx` | Navegação desktop, barra inferior e gaveta no celular |
 
-Fontes: `font-sans` = Space Grotesk (texto, títulos em `font-bold`),
-`font-mono` = IBM Plex Mono (rótulos, números, datas). Carregadas no
-`app/layout.tsx` via Google Fonts.
+## Tokens
 
-## Classes de componente (globals.css, @layer components)
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `--bg` | `#faf6ef` | Fundo creme da página |
+| `--ink` / `-2` / `-3` | `#2b2520` / `#6f655b` / `#a69b8c` | Texto principal, secundário, rótulos |
+| `--paper` | `#ffffff` | Cartões |
+| `--paper-2` / `-3` | `#f6f0e6` / `#efe7da` | Bege de apoio, trilhos, quadradinho vazio |
+| `--line` / `--line-soft` | `#ece3d5` / `#f3ede3` | Bordas e divisórias |
+| `--c-done` | `#2fbf6c` | Verde: feito, cor principal |
+| `--c-part` | `#f5a83b` | Mel: em andamento |
+| `--c-low` | `#ef6b5b` | Coral: atrasado / alerta |
+| `--c-hi` | `#ffd25e` | Sol: destaque |
 
-| Classe | O que é |
-|---|---|
-| `panel` | caixa principal: `border-2 border-ink bg-paper p-4 sm:p-5` |
-| `panel-soft` | caixa com borda fina suave (para blocos secundários) |
-| `inset` | caixa interna: `border border-ink bg-paper-2 p-3` |
-| `label` / `label-muted` | rótulo mono 11px caixa alta, tracking `0.12em` |
-| `panel-title` | título de seção: `label` + flex justify-between + mb-3 |
-| `num` | número em mono semibold tabular |
-| `score` | bloco de score: fundo hi (amarelo) texto preto; P&B = preto/branco |
-| `tag`, `tag-solid`, `tag-done`, `tag-part`, `tag-low`, `tag-hi` | etiqueta com borda 2px, mono 10px caixa alta |
-| `btn`, `btn-solid`, `btn-hi`, `btn-done`, `btn-low`, `btn-ghost` | botões; mod. `btn-sm`, `btn-icon` |
-| `input`, `field-label` | campos de formulário (borda 2px, foco = sombra dura 2px) |
-| `seg` + `<button class="active">` | controle segmentado / abas |
-| `track` + `bar bar-done|bar-part|bar-low|bar-ink|bar-hi` | barra de progresso com trilho de borda 2px (`track-lg` = mais alta) |
-| `cell lv0…lv4`, `lv-future` | célula de heatmap em 5 níveis (0 vazio → 4 cheio) |
-| `hatch`, `hatch-dense`, `dots` | hachuras utilitárias |
-| `today-ring` | marca de "hoje" (outline 2px) |
-| `scrim` | fundo pontilhado dos modais |
-| `dialog` | caixa de modal: borda 2px + `shadow-hard-lg` |
-| `rule` / `rule-soft` | divisória horizontal (2px tinta / 1px suave) |
-| `shadow-hard`, `shadow-hard-sm`, `shadow-hard-lg` | sombra dura deslocada (único tipo de sombra permitido) |
+Cada semântica tem uma versão `-soft` (fundo de etiqueta e botão claro) e um tom
+de texto mais escuro (`--t-done` etc.) para ter contraste no branco.
 
-## Primitivas React (`components/ui/index.tsx`)
+### Nomes herdados
 
-`Panel`, `PanelTitle`, `Inset`, `Label`, `Num`, `Score`, `Tag`, `Button`,
-`Field`, `inputCls`, `Seg`, `Track`, `barState(pct)`, `level(pct)`,
-`LEVEL_CLASS`, `StatTile`, `Empty`, `Modal`, `IconBox`, `cx`.
+As páginas foram escritas com nomes de token da versão anterior. Eles continuam
+valendo e agora significam:
 
-`CalendarHeatmap` (components/CalendarHeatmap.tsx) agora espera `colorClass`
-no formato `lv1…lv4` e exporta `HeatmapLegend`.
+| Classe | Resultado |
+| --- | --- |
+| `text-ink` | Texto escuro |
+| `bg-ink` | Verde principal sólido (seleção, ícone conquistado) |
+| `border-ink`, `border-2`, `border-3` | Linha bege de 1px; caixas com borda ganham canto de 14px |
+| `bg-paper` / `bg-paper-2` | Cartão branco / bege de apoio |
+| `shadow-hard*` | Sombras suaves |
+| `font-mono` | Nunito (não há mais fonte mono) |
+| `hatch`, `hatch-dense`, `dots` | Texturas bege suaves para vazio / bloqueado |
 
-## Moldura de página (`components/AppShell.tsx`)
+## Classes de componente
 
-Toda página autenticada usa:
-
-```tsx
-<AppShell title="Filmes" subtitle="Assistidos, watchlist e estatísticas." icon={Film} right={<Score>68%</Score>}>
-  …conteúdo (space-y-4)…
-</AppShell>
-```
-
-O AppShell já inclui a `Sidebar` e o cabeçalho com a régua de 3px (como o
-modelo). Remova de cada página o `<main className="min-h-screen bg-[#08101a]">`,
-o `<Sidebar />` e o `<header>` antigos.
-
-## Tabela de conversão (classes antigas → novas)
-
-| Antes (tema escuro) | Agora |
-|---|---|
-| `rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl` | `panel` |
-| `rounded-2xl border border-white/5 bg-slate-900/40 p-4` (card interno) | `inset` |
-| `text-xs font-medium uppercase tracking-widest text-slate-500` | `label-muted` (ou `panel-title` se for título da seção) |
-| `text-white`, `text-slate-100/200/300` | `text-ink` |
-| `text-slate-400/500` | `text-ink-2` |
-| `text-slate-600` | `text-ink-3` |
-| `bg-[#08101a]`, `bg-[#0d1b2a]`, `bg-slate-800/900` | `bg-paper` ou `bg-paper-2` |
-| `border-white/5`, `border-white/10` | `border-ink` (2px em caixas) ou `border-rule-soft` (divisórias finas) |
-| `divide-white/5` | `divide-rule-soft` |
-| `rounded-*` | remover (tudo reto) |
-| `shadow-glow`, `shadow-xl`, `backdrop-blur-*`, `bg-gradient-*` | remover (usar `shadow-hard-*` só em modais/tooltips) |
-| botão de ação principal (`border-X-500/30 bg-X-500/10 text-X-300`) | `btn` (ou `btn-solid` para a ação primária, `btn-low` para apagar) |
-| botão de abas `bg-tamagochi-500 text-slate-950` / `text-slate-400` | `seg` com `active` (ou `<Seg />`) |
-| `inputCls` local | `'input'` (ou importe `inputCls` de `@/components/ui`) |
-| `Modal`/`Field` locais | `Modal`/`Field` de `@/components/ui` (apague os locais) |
-| cores por hábito (`bg-blue-500`, `text-emerald-400`, `text-violet-300`…) | `bar-done/part/low` conforme o estado; texto `text-ink`; ícones `text-ink` |
-| `text-red-400` (erro/apagar) | `text-low` / `btn-low` |
-| `text-emerald-400` (positivo) | `text-done` |
-| `text-orange-300` (streak/fogo) | `text-hi` no modo cor fica fraco sobre branco: use `text-ink` com ícone `Flame` |
-| `ring-1 ring-white/30 ring-offset-[#08101a]` (hoje) | `today-ring` |
-| heatmap `bg-violet-500/30…` por intensidade | `lv1…lv4` |
-| `text-[9px] text-slate-500` (eixos de gráfico) | `font-mono text-[9px] font-semibold text-ink-2` |
-| `animate-spin rounded-full border-4 …` | `animate-spin border-4 border-ink border-t-transparent` |
-
-Gráficos de barra: barras retas (`rounded-t-sm` → nada), preenchimento
-`bar-done` quando bate a meta, `bar-part` quando parcial, `bar-low` quando
-baixo, `lv-future`/`bg-paper-2 border border-rule-soft` para dias futuros ou
-zero; linha de meta tracejada em `border-ink`.
-
-Tooltips: `dialog px-2 py-1 shadow-hard-sm` com texto mono.
-
-Listas de itens (livros, filmes, sessões): linhas separadas por `rule-soft`
-(`divide-y divide-rule-soft`), capa/avatar quadrados com `border border-ink`.
+| Classe | Uso |
+| --- | --- |
+| `panel` | Cartão branco principal |
+| `inset` | Caixa bege dentro de um cartão (tiles de estatística) |
+| `label`, `label-muted` | Rótulo pequeno em caixa alta, como "HOJE · 6 DE DEZEMBRO" |
+| `num` | Número grande em peso black |
+| `score` | Pílula verde clara de destaque |
+| `tag`, `tag-done/part/low/hi/solid` | Etiquetas em pílula |
+| `btn`, `btn-solid/done/low/hi/ghost`, `btn-sm`, `btn-icon` | Botões em pílula |
+| `input`, `field-label` | Campos de formulário |
+| `seg` (+ `.active`) | Abas: trilho bege, aba ativa em cartão branco |
+| `track`, `bar-done/part/low/hi/ink` | Barra de progresso |
+| `cell`, `lv0`…`lv4`, `lv-future` | Quadradinhos do heatmap: bege = faltou, verdes = feito |
+| `today-ring` | Anel verde de "hoje" |
+| `scrim`, `dialog` | Fundo e caixa de modal |
 
 ## Regras
 
-1. Mantenha **toda a lógica, dados e features**: só a aparência muda.
-2. Não deixe nenhuma classe de cor do Tailwind padrão (`slate`, `blue`,
-   `violet`, `emerald`, `rose`, `amber`…). Grep antes de terminar:
-   `grep -nE "(slate|blue|violet|emerald|rose|amber|cyan|teal|purple|sky|orange|yellow|indigo|lime|red|green)-[0-9]" arquivo`.
-3. Nada de `rounded-*`, `backdrop-blur`, `shadow-glow`, `bg-gradient-*`,
-   `bg-white/…`, `border-white/…`, `bg-black/…`.
-4. Mobile primeiro: as páginas são usadas no celular (390px) com a barra
-   inferior; confira que nada estoura na largura.
-5. Preview visual: suba `bash /tmp/claude-0/s/069356963061/scratchpad/mock/preview.sh`
-   (uma vez, em background; porta 3100, Firebase simulado com dados de
-   exemplo) e tire screenshots com
-   `node /tmp/claude-0/s/069356963061/scratchpad/mock/shot.mjs <nome> </rota> [both|desktop|mobile] [color|bw]`.
+- Escreva nomes de classe por extenso. O Tailwind só gera classes que aparecem
+  literalmente no código, então use mapas como `BUTTON_CLASS` em vez de
+  `` `btn-${variant}` ``.
+- Cores em variável CSS não aceitam o modificador de opacidade (`bg-paper/70`).
+  Use um token `-soft` ou um valor fixo.
+- Página nova: componha com `AppShell` e `Panel`. Se ela tiver um mascote próprio,
+  registre em `PAGE_MASCOT` dentro de `components/AppShell.tsx`.
+- Áreas de estudo e blocos do Expediente usam cores próprias fixas, listadas nos
+  próprios componentes.

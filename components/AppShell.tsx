@@ -1,39 +1,75 @@
 'use client';
 
 import type { ElementType, ReactNode } from 'react';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 
-// Moldura de todas as páginas autenticadas: barra lateral (ou barra inferior no
-// celular) + cabeçalho do painel e-ink com régua de 3px, como no modelo.
+// Mascote do Tamagochi que aparece no cabeçalho de cada página.
+const PAGE_MASCOT: { prefix: string; src: string }[] = [
+  { prefix: '/calendario', src: 'tamagochi-sprouting' },
+  { prefix: '/recordes',   src: 'tamagochi-streak-guardian' },
+  { prefix: '/passos',     src: 'tamagochi-awakening' },
+  { prefix: '/exercicios', src: 'tamagochi-strong' },
+  { prefix: '/hidratacao', src: 'tamagochi-thirsty' },
+  { prefix: '/creatina',   src: 'tamagochi-flourishing' },
+  { prefix: '/leitura',    src: 'tamagochi-focused' },
+  { prefix: '/estudo',     src: 'tamagochi-focused' },
+  { prefix: '/meditacao',  src: 'tamagochi-zen' },
+  { prefix: '/filmes',     src: 'tamagochi-sleepy' },
+  { prefix: '/series',     src: 'tamagochi-sleepy' },
+  { prefix: '/jogos',      src: 'tamagochi-flourishing' },
+  { prefix: '/expediente', src: 'tamagochi-focused' },
+  { prefix: '/metas',      src: 'tamagochi-tree' },
+];
+
+export function pageMascot(pathname: string) {
+  if (pathname === '/') return '/mascot/tamagochi-growing.png';
+  const hit = PAGE_MASCOT.find(m => pathname.startsWith(m.prefix));
+  return `/mascot/${hit?.src ?? 'tamagochi-sprouting'}.png`;
+}
+
+// Moldura das páginas autenticadas: barra lateral (ou barra inferior no
+// celular) + cabeçalho com o mascote num azulejo branco, título e subtítulo.
 export default function AppShell({
-  title, subtitle, icon: Icon, right, children, eyebrow = 'Tamagochi Me', contentClassName,
+  title, subtitle, right, children, contentClassName, mascot,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
+  /** Mantido por compatibilidade: o cabeçalho usa o mascote da página. */
   icon?: ElementType;
-  /** Slot à direita do cabeçalho (score, ações). */
+  /** Slot à direita do cabeçalho (pílula de score, ações). */
   right?: ReactNode;
+  /** Mantido por compatibilidade. */
   eyebrow?: ReactNode;
+  /** Caminho de outra imagem de mascote para o cabeçalho. */
+  mascot?: string;
   children: ReactNode;
   contentClassName?: string;
 }) {
+  const pathname = usePathname() ?? '/';
+  const src = mascot ?? pageMascot(pathname);
+
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <div className="mx-auto flex min-h-screen w-full max-w-[1480px]">
+    <div className="min-h-screen text-ink">
+      <div className="flex min-h-screen w-full">
         <Sidebar />
-        <section className="min-w-0 flex-1 px-4 pb-10 pt-4 sm:px-7 sm:pt-6 lg:px-10">
-          <header className="mb-5 flex items-end justify-between gap-4 border-b-3 border-ink pb-3 sm:mb-6">
-            <div className="min-w-0">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-brand text-ink">{eyebrow}</p>
-              <h1 className="mt-1 flex items-center gap-2.5 text-2xl font-bold leading-none tracking-tight text-ink sm:text-3xl">
-                {Icon && <Icon size={24} strokeWidth={2.4} className="shrink-0" />}
-                <span className="truncate">{title}</span>
-              </h1>
-              {subtitle && <p className="mt-1.5 text-sm font-medium text-ink-2">{subtitle}</p>}
-            </div>
-            {right && <div className="flex shrink-0 items-end gap-3">{right}</div>}
-          </header>
-          <div className={contentClassName ?? 'space-y-4 sm:space-y-5'}>{children}</div>
+        <section className="min-w-0 flex-1 px-4 pb-12 pt-4 sm:px-8 sm:pt-6">
+          <div className="mx-auto w-full max-w-[1100px]">
+            <header className="mb-5 flex items-center justify-between gap-4 sm:mb-6">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper shadow-card sm:h-14 sm:w-14">
+                  <Image src={src} alt="" width={44} height={44} className="h-9 w-9 object-contain sm:h-11 sm:w-11" priority />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="truncate text-2xl font-black leading-tight tracking-tight text-ink sm:text-[28px]">{title}</h1>
+                  {subtitle && <p className="line-clamp-2 text-[13px] font-bold leading-snug text-ink-3">{subtitle}</p>}
+                </div>
+              </div>
+              {right && <div className="flex shrink-0 items-center gap-3">{right}</div>}
+            </header>
+            <div className={contentClassName ?? 'space-y-4 sm:space-y-5'}>{children}</div>
+          </div>
         </section>
       </div>
     </div>

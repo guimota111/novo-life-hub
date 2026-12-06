@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Habits tracker com evolução Tamagochi e dashboard central.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#ffffff',
+    background_color: '#faf6ef',
+    theme_color: '#faf6ef',
     icons: [
       { src: `/icons/icon-192.png?v=${iconVersion}`, sizes: '192x192', type: 'image/png' },
       { src: `/icons/icon-512.png?v=${iconVersion}`, sizes: '512x512', type: 'image/png' },
