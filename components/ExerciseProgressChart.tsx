@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fmtDatePt, fmtGroups, fmtKg, type ExercisePoint } from '@/lib/workouts';
+import { Empty } from '@/components/ui';
 
 // Gráfico de progressão de um exercício: uma série só (carga máxima por sessão,
 // ou reps quando é peso corporal). Eixo x = sessões em ordem, porque a pergunta
@@ -15,9 +16,14 @@ interface Props {
 
 const PAD = { top: 22, right: 18, bottom: 26, left: 42 };
 const HEIGHT = 220;
-const SERIES = '#fb7185';   // rose-400
-const PR = '#fbbf24';       // amber-400
-const SURFACE = '#0b1526';  // fundo do card, pra "furar" o marcador na linha
+// Tokens do painel e-ink (ver globals.css): linha em tinta, recorde em "done",
+// fundo de papel pra "furar" o marcador na linha.
+const SERIES = 'var(--ink)';
+const PR = 'var(--c-done)';
+const SURFACE = 'var(--paper)';
+const GRID = 'var(--rule-soft)';
+const AXIS = 'var(--ink-2)';
+const CROSSHAIR = 'var(--ink-3)';
 
 function niceStep(raw: number) {
   const p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
@@ -75,11 +81,7 @@ export default function ExerciseProgressChart({ points, unit, prDate }: Props) {
   };
 
   if (points.length === 0) {
-    return (
-      <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-500">
-        Nenhuma sessão registrada ainda
-      </div>
-    );
+    return <Empty className="flex h-40 items-center justify-center">Nenhuma sessão registrada ainda</Empty>;
   }
 
   const fmtVal = (v: number) => (unit === 'kg' ? fmtKg(v) : `${v} reps`);
@@ -104,10 +106,13 @@ export default function ExerciseProgressChart({ points, unit, prDate }: Props) {
           {/* grade recessiva + rótulos do eixo y */}
           {geo.ticks.map(t => (
             <g key={t}>
-              <line x1={PAD.left} x2={width - PAD.right} y1={geo.y(t)} y2={geo.y(t)} stroke="rgba(255,255,255,0.06)" />
-              <text x={PAD.left - 8} y={geo.y(t) + 3.5} textAnchor="end" fontSize={10} fill="#64748b">{t}</text>
+              <line x1={PAD.left} x2={width - PAD.right} y1={geo.y(t)} y2={geo.y(t)} stroke={GRID} />
+              <text x={PAD.left - 8} y={geo.y(t) + 3.5} textAnchor="end" fontSize={9} fontWeight={600} className="font-mono" fill={AXIS}>{t}</text>
             </g>
           ))}
+
+          {/* eixo x em tinta */}
+          <line x1={PAD.left} x2={width - PAD.right} y1={HEIGHT - PAD.bottom} y2={HEIGHT - PAD.bottom} stroke={SERIES} strokeWidth={2} />
 
           {/* rótulos de data */}
           {points.map((p, i) => geo.labelIdx.has(i) && (
@@ -116,8 +121,10 @@ export default function ExerciseProgressChart({ points, unit, prDate }: Props) {
               x={geo.x(i)}
               y={HEIGHT - 8}
               textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
-              fontSize={10}
-              fill="#64748b"
+              fontSize={9}
+              fontWeight={600}
+              className="font-mono"
+              fill={AXIS}
             >
               {fmtDatePt(p.date)}
             </text>
@@ -125,23 +132,23 @@ export default function ExerciseProgressChart({ points, unit, prDate }: Props) {
 
           {/* crosshair */}
           {hover != null && (
-            <line x1={geo.x(hover)} x2={geo.x(hover)} y1={PAD.top - 6} y2={HEIGHT - PAD.bottom} stroke="rgba(148,163,184,0.35)" strokeDasharray="3 3" />
+            <line x1={geo.x(hover)} x2={geo.x(hover)} y1={PAD.top - 6} y2={HEIGHT - PAD.bottom} stroke={CROSSHAIR} strokeDasharray="3 3" />
           )}
 
           {/* linha */}
-          <path d={path} fill="none" stroke={SERIES} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={path} fill="none" stroke={SERIES} strokeWidth={2} strokeLinejoin="miter" strokeLinecap="square" />
 
-          {/* marcadores — o do PR ganha anel */}
+          {/* marcadores quadrados — o do PR ganha moldura */}
           {points.map((p, i) => {
             const cx = geo.x(i), cy = geo.y(values[i]);
             const isPR = i === prIdx;
             const isHov = i === hover;
+            const r = isHov ? 5.5 : 4;
             return (
               <g key={p.sessionId}>
-                {isPR && <circle cx={cx} cy={cy} r={8} fill="none" stroke={PR} strokeWidth={1.5} />}
-                <circle
-                  cx={cx} cy={cy}
-                  r={isHov ? 5.5 : 4}
+                {isPR && <rect x={cx - 8} y={cy - 8} width={16} height={16} fill="none" stroke={PR} strokeWidth={1.5} />}
+                <rect
+                  x={cx - r} y={cy - r} width={r * 2} height={r * 2}
                   fill={isPR ? PR : SURFACE}
                   stroke={isPR ? SURFACE : SERIES}
                   strokeWidth={2}
@@ -151,11 +158,11 @@ export default function ExerciseProgressChart({ points, unit, prDate }: Props) {
           })}
 
           {/* rótulo direto: só o último ponto (e o PR, se não for o último) */}
-          <text x={geo.x(last)} y={geo.y(values[last]) - 11} textAnchor={geo.n === 1 ? 'middle' : 'end'} fontSize={11} fontWeight={600} fill="#f8fafc">
+          <text x={geo.x(last)} y={geo.y(values[last]) - 11} textAnchor={geo.n === 1 ? 'middle' : 'end'} fontSize={11} fontWeight={700} className="font-mono" fill={SERIES}>
             {fmtVal(values[last])}
           </text>
           {prIdx >= 0 && prIdx !== last && (
-            <text x={geo.x(prIdx)} y={geo.y(values[prIdx]) - 13} textAnchor="middle" fontSize={9} fontWeight={700} fill="#fbbf24" letterSpacing={1}>PR</text>
+            <text x={geo.x(prIdx)} y={geo.y(values[prIdx]) - 13} textAnchor="middle" fontSize={9} fontWeight={700} className="font-mono" fill={PR} letterSpacing={1}>PR</text>
           )}
         </svg>
       )}
@@ -163,15 +170,15 @@ export default function ExerciseProgressChart({ points, unit, prDate }: Props) {
       {/* tooltip */}
       {hp && hover != null && width > 0 && (
         <div
-          className="pointer-events-none absolute top-0 z-10 w-44 rounded-xl border border-white/10 bg-slate-900/95 p-2.5 text-xs shadow-xl backdrop-blur"
+          className="dialog pointer-events-none absolute top-0 z-10 w-44 px-2.5 py-1.5 font-mono text-xs shadow-hard-sm"
           style={{ left: Math.max(88, Math.min(width - 88, geo.x(hover))), transform: 'translateX(-50%)' }}
         >
-          <p className="text-[10px] uppercase tracking-widest text-slate-500">{fmtDatePt(hp.date, true)} · {hp.templateName}</p>
-          <p className="mt-1 text-sm font-semibold text-white">
-            {fmtVal(values[hover])}{unit === 'kg' && hp.reps ? <span className="font-normal text-slate-400"> × {hp.reps}</span> : null}
+          <p className="label-muted">{fmtDatePt(hp.date, true)} · {hp.templateName}</p>
+          <p className="num mt-1 text-sm text-ink">
+            {fmtVal(values[hover])}{unit === 'kg' && hp.reps ? <span className="font-normal text-ink-2"> × {hp.reps}</span> : null}
           </p>
-          {unit === 'kg' && hp.e1rm > 0 && <p className="text-slate-400">1RM ≈ {fmtKg(Math.round(hp.e1rm))}</p>}
-          <p className="mt-1 text-[11px] text-slate-500">{fmtGroups(hp.performed)}</p>
+          {unit === 'kg' && hp.e1rm > 0 && <p className="text-ink-2">1RM ≈ {fmtKg(Math.round(hp.e1rm))}</p>}
+          <p className="mt-1 text-[11px] text-ink-2">{fmtGroups(hp.performed)}</p>
         </div>
       )}
     </div>

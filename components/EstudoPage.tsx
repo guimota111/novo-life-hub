@@ -7,29 +7,40 @@ import {
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  Plus, ChevronLeft, ChevronRight, X, Check, Clock,
+  Plus, ChevronLeft, ChevronRight, Check, Clock,
   RefreshCw, Trash2, GraduationCap, Settings, AlertTriangle,
 } from 'lucide-react';
-import CalendarHeatmap from '@/components/CalendarHeatmap';
+import CalendarHeatmap, { HeatmapLegend } from '@/components/CalendarHeatmap';
 import StudyTimer, { FinishPayload } from '@/components/StudyTimer';
+import {
+  Panel, PanelTitle, Seg, StatTile, Field, inputCls, Modal, Button, Empty, cx,
+} from '@/components/ui';
 
-// ─── Color palette ────────────────────────────────────────────────────────────
+// ─── Padrões por área ─────────────────────────────────────────────────────────
+// A chave de cor continua salva no Firestore, mas no painel e-ink cada chave vira
+// um padrão de tinta (sólido, hachura, pontilhado ou uma das quatro cores
+// semânticas) — assim as áreas seguem distinguíveis nos modos Cor e P&B.
 
 const COLORS = [
-  { key: 'cyan',    dot: 'bg-cyan-500',    text: 'text-cyan-300',    ring: 'ring-cyan-500',    cardBg: 'bg-cyan-500/10',    cardBorder: 'border-cyan-500/30',    levels: ['bg-cyan-500/25',    'bg-cyan-500/50',    'bg-cyan-500/75',    'bg-cyan-500/95']    },
-  { key: 'sky',     dot: 'bg-sky-500',     text: 'text-sky-300',     ring: 'ring-sky-500',     cardBg: 'bg-sky-500/10',     cardBorder: 'border-sky-500/30',     levels: ['bg-sky-500/25',     'bg-sky-500/50',     'bg-sky-500/75',     'bg-sky-500/95']     },
-  { key: 'emerald', dot: 'bg-emerald-500', text: 'text-emerald-300', ring: 'ring-emerald-500', cardBg: 'bg-emerald-500/10', cardBorder: 'border-emerald-500/30', levels: ['bg-emerald-500/25', 'bg-emerald-500/50', 'bg-emerald-500/75', 'bg-emerald-500/95'] },
-  { key: 'violet',  dot: 'bg-violet-500',  text: 'text-violet-300',  ring: 'ring-violet-500',  cardBg: 'bg-violet-500/10',  cardBorder: 'border-violet-500/30',  levels: ['bg-violet-500/25',  'bg-violet-500/50',  'bg-violet-500/75',  'bg-violet-500/95']  },
-  { key: 'amber',   dot: 'bg-amber-500',   text: 'text-amber-300',   ring: 'ring-amber-500',   cardBg: 'bg-amber-500/10',   cardBorder: 'border-amber-500/30',   levels: ['bg-amber-500/25',   'bg-amber-500/50',   'bg-amber-500/75',   'bg-amber-500/95']   },
-  { key: 'rose',    dot: 'bg-rose-500',    text: 'text-rose-300',    ring: 'ring-rose-500',    cardBg: 'bg-rose-500/10',    cardBorder: 'border-rose-500/30',    levels: ['bg-rose-500/25',    'bg-rose-500/50',    'bg-rose-500/75',    'bg-rose-500/95']    },
-  { key: 'orange',  dot: 'bg-orange-500',  text: 'text-orange-300',  ring: 'ring-orange-500',  cardBg: 'bg-orange-500/10',  cardBorder: 'border-orange-500/30',  levels: ['bg-orange-500/25',  'bg-orange-500/50',  'bg-orange-500/75',  'bg-orange-500/95']  },
-  { key: 'pink',    dot: 'bg-pink-500',    text: 'text-pink-300',    ring: 'ring-pink-500',    cardBg: 'bg-pink-500/10',    cardBorder: 'border-pink-500/30',    levels: ['bg-pink-500/25',    'bg-pink-500/50',    'bg-pink-500/75',    'bg-pink-500/95']    },
+  { key: 'cyan',    swatch: 'bg-ink' },
+  { key: 'sky',     swatch: 'hatch-dense' },
+  { key: 'emerald', swatch: 'hatch' },
+  { key: 'violet',  swatch: 'dots' },
+  { key: 'amber',   swatch: 'bg-part' },
+  { key: 'rose',    swatch: 'bg-done' },
+  { key: 'orange',  swatch: 'bg-hi' },
+  { key: 'pink',    swatch: 'bg-low' },
 ] as const;
 
 type ColorKey = typeof COLORS[number]['key'];
 
 function getColor(key: string) {
   return COLORS.find(c => c.key === key) ?? COLORS[0];
+}
+
+/** Quadradinho com o padrão da área (sem matiz, só tinta/hachura/cor semântica). */
+function AreaSwatch({ colorKey, className }: { colorKey: string; className?: string }) {
+  return <span aria-hidden className={cx('inline-block h-2.5 w-2.5 shrink-0 border border-ink', getColor(colorKey).swatch, className)} />;
 }
 
 // ─── types ────────────────────────────────────────────────────────────────────
@@ -109,34 +120,6 @@ function periodDates(view: StatView): { start: string; end: string } {
   }
   return { start: `${now.getFullYear()}-01-01`, end: today };
 }
-
-// ─── Modal + Field ────────────────────────────────────────────────────────────
-
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm bg-black/60"
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-white/10 bg-[#0d1b2a] p-5 shadow-2xl sm:p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">{title}</h2>
-          <button onClick={onClose} className="text-slate-400 transition hover:text-white"><X size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label className="mb-1.5 block text-xs font-medium text-slate-400">{label}</label>
-      {children}
-    </div>
-  );
-}
-
-const inputCls = 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 placeholder-slate-500 outline-none focus:border-cyan-500/50 transition';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -400,11 +383,11 @@ export default function EstudoPage() {
 
   // ── loading ───────────────────────────────────────────────────────────────
   if (loading) {
-    return <div className="flex h-48 items-center justify-center text-slate-500">Carregando...</div>;
+    return <div className="flex h-48 items-center justify-center font-mono text-sm font-semibold text-ink-2">Carregando...</div>;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
 
       {/* Cronometro da sessao em andamento */}
       <StudyTimer
@@ -415,22 +398,21 @@ export default function EstudoPage() {
 
       {/* Sessoes encerradas pelo atalho sem area definida */}
       {pendingReview.length > 0 && areas.length > 0 && (
-        <div className="rounded-[2rem] border border-amber-500/25 bg-amber-500/5 p-5">
-          <p className="flex items-center gap-2 text-sm font-medium text-amber-300">
-            <AlertTriangle size={15} />
+        <Panel className="border-low">
+          <p className="label flex items-center gap-2 text-low">
+            <AlertTriangle size={14} strokeWidth={2.4} />
             {pendingReview.length} sess{pendingReview.length !== 1 ? 'ões' : 'ão'} sem grande área
           </p>
           <div className="mt-3 space-y-2">
             {pendingReview.map(s => (
-              <div key={s.id}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-slate-900/40 px-3 py-2">
+              <div key={s.id} className="inset flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-slate-200">{s.topic || 'Sem tópico'}</p>
-                  <p className="text-[10px] text-slate-600">
+                  <p className="truncate text-sm font-medium text-ink">{s.topic || 'Sem tópico'}</p>
+                  <p className="font-mono text-[10px] font-semibold text-ink-2">
                     {new Date(s.date + 'T12:00:00').toLocaleDateString('pt-BR')} · {fmtDuration(s.durationMinutes)}
                   </p>
                 </div>
-                <select className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50"
+                <select className={cx(inputCls, 'w-auto py-1.5 text-xs')}
                   defaultValue=""
                   onChange={e => handleReviewSession(s.id, e.target.value)}>
                   <option value="">Definir área...</option>
@@ -439,27 +421,23 @@ export default function EstudoPage() {
               </div>
             ))}
           </div>
-        </div>
+        </Panel>
       )}
 
       {/* Actions row */}
-      <div className="flex flex-wrap items-center gap-3">
-        <button onClick={() => { setSsArea(areas[0]?.id ?? ''); setModal('addSession'); }}
-          className="flex items-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/20">
-          <Plus size={15} /> Registrar Estudo
-        </button>
-        <button onClick={() => setModal('addArea')}
-          className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-400 transition hover:border-cyan-500/30 hover:text-cyan-300">
-          <Plus size={15} /> Nova Área
-        </button>
-        <button onClick={() => setModal('manageAreas')}
-          className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-cyan-500/30 hover:text-cyan-300">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <Button variant="solid" onClick={() => { setSsArea(areas[0]?.id ?? ''); setModal('addSession'); }}>
+          <Plus size={14} /> Registrar Estudo
+        </Button>
+        <Button onClick={() => setModal('addArea')}>
+          <Plus size={14} /> Nova Área
+        </Button>
+        <Button size="sm" onClick={() => setModal('manageAreas')} className="py-2">
           <Settings size={12} /> Gerenciar Áreas
-        </button>
-        <button onClick={loadData}
-          className="ml-auto flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-emerald-500/30 hover:text-emerald-300">
-          <RefreshCw size={12} /> Atualizar
-        </button>
+        </Button>
+        <Button size="sm" onClick={loadData} className="ml-auto py-2" title="Atualizar" aria-label="Atualizar">
+          <RefreshCw size={12} /> <span className="hidden sm:inline">Atualizar</span>
+        </Button>
       </div>
 
       {/* Area summary cards */}
@@ -467,22 +445,19 @@ export default function EstudoPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {areas.map(area => {
             const stats = areaStats[area.id] ?? { totalMin: 0, sessionCount: 0 };
-            const c = getColor(area.colorKey);
             const active = filterArea === area.id;
             return (
-              <button key={area.id}
+              <button key={area.id} type="button"
                 onClick={() => setFilterArea(f => f === area.id ? null : area.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
-                  active
-                    ? `${c.cardBg} ${c.cardBorder} ring-1 ${c.ring}/30`
-                    : 'border-white/5 bg-slate-900/40 hover:border-white/10'
-                }`}>
+                aria-pressed={active}
+                className={cx('p-3 text-left transition-shadow',
+                  active ? 'border-2 border-ink bg-paper shadow-hard-sm' : 'inset hover:shadow-hard-sm')}>
                 <div className="mb-2 flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${c.dot}`} />
-                  <span className="text-xs font-medium text-white truncate">{area.name}</span>
+                  <AreaSwatch colorKey={area.colorKey} />
+                  <span className="label truncate">{area.name}</span>
                 </div>
-                <p className={`text-lg font-bold ${c.text}`}>{fmtDuration(stats.totalMin)}</p>
-                <p className="text-[10px] text-slate-600">
+                <p className="num text-lg leading-none text-ink">{fmtDuration(stats.totalMin)}</p>
+                <p className="mt-1 text-[11px] text-ink-2">
                   {stats.sessionCount} sess{stats.sessionCount !== 1 ? 'ões' : 'ão'}
                 </p>
               </button>
@@ -490,51 +465,48 @@ export default function EstudoPage() {
           })}
         </div>
       ) : (
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center">
-          <GraduationCap size={32} className="mx-auto mb-3 text-slate-700" />
-          <p className="text-sm text-slate-500 mb-3">Nenhuma área de estudo criada ainda.</p>
-          <button onClick={() => setModal('addArea')}
-            className="inline-flex items-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/20">
+        <Panel className="text-center">
+          <GraduationCap size={32} className="mx-auto mb-3 text-ink" strokeWidth={2} />
+          <p className="label-muted mb-3">Nenhuma área de estudo criada ainda.</p>
+          <Button variant="solid" onClick={() => setModal('addArea')}>
             <Plus size={14} /> Criar primeira área
-          </button>
-        </div>
+          </Button>
+        </Panel>
       )}
 
       {/* Timeline */}
       {areas.length > 0 && (
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
+        <Panel>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="flex gap-1 rounded-2xl border border-white/5 bg-slate-900/40 p-1">
-              {(['month','quarter','year','all'] as TlScale[]).map(s => (
-                <button key={s} onClick={() => setTlScale(s)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                    tlScale === s ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-500 hover:text-slate-300'
-                  }`}>
-                  {s === 'month' ? 'Mês' : s === 'quarter' ? 'Trimestre' : s === 'year' ? 'Ano' : 'Tudo'}
-                </button>
-              ))}
-            </div>
+            <Seg<TlScale>
+              value={tlScale}
+              onChange={setTlScale}
+              options={[
+                { value: 'month',   label: 'Mês' },
+                { value: 'quarter', label: 'Trimestre' },
+                { value: 'year',    label: 'Ano' },
+                { value: 'all',     label: 'Tudo' },
+              ]}
+            />
 
             {tlScale !== 'all' && (
-              <div className="flex items-center gap-2 ml-auto">
-                <button onClick={tlPrev}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-cyan-500/30 hover:text-white">
+              <div className="ml-auto flex items-center gap-2">
+                <Button size="icon" onClick={tlPrev} aria-label="Período anterior">
                   <ChevronLeft size={15} />
-                </button>
-                <span className="min-w-[120px] text-center text-sm font-medium text-slate-200">{tlLabel}</span>
-                <button onClick={tlNext} disabled={tlAtPresent}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-cyan-500/30 hover:text-white disabled:pointer-events-none disabled:opacity-30">
+                </Button>
+                <span className="min-w-[92px] text-center font-mono text-xs font-bold uppercase tracking-label text-ink sm:min-w-[120px]">{tlLabel}</span>
+                <Button size="icon" onClick={tlNext} disabled={tlAtPresent} aria-label="Próximo período">
                   <ChevronRight size={15} />
-                </button>
+                </Button>
               </div>
             )}
             {tlScale === 'all' && (
-              <span className="ml-auto text-sm font-medium text-slate-400">{tlLabel}</span>
+              <span className="label ml-auto">{tlLabel}</span>
             )}
           </div>
 
           {!Object.keys(sessionsByDate).some(k => { const d = parseDate(k); return d >= tlRange.start && d <= tlRange.end; }) ? (
-            <p className="py-8 text-center text-sm text-slate-600">Nenhuma sessão de estudo neste período.</p>
+            <Empty>Nenhuma sessão de estudo neste período.</Empty>
           ) : (
             <div>
               <CalendarHeatmap
@@ -545,29 +517,24 @@ export default function EstudoPage() {
                   const list = sessionsByDate[key];
                   if (!list || list.length === 0) return null;
                   const totalMin = list.reduce((sum, s) => sum + s.durationMinutes, 0);
-                  const byArea: Record<string, number> = {};
-                  list.forEach(s => { byArea[s.areaId] = (byArea[s.areaId] ?? 0) + s.durationMinutes; });
-                  const dominantAreaId = Object.entries(byArea).sort((a, b) => b[1] - a[1])[0][0];
-                  const dominant = areas.find(a => a.id === dominantAreaId);
-                  const c = getColor(dominant?.colorKey ?? 'cyan');
                   const level = totalMin >= 120 ? 4 : totalMin >= 60 ? 3 : totalMin >= 30 ? 2 : 1;
                   return {
-                    colorClass: c.levels[level - 1],
+                    colorClass: `lv${level}`,
                     tooltip: (
                       <div>
-                        <p className="text-center text-[10px] font-semibold text-white whitespace-nowrap">
+                        <p className="whitespace-nowrap text-center font-mono text-[10px] font-bold text-ink">
                           {parseDate(key).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
                           {' · '}{fmtDuration(totalMin)}
                         </p>
                         <div className="mt-1 space-y-0.5">
                           {list.map(session => {
                             const a = areas.find(ar => ar.id === session.areaId);
-                            const sc = getColor(a?.colorKey ?? 'cyan');
                             return (
-                              <button key={session.id}
+                              <button key={session.id} type="button"
                                 onClick={() => { setSelectedSessionId(session.id); setModal('sessionDetail'); }}
-                                className={`block w-full max-w-[180px] truncate text-left text-[9px] ${sc.text} hover:brightness-125`}>
-                                {a?.name ?? '?'} · {session.topic} ({fmtDuration(session.durationMinutes)})
+                                className="flex w-full max-w-[200px] items-center gap-1.5 text-left font-mono text-[9px] font-semibold text-ink-2 hover:text-ink hover:underline">
+                                <AreaSwatch colorKey={a?.colorKey ?? 'cyan'} className="h-2 w-2" />
+                                <span className="truncate">{a?.name ?? '?'} · {session.topic} ({fmtDuration(session.durationMinutes)})</span>
                               </button>
                             );
                           })}
@@ -579,38 +546,39 @@ export default function EstudoPage() {
               />
 
               {/* Legend */}
-              <div className="mt-4 flex flex-wrap gap-4 border-t border-white/5 pt-4">
-                {areas
-                  .filter(a => Object.values(sessionsByDate).some(list => list.some(s => s.areaId === a.id)))
-                  .map(area => {
-                    const c = getColor(area.colorKey);
-                    return (
-                      <span key={area.id} className="flex items-center gap-1.5 text-xs text-slate-500">
-                        <span className={`h-2.5 w-2.5 rounded-full ${c.dot} opacity-70`} />
+              <div className="rule-soft mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4">
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                  {areas
+                    .filter(a => Object.values(sessionsByDate).some(list => list.some(s => s.areaId === a.id)))
+                    .map(area => (
+                      <span key={area.id} className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">
+                        <AreaSwatch colorKey={area.colorKey} />
                         {area.name}
                       </span>
-                    );
-                  })}
+                    ))}
+                </div>
+                <HeatmapLegend />
               </div>
             </div>
           )}
-        </div>
+        </Panel>
       )}
 
       {/* Statistics */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-        <p className="mb-4 text-xs font-medium uppercase tracking-widest text-slate-500">Estatísticas</p>
+      <Panel>
+        <PanelTitle>Estatísticas</PanelTitle>
 
-        <div className="mb-5 flex gap-1 rounded-2xl border border-white/5 bg-slate-900/40 p-1">
-          {(['week','month','year'] as StatView[]).map(v => (
-            <button key={v} onClick={() => setStatView(v)}
-              className={`flex-1 rounded-xl py-1.5 text-xs font-medium transition ${
-                statView === v ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-500 hover:text-slate-300'
-              }`}>
-              {v === 'week' ? 'Semana' : v === 'month' ? 'Mês' : 'Ano'}
-            </button>
-          ))}
-        </div>
+        <Seg<StatView>
+          grow
+          className="mb-5"
+          value={statView}
+          onChange={setStatView}
+          options={[
+            { value: 'week',  label: 'Semana' },
+            { value: 'month', label: 'Mês' },
+            { value: 'year',  label: 'Ano' },
+          ]}
+        />
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
@@ -623,18 +591,14 @@ export default function EstudoPage() {
               sub: statData.topArea ? fmtDuration(statData.topAreaMin) : '',
             },
           ].map(({ label, value, sub }) => (
-            <div key={label} className="rounded-2xl border border-white/5 bg-slate-900/40 p-4">
-              <p className="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-600">{label}</p>
-              <p className="text-xl font-bold text-white truncate" title={value}>{value}</p>
-              {sub && <p className="mt-0.5 text-[10px] text-slate-500">{sub}</p>}
-            </div>
+            <StatTile key={label} label={label} value={<span title={value}>{value}</span>} sub={sub || undefined} />
           ))}
         </div>
 
         {/* Monthly hours bar chart */}
-        <div className="mt-5 border-t border-white/5 pt-5">
-          <p className="mb-3 text-xs text-slate-500">Horas por mês ({new Date().getFullYear()})</p>
-          <div className="flex items-end gap-px" style={{ height: 80 }}>
+        <div className="rule-soft mt-5 pt-5">
+          <p className="label-muted mb-3">Horas por mês ({new Date().getFullYear()})</p>
+          <div className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
             {monthlyHours.map(({ month, mins, hours }) => {
               const h = monthlyMax > 0 ? Math.max(mins / monthlyMax * 80, mins > 0 ? 2 : 0) : 0;
               const isCur = month === new Date().getMonth();
@@ -644,56 +608,48 @@ export default function EstudoPage() {
                   className="group/mb">
                   {mins > 0 && (
                     <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 opacity-0 transition-opacity group-hover/mb:opacity-100">
-                      <div className="rounded-lg border border-white/10 bg-slate-800 px-2 py-1 text-[9px] text-white whitespace-nowrap shadow-xl">
+                      <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[9px] font-semibold text-ink shadow-hard-sm">
                         {hours}h
                       </div>
                     </div>
                   )}
                   <div style={{ width: '100%', height: Math.max(h, 2) }}
-                    className={`rounded-t-sm transition-all duration-500 ${
-                      mins > 0 ? (isCur ? 'bg-cyan-400' : 'bg-cyan-600/60') : 'bg-slate-800/30'
-                    }`} />
+                    className={cx('transition-all duration-500',
+                      mins > 0 ? (isCur ? 'bar-ink' : 'bar-part border border-ink') : 'border border-rule-soft bg-paper-2')} />
                 </div>
               );
             })}
           </div>
-          <div className="flex gap-px mt-1">
+          <div className="mt-1 flex gap-px">
             {monthlyHours.map(({ month }) => (
               <div key={month} style={{ flex: 1 }}
-                className={`text-center text-[9px] ${month === new Date().getMonth() ? 'font-bold text-cyan-400' : 'text-slate-600'}`}>
+                className={cx('text-center font-mono text-[9px] font-semibold uppercase', month === new Date().getMonth() ? 'font-bold text-ink' : 'text-ink-2')}>
                 {MONTHS_SHORT[month]}
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </Panel>
 
       {/* Session history */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Histórico</p>
-          {filterArea && (
-            <button onClick={() => setFilterArea(null)} className="text-[11px] text-cyan-400 hover:text-cyan-300 transition">
-              Limpar filtro
-            </button>
-          )}
-        </div>
+      <Panel>
+        <PanelTitle right={filterArea ? (
+          <Button size="sm" onClick={() => setFilterArea(null)}>Limpar filtro</Button>
+        ) : undefined}>
+          Histórico
+        </PanelTitle>
 
         {/* Area filter pills */}
         {areas.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {areas.map(area => {
-              const c = getColor(area.colorKey);
               const active = filterArea === area.id;
               return (
-                <button key={area.id}
+                <button key={area.id} type="button"
                   onClick={() => setFilterArea(f => f === area.id ? null : area.id)}
-                  className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-                    active
-                      ? `${c.cardBg} ${c.cardBorder} ${c.text}`
-                      : 'border-white/5 bg-slate-900/30 text-slate-500 hover:text-slate-300'
-                  }`}>
-                  <span className={`h-2 w-2 rounded-full ${c.dot}`} />
+                  aria-pressed={active}
+                  className={cx('px-2.5 py-1.5', active ? 'tag-solid' : 'tag text-ink-2 hover:bg-paper-2 hover:text-ink')}>
+                  <AreaSwatch colorKey={area.colorKey} className={cx('h-2 w-2', active && 'border-paper')} />
                   {area.name}
                 </button>
               );
@@ -702,47 +658,46 @@ export default function EstudoPage() {
         )}
 
         {historySessions.length === 0 ? (
-          <p className="py-4 text-center text-sm text-slate-600">Nenhuma sessão registrada.</p>
+          <Empty>Nenhuma sessão registrada.</Empty>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y divide-rule-soft border-t border-rule-soft">
             {historySessions.map(session => {
               const area = areas.find(a => a.id === session.areaId);
-              const c = getColor(area?.colorKey ?? 'cyan');
               return (
                 <div key={session.id}
-                  className="flex items-start gap-3 rounded-2xl border border-white/5 bg-slate-900/30 px-3 py-3 sm:items-center sm:px-4">
-                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${c.dot} sm:mt-0`} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-medium uppercase tracking-wide ${c.text}`}>{area?.name ?? '—'}</span>
+                  className="flex items-start gap-3 py-2.5 sm:items-center">
+                  <AreaSwatch colorKey={area?.colorKey ?? 'cyan'} className="mt-1.5 sm:mt-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="label text-[10px]">{area?.name ?? '—'}</span>
                       {session.subArea && (
-                        <span className="text-[10px] text-slate-500">· {session.subArea}</span>
+                        <span className="text-[10px] font-medium text-ink-2">· {session.subArea}</span>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-white truncate">{session.topic}</p>
+                    <p className="truncate text-sm font-bold text-ink">{session.topic}</p>
                     {/* No celular a duração/data não cabem ao lado do tópico */}
-                    <p className="mt-0.5 text-[11px] text-slate-500 sm:hidden">
+                    <p className="mt-0.5 font-mono text-[11px] font-semibold text-ink-2 sm:hidden">
                       {fmtDuration(session.durationMinutes)}
                       {' · '}
                       {new Date(session.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex shrink-0 items-center gap-3">
                     <div className="hidden text-right sm:block">
-                      <p className="text-xs font-medium text-white">{fmtDuration(session.durationMinutes)}</p>
-                      <p className="text-[10px] text-slate-600">
+                      <p className="num text-xs text-ink">{fmtDuration(session.durationMinutes)}</p>
+                      <p className="font-mono text-[10px] font-semibold text-ink-2">
                         {new Date(session.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
                       </p>
                     </div>
-                    <button
+                    <button type="button"
                       onClick={() => { setSelectedSessionId(session.id); setModal('sessionDetail'); }}
                       aria-label="Ver detalhes da sessão"
-                      className="-m-1 p-1 text-slate-700 transition hover:text-slate-400">
+                      className="-m-1 p-1 text-ink-3 transition-colors hover:text-ink">
                       <Clock size={15} />
                     </button>
-                    <button onClick={() => handleDeleteSession(session.id)}
+                    <button type="button" onClick={() => handleDeleteSession(session.id)}
                       aria-label="Apagar sessão"
-                      className="-m-1 p-1 text-slate-700 transition hover:text-red-400">
+                      className="-m-1 p-1 text-ink-3 transition-colors hover:text-low">
                       <Trash2 size={15} />
                     </button>
                   </div>
@@ -751,7 +706,7 @@ export default function EstudoPage() {
             })}
           </div>
         )}
-      </div>
+      </Panel>
 
       {/* ── Modals ── */}
 
@@ -763,19 +718,18 @@ export default function EstudoPage() {
                 placeholder="Ex: Patologia" autoFocus />
             </Field>
             <Field label="Cor">
-              <div className="flex gap-2 flex-wrap pt-1">
+              <div className="flex flex-wrap gap-3 pt-1">
                 {COLORS.map(c => (
-                  <button key={c.key} onClick={() => setArColor(c.key)}
-                    className={`h-7 w-7 rounded-full ${c.dot} transition hover:scale-110 ${
-                      arColor === c.key ? `ring-2 ring-offset-2 ring-offset-[#0d1b2a] ${c.ring}` : 'opacity-60 hover:opacity-100'
-                    }`} />
+                  <button key={c.key} type="button" onClick={() => setArColor(c.key)}
+                    aria-label={`Padrão ${c.key}`} aria-pressed={arColor === c.key}
+                    className={cx('h-7 w-7 border border-ink transition-opacity', c.swatch,
+                      arColor === c.key ? 'today-ring' : 'opacity-60 hover:opacity-100')} />
                 ))}
               </div>
             </Field>
-            <button onClick={handleAddArea} disabled={!arName || arSaving}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/15 py-2.5 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/25 disabled:opacity-50">
+            <Button variant="solid" onClick={handleAddArea} disabled={!arName || arSaving} className="mt-1 w-full">
               {arSaving ? 'Salvando...' : <><Check size={14} /> Criar área</>}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -783,12 +737,11 @@ export default function EstudoPage() {
       {modal === 'addSession' && (
         <Modal title="Registrar Sessão de Estudo" onClose={() => setModal(null)}>
           {areas.length === 0 ? (
-            <div className="py-4 text-center space-y-3">
-              <p className="text-sm text-slate-500">Crie uma área de estudo primeiro.</p>
-              <button onClick={() => setModal('addArea')}
-                className="inline-flex items-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-sm text-cyan-300 hover:bg-cyan-500/20 transition">
+            <div className="space-y-3 py-4 text-center">
+              <p className="text-sm font-medium text-ink-2">Crie uma área de estudo primeiro.</p>
+              <Button variant="solid" onClick={() => setModal('addArea')}>
                 <Plus size={14} /> Criar área
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="space-y-4">
@@ -828,14 +781,13 @@ export default function EstudoPage() {
               </div>
 
               <Field label="Observações">
-                <textarea className={`${inputCls} resize-none`} rows={2} value={ssNotes}
+                <textarea className={cx(inputCls, 'resize-none')} rows={2} value={ssNotes}
                   onChange={e => setSsNotes(e.target.value)} placeholder="Opcional..." />
               </Field>
 
-              <button onClick={handleAddSession} disabled={!ssArea || !ssTopic || !ssDuration || ssSaving}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/15 py-2.5 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/25 disabled:opacity-50">
+              <Button variant="solid" onClick={handleAddSession} disabled={!ssArea || !ssTopic || !ssDuration || ssSaving} className="w-full">
                 {ssSaving ? 'Salvando...' : <><Check size={14} /> Registrar sessão</>}
-              </button>
+              </Button>
             </div>
           )}
         </Modal>
@@ -845,78 +797,75 @@ export default function EstudoPage() {
         <Modal title="Gerenciar Áreas" onClose={() => setModal(null)}>
           <div className="space-y-3">
             {areas.length === 0 ? (
-              <p className="py-4 text-center text-sm text-slate-500">Nenhuma área criada.</p>
+              <Empty>Nenhuma área criada.</Empty>
             ) : (
-              areas.map(area => {
-                const c = getColor(area.colorKey);
-                const stats = areaStats[area.id] ?? { totalMin: 0, sessionCount: 0 };
-                return (
-                  <div key={area.id}
-                    className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-900/40 px-3 py-3">
-                    <span className={`h-3 w-3 shrink-0 rounded-full ${c.dot}`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-white">{area.name}</p>
-                      <p className="text-[10px] text-slate-600">
-                        {stats.sessionCount} sess{stats.sessionCount !== 1 ? 'ões' : 'ão'} · {fmtDuration(stats.totalMin)}
-                      </p>
+              <div className="divide-y divide-rule-soft border-y border-rule-soft">
+                {areas.map(area => {
+                  const stats = areaStats[area.id] ?? { totalMin: 0, sessionCount: 0 };
+                  return (
+                    <div key={area.id} className="flex items-center gap-3 py-2.5">
+                      <AreaSwatch colorKey={area.colorKey} className="h-3 w-3" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-ink">{area.name}</p>
+                        <p className="font-mono text-[10px] font-semibold text-ink-2">
+                          {stats.sessionCount} sess{stats.sessionCount !== 1 ? 'ões' : 'ão'} · {fmtDuration(stats.totalMin)}
+                        </p>
+                      </div>
+                      <button type="button" onClick={() => handleDeleteArea(area.id)} aria-label={`Apagar área ${area.name}`}
+                        className="p-1 text-ink-3 transition-colors hover:text-low">
+                        <Trash2 size={14} />
+                      </button>
                     </div>
-                    <button onClick={() => handleDeleteArea(area.id)}
-                      className="text-slate-700 hover:text-red-400 transition">
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                );
-              })
+                  );
+                })}
+              </div>
             )}
-            <button onClick={() => setModal('addArea')}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 py-2.5 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/20">
+            <Button onClick={() => setModal('addArea')} className="w-full">
               <Plus size={14} /> Adicionar área
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
 
       {modal === 'sessionDetail' && selectedSession && (() => {
         const area = areas.find(a => a.id === selectedSession.areaId);
-        const c = getColor(area?.colorKey ?? 'cyan');
         return (
           <Modal title="Detalhes da Sessão" onClose={() => setModal(null)}>
             <div className="space-y-4">
-              <div className="rounded-2xl border border-white/5 bg-slate-900/40 p-4 space-y-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`h-2.5 w-2.5 rounded-full ${c.dot}`} />
-                  <span className={`text-xs font-medium ${c.text}`}>{area?.name ?? '—'}</span>
+              <div className="inset space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <AreaSwatch colorKey={area?.colorKey ?? 'cyan'} />
+                  <span className="label">{area?.name ?? '—'}</span>
                   {selectedSession.subArea && (
-                    <span className="text-xs text-slate-500">· {selectedSession.subArea}</span>
+                    <span className="text-xs font-medium text-ink-2">· {selectedSession.subArea}</span>
                   )}
                 </div>
                 {selectedSession.topics && selectedSession.topics.length > 0 ? (
                   <ul className="space-y-1">
                     {selectedSession.topics.map((t, i) => (
                       <li key={i} className="flex items-center gap-2 text-sm">
-                        <span className="text-xs text-slate-600">{i + 1}</span>
-                        <span className="flex-1 min-w-0 font-medium text-white">{t.name}</span>
-                        <span className="shrink-0 text-xs text-slate-500">{fmtDuration(t.minutes)}</span>
+                        <span className="font-mono text-xs font-semibold text-ink-3">{i + 1}</span>
+                        <span className="min-w-0 flex-1 font-medium text-ink">{t.name}</span>
+                        <span className="num shrink-0 text-xs text-ink-2">{fmtDuration(t.minutes)}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="font-semibold text-white">{selectedSession.topic}</p>
+                  <p className="font-bold text-ink">{selectedSession.topic}</p>
                 )}
-                <div className="flex items-center gap-4 text-xs text-slate-500">
+                <div className="flex items-center gap-4 font-mono text-xs font-semibold text-ink-2">
                   <span className="flex items-center gap-1">
                     <Clock size={11} /> {fmtDuration(selectedSession.durationMinutes)}
                   </span>
                   <span>{new Date(selectedSession.date + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
                 </div>
                 {selectedSession.notes && (
-                  <p className="border-t border-white/5 pt-2 text-sm text-slate-400">{selectedSession.notes}</p>
+                  <p className="rule-soft pt-2 text-sm text-ink-2">{selectedSession.notes}</p>
                 )}
               </div>
-              <button onClick={() => handleDeleteSession(selectedSession.id)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-red-500/20 bg-red-500/10 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/20">
+              <Button variant="low" onClick={() => handleDeleteSession(selectedSession.id)} className="w-full">
                 <Trash2 size={14} /> Excluir sessão
-              </button>
+              </Button>
             </div>
           </Modal>
         );

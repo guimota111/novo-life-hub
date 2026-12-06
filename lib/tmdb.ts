@@ -71,3 +71,60 @@ export async function getMovieDetails(id: number): Promise<TmdbMovieDetails> {
     coverUrl: m.poster_path ? `${IMG}/w500${m.poster_path}` : null,
   };
 }
+
+// ─── Séries (TV) ──────────────────────────────────────────────────────────────
+
+// Gêneros de TV do TMDB → nomes da lista de gêneros da página de séries.
+const TV_GENRE_MAP: Record<number, string> = {
+  10759: 'Ação', 16: 'Animação', 35: 'Comédia', 80: 'Crime', 99: 'Documentário',
+  18: 'Drama', 10751: 'Família', 10762: 'Infantil', 9648: 'Mistério', 10763: 'Notícias',
+  10764: 'Reality', 10765: 'Ficção Científica', 10766: 'Novela', 10767: 'Talk show',
+  10768: 'Guerra', 37: 'Western',
+};
+
+export interface TmdbTvDetails {
+  id: number;
+  title: string;
+  creator: string;
+  genres: string[];
+  totalSeasons: number | null;
+  totalEpisodes: number | null;
+  episodeMinutes: number | null;
+  network: string;
+  coverUrl: string | null;
+}
+
+export async function searchTv(query: string): Promise<TmdbSearchResult[]> {
+  const data = await tmdb<{ results: {
+    id: number; name: string; original_name: string; first_air_date?: string; poster_path: string | null;
+  }[] }>('/search/tv', { query, include_adult: 'false' });
+
+  return data.results.slice(0, 8).map(r => ({
+    id: r.id,
+    title: r.name,
+    originalTitle: r.original_name,
+    year: r.first_air_date?.slice(0, 4) ?? '',
+    posterUrl: r.poster_path ? `${IMG}/w92${r.poster_path}` : null,
+  }));
+}
+
+export async function getTvDetails(id: number): Promise<TmdbTvDetails> {
+  const s = await tmdb<{
+    id: number; name: string; poster_path: string | null;
+    number_of_seasons: number | null; number_of_episodes: number | null;
+    episode_run_time: number[]; genres: { id: number }[];
+    created_by: { name: string }[]; networks: { name: string }[];
+  }>(`/tv/${id}`, {});
+
+  return {
+    id: s.id,
+    title: s.name,
+    creator: s.created_by.map(c => c.name).join(', '),
+    genres: [...new Set(s.genres.map(g => TV_GENRE_MAP[g.id]).filter(Boolean))],
+    totalSeasons: s.number_of_seasons || null,
+    totalEpisodes: s.number_of_episodes || null,
+    episodeMinutes: s.episode_run_time?.[0] || null,
+    network: s.networks?.[0]?.name ?? '',
+    coverUrl: s.poster_path ? `${IMG}/w500${s.poster_path}` : null,
+  };
+}

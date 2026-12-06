@@ -44,22 +44,19 @@ export default function InstallPrompt() {
   if (!user || !visible || !deferred) return null;
 
   return (
-    <div className="fixed bottom-24 left-4 right-4 z-40 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-[#0d1b2a] p-4 shadow-2xl md:bottom-6 md:left-6 md:right-auto">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tamagochi-500/15">
-        <Download size={18} className="text-tamagochi-300" />
+    <div className="dialog fixed bottom-24 left-4 right-4 z-40 mx-auto flex max-w-sm items-center gap-3 p-3 md:bottom-6 md:left-6 md:right-auto">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-ink bg-ink text-paper">
+        <Download size={18} strokeWidth={2.4} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-white">Instalar Tamagochi Me</p>
-        <p className="text-xs text-slate-400">Acesso rápido direto da tela inicial</p>
+        <p className="label">Instalar Tamagochi Me</p>
+        <p className="mt-0.5 text-xs font-medium text-ink-2">Acesso rápido direto da tela inicial</p>
       </div>
-      <button
-        onClick={install}
-        className="shrink-0 rounded-xl border border-tamagochi-500/30 bg-tamagochi-500/20 px-3 py-2 text-xs font-semibold text-tamagochi-300 transition hover:bg-tamagochi-500/30"
-      >
+      <button onClick={install} className="btn-solid btn-sm shrink-0">
         Instalar
       </button>
-      <button onClick={dismiss} aria-label="Dispensar" className="shrink-0 text-slate-500 transition hover:text-white">
-        <X size={16} />
+      <button onClick={dismiss} aria-label="Dispensar" className="btn btn-icon shrink-0">
+        <X size={14} />
       </button>
     </div>
   );

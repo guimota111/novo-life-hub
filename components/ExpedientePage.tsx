@@ -21,18 +21,26 @@ import {
   nextBlockAfter, planEndAt, replanFrom, studyLengths, freeMinutes,
   timeToTimestamp,
 } from '@/lib/expediente';
+import { Modal, Field, inputCls, cx } from '@/components/ui';
 
 // ─── aparencia ────────────────────────────────────────────────────────────────
 
-const STYLE: Record<BlockType, { bar: string; text: string; soft: string; Icon: typeof Timer }> = {
-  work:       { bar: 'bg-tamagochi-500', text: 'text-tamagochi-500', soft: 'bg-tamagochi-500/10 border-tamagochi-500/30', Icon: Briefcase },
-  study:      { bar: 'bg-cyan-400',      text: 'text-cyan-400',      soft: 'bg-cyan-400/10 border-cyan-400/30',           Icon: GraduationCap },
-  break:      { bar: 'bg-emerald-400',   text: 'text-emerald-400',   soft: 'bg-emerald-400/10 border-emerald-400/30',     Icon: Coffee },
-  commitment: { bar: 'bg-tamagochi-200', text: 'text-tamagochi-200', soft: 'bg-tamagochi-200/10 border-tamagochi-200/30', Icon: CalendarClock },
+// Cada tipo de bloco e um padrao de tinta (funciona igual em Cor e em P&B):
+// trabalho = tinta cheia, estudo = hachura densa, pausa = hachura fina,
+// compromisso = pontilhado. O icone completa a identificacao.
+const STYLE: Record<BlockType, { fill: string; Icon: typeof Timer }> = {
+  work:       { fill: 'bg-ink',      Icon: Briefcase },
+  study:      { fill: 'hatch-dense', Icon: GraduationCap },
+  break:      { fill: 'hatch',       Icon: Coffee },
+  commitment: { fill: 'dots',        Icon: CalendarClock },
 };
 
-const inputCls = 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 placeholder-slate-500 outline-none focus:border-cyan-500/50 transition';
-const cardCls  = 'rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl sm:p-6';
+/** Quadradinho com o padrao do tipo de bloco (legenda / lista). */
+function Swatch({ type, className }: { type: BlockType; className?: string }) {
+  return <span className={cx('inline-block h-3 w-3 shrink-0 border border-ink', STYLE[type].fill, className)} />;
+}
+
+const cardCls = 'panel';
 
 // Bipe curto nas trocas de bloco. WebAudio para nao carregar arquivo de som.
 function beep() {
@@ -61,47 +69,77 @@ interface StudyArea { id: string; name: string }
 
 function Timeline({ blocks, now }: { blocks: Block[]; now: number }) {
   if (blocks.length === 0) {
-    return <p className="text-sm text-slate-500">Nenhum bloco cabe nesse intervalo.</p>;
+    return <p className="text-sm font-medium text-ink-2">Nenhum bloco cabe nesse intervalo.</p>;
   }
+  const first = blocks[0].startAt;
+  const last  = blocks[blocks.length - 1].endAt;
+  const span  = Math.max(1, last - first);
+  const nowPct = Math.max(0, Math.min(100, ((now - first) / span) * 100));
+  const types = (Object.keys(STYLE) as BlockType[]).filter(t => blocks.some(b => b.type === t));
+
   return (
-    <div className="space-y-1">
-      {blocks.map(b => {
-        const s = STYLE[b.type];
-        const min = Math.round((b.endAt - b.startAt) / MS_MIN);
-        const past = b.endAt <= now;
-        const active = b.startAt <= now && now < b.endAt;
-        const progress = active ? ((now - b.startAt) / (b.endAt - b.startAt)) * 100 : 0;
-        return (
-          <div key={b.id} className={`flex items-stretch gap-3 ${past ? 'opacity-40' : ''}`}>
-            <div className="w-11 shrink-0 pt-1 text-right text-[11px] tabular-nums text-slate-500">
-              {clock(b.startAt)}
-            </div>
-            <div
-              className="relative w-1.5 shrink-0 overflow-hidden rounded-full bg-white/10"
-              style={{ minHeight: Math.max(26, Math.min(min * 1.5, 110)) }}
-            >
-              <div className={`absolute inset-x-0 top-0 ${s.bar} ${active ? '' : 'bottom-0'}`}
-                style={active ? { height: `${progress}%` } : undefined} />
-            </div>
-            <div className="flex-1 pt-0.5">
-              <div className="flex items-center gap-2">
-                <s.Icon size={13} className={s.text} />
-                <span className={`text-sm font-medium ${active ? 'text-white' : 'text-slate-300'}`}>
-                  {b.title ?? BLOCK_LABEL[b.type]}
-                </span>
-                <span className="text-[11px] text-slate-500">{min} min</span>
-                {active && (
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white">agora</span>
-                )}
-                {b.confirmedAt && <Check size={12} className="text-emerald-400" />}
+    <div>
+      {/* barra do periodo: segmentos proporcionais com o padrao de cada tipo */}
+      <div className="relative flex h-5 w-full border-2 border-ink bg-paper">
+        {blocks.map(b => (
+          <div key={b.id} title={`${b.title ?? BLOCK_LABEL[b.type]} · ${clock(b.startAt)}–${clock(b.endAt)}`}
+            className={cx('h-full border-r border-ink last:border-r-0', STYLE[b.type].fill, b.endAt <= now && 'opacity-40')}
+            style={{ width: `${((b.endAt - b.startAt) / span) * 100}%` }} />
+        ))}
+        {now > first && now < last && (
+          <span className="pointer-events-none absolute -top-1 -bottom-1 w-0.5 bg-low" style={{ left: `${nowPct}%` }} />
+        )}
+      </div>
+      <div className="mt-1 flex justify-between font-mono text-[10px] font-semibold text-ink-2">
+        <span>{clock(first)}</span>
+        <span>{clock(last)}</span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        {types.map(t => (
+          <span key={t} className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">
+            <Swatch type={t} /> {BLOCK_LABEL[t]}
+          </span>
+        ))}
+      </div>
+
+      {/* lista dos blocos */}
+      <div className="mt-4 divide-y divide-rule-soft border-t border-rule-soft">
+        {blocks.map(b => {
+          const s = STYLE[b.type];
+          const min = Math.round((b.endAt - b.startAt) / MS_MIN);
+          const past = b.endAt <= now;
+          const active = b.startAt <= now && now < b.endAt;
+          const progress = active ? ((now - b.startAt) / (b.endAt - b.startAt)) * 100 : 0;
+          return (
+            <div key={b.id} className={`flex items-stretch gap-3 py-1.5 ${past ? 'opacity-40' : ''}`}>
+              <div className="w-11 shrink-0 pt-1 text-right font-mono text-[11px] font-semibold tabular-nums text-ink-2">
+                {clock(b.startAt)}
               </div>
-              {b.type === 'study' && b.subArea && (
-                <p className="text-[11px] text-slate-500">{b.subArea}</p>
-              )}
+              <div
+                className="relative w-2 shrink-0 overflow-hidden border border-ink bg-paper"
+                style={{ minHeight: Math.max(26, Math.min(min * 1.5, 110)) }}
+              >
+                <div className={`absolute inset-x-0 top-0 ${s.fill} ${active ? '' : 'bottom-0'}`}
+                  style={active ? { height: `${progress}%` } : undefined} />
+              </div>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <s.Icon size={13} className="text-ink" strokeWidth={2.4} />
+                  <span className={`text-sm font-semibold ${active ? 'text-ink' : 'text-ink-2'}`}>
+                    {b.title ?? BLOCK_LABEL[b.type]}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold text-ink-2">{min} min</span>
+                  {active && <span className="tag-solid">agora</span>}
+                  {b.confirmedAt && <Check size={12} className="text-done" strokeWidth={3} />}
+                </div>
+                {b.type === 'study' && b.subArea && (
+                  <p className="text-[11px] font-medium text-ink-2">{b.subArea}</p>
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -126,27 +164,26 @@ function CommitmentForm({ onAdd }: { onAdd: (c: Commitment) => void }) {
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5">
+      <button onClick={() => setOpen(true)} className="btn">
         <Plus size={14} /> Compromisso
       </button>
     );
   }
 
   return (
-    <div className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-3">
+    <div className="inset w-full space-y-2">
       <input className={inputCls} placeholder="Reunião, audiência…" value={title}
         onChange={e => setTitle(e.target.value)} />
       <div className="flex gap-2">
         <input type="time" className={inputCls} value={from} onChange={e => setFrom(e.target.value)} />
         <input type="time" className={inputCls} value={to}   onChange={e => setTo(e.target.value)} />
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs font-semibold text-low">{error}</p>}
       <div className="flex gap-2">
-        <button onClick={submit} className="flex-1 rounded-xl bg-tamagochi-500/20 py-2 text-xs font-semibold text-tamagochi-300 transition hover:bg-tamagochi-500/30">
+        <button onClick={submit} className="btn-solid flex-1">
           Adicionar
         </button>
-        <button onClick={() => { setOpen(false); setError(''); }} className="rounded-xl px-3 py-2 text-xs text-slate-400 transition hover:text-white">
+        <button onClick={() => { setOpen(false); setError(''); }} className="btn-ghost">
           Cancelar
         </button>
       </div>
@@ -485,7 +522,7 @@ export default function ExpedientePage() {
     };
   }, [exp, blocks, endsAt]);
 
-  if (!loaded) return <div className={cardCls}><p className="text-sm text-slate-400">Carregando…</p></div>;
+  if (!loaded) return <div className={cardCls}><p className="label-muted">Carregando…</p></div>;
 
   // ── tela: parado / resumo do periodo anterior ───────────────────────────────
 
@@ -494,22 +531,22 @@ export default function ExpedientePage() {
       <div className="space-y-5">
         {exp?.status === 'done' && summary && (
           <div className={cardCls}>
-            <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Período encerrado</p>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="label">Período encerrado</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-ink-2">
               {clock(summary.from)} → {clock(summary.to)}
             </p>
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-tamagochi-500/30 bg-tamagochi-500/10 p-3">
-                <p className="text-lg font-semibold text-white">{minutesLabel(summary.work)}</p>
-                <p className="text-[11px] text-slate-400">trabalho</p>
+            <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="inset">
+                <div className="mb-1 flex items-center gap-1.5"><Swatch type="work" /><span className="label-muted truncate">trabalho</span></div>
+                <p className="num text-lg leading-none text-ink">{minutesLabel(summary.work)}</p>
               </div>
-              <div className="rounded-2xl border border-cyan-400/30 bg-cyan-400/10 p-3">
-                <p className="text-lg font-semibold text-white">{minutesLabel(summary.study)}</p>
-                <p className="text-[11px] text-slate-400">estudo cumprido</p>
+              <div className="inset">
+                <div className="mb-1 flex items-center gap-1.5"><Swatch type="study" /><span className="label-muted truncate">estudo cumprido</span></div>
+                <p className="num text-lg leading-none text-ink">{minutesLabel(summary.study)}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <p className="text-lg font-semibold text-white">{summary.adherence}%</p>
-                <p className="text-[11px] text-slate-400">blocos confirmados</p>
+              <div className="inset">
+                <p className="label-muted mb-1 truncate">blocos confirmados</p>
+                <p className="num text-lg leading-none text-ink">{summary.adherence}%</p>
               </div>
             </div>
           </div>
@@ -523,24 +560,22 @@ export default function ExpedientePage() {
           />
         ) : (
           <div className={cardCls}>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-bold leading-tight text-ink">
               {exp?.status === 'done' ? 'Começar outro período' : 'Começar o expediente'}
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm font-medium text-ink-2">
               Marque a chegada e diga até que horas quer dividir. Ao voltar do almoço, é só marcar de novo.
             </p>
             <div className="mt-5 flex flex-wrap items-end gap-3">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Hora alvo</label>
+              <Field label="Hora alvo">
                 <input type="time" value={targetInput} onChange={e => setTargetInput(e.target.value)}
                   className={`${inputCls} w-36`} />
-              </div>
-              <button onClick={arrive}
-                className="inline-flex items-center gap-2 rounded-2xl bg-tamagochi-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-glow transition hover:bg-tamagochi-400">
-                <Play size={18} /> Cheguei
+              </Field>
+              <button onClick={arrive} className="btn-solid px-6 py-2.5">
+                <Play size={16} /> Cheguei
               </button>
             </div>
-            {arriveError && <p className="mt-2 text-xs text-red-400">{arriveError}</p>}
+            {arriveError && <p className="mt-2 text-xs font-semibold text-low">{arriveError}</p>}
           </div>
         )}
       </div>
@@ -558,12 +593,11 @@ export default function ExpedientePage() {
         {over ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Plano concluído</p>
-              <p className="mt-1 text-2xl font-semibold text-white">Você já pode sair</p>
-              <p className="text-sm text-slate-400">O período terminou às {clock(endsAt)}.</p>
+              <p className="label-muted">Plano concluído</p>
+              <p className="mt-1 text-2xl font-bold leading-tight text-ink">Você já pode sair</p>
+              <p className="text-sm font-medium text-ink-2">O período terminou às {clock(endsAt)}.</p>
             </div>
-            <button onClick={endPeriod} disabled={busy}
-              className="inline-flex items-center gap-2 rounded-2xl bg-tamagochi-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-tamagochi-400 disabled:opacity-50">
+            <button onClick={endPeriod} disabled={busy} className="btn-solid px-5 py-2.5">
               <Square size={16} /> Encerrar e ver resumo
             </button>
           </div>
@@ -571,63 +605,64 @@ export default function ExpedientePage() {
           // Vao entre blocos (a beira de um compromisso, por exemplo): o periodo
           // continua, so nao ha bloco correndo agora.
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Livre</p>
-            <p className="mt-2 font-mono text-5xl font-semibold tabular-nums text-white">
+            <p className="label-muted">Livre</p>
+            <p className="num mt-2 text-5xl leading-none text-ink">
               {next ? formatElapsed(Math.max(0, next.startAt - now)) : '—'}
             </p>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-2 text-sm font-medium text-ink-2">
               {next
                 ? <>até {next.title ?? BLOCK_LABEL[next.type]}, às {clock(next.startAt)}</>
                 : 'nada planejado adiante'}
             </p>
           </div>
         ) : (
-          <div className={`rounded-[1.5rem] border p-4 sm:p-6 ${s!.soft}`}>
-            <div className="flex items-center gap-2">
-              {s && <s.Icon size={16} className={s.text} />}
-              <span className={`text-sm font-semibold uppercase tracking-widest ${s!.text}`}>
-                {current.title ?? BLOCK_LABEL[current.type]}
-              </span>
-              {current.confirmedAt
-                ? <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-emerald-400"><Check size={12} /> confirmado</span>
-                : <span className="ml-auto text-[11px] text-slate-500">não confirmado</span>}
+          <div className="border-2 border-ink">
+            {/* faixa com o padrao do tipo de bloco */}
+            <div className={cx('h-2 border-b-2 border-ink', s!.fill)} />
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                {s && <s.Icon size={16} className="text-ink" strokeWidth={2.4} />}
+                <span className="label">
+                  {current.title ?? BLOCK_LABEL[current.type]}
+                </span>
+                {current.confirmedAt
+                  ? <span className="tag-done ml-auto"><Check size={10} strokeWidth={3} /> confirmado</span>
+                  : <span className="tag ml-auto text-ink-2">não confirmado</span>}
+              </div>
+
+              <p className="num mt-3 text-5xl leading-none text-ink sm:text-7xl">
+                {formatElapsed(Math.max(0, current.endAt - now))}
+              </p>
+              <p className="mt-2 text-sm font-medium text-ink-2">
+                {clock(current.startAt)} → {clock(current.endAt)}
+                {next && <> · depois: {next.title ?? BLOCK_LABEL[next.type]} até {clock(next.endAt)}</>}
+              </p>
+
+              {!current.confirmedAt && current.type !== 'commitment' && (
+                <button onClick={confirmCurrent} disabled={busy} className="btn-solid mt-4 px-5 py-2.5">
+                  <Play size={16} />
+                  {current.type === 'study' ? 'Estou cumprindo — iniciar estudo' : 'Começar'}
+                </button>
+              )}
             </div>
-
-            <p className="mt-3 font-mono text-5xl font-semibold tabular-nums text-white sm:text-7xl">
-              {formatElapsed(Math.max(0, current.endAt - now))}
-            </p>
-            <p className="mt-1 text-sm text-slate-400">
-              {clock(current.startAt)} → {clock(current.endAt)}
-              {next && <> · depois: {next.title ?? BLOCK_LABEL[next.type]} até {clock(next.endAt)}</>}
-            </p>
-
-            {!current.confirmedAt && current.type !== 'commitment' && (
-              <button onClick={confirmCurrent} disabled={busy}
-                className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-50">
-                <Play size={16} />
-                {current.type === 'study' ? 'Estou cumprindo — iniciar estudo' : 'Começar'}
-              </button>
-            )}
           </div>
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <CommitmentForm onAdd={addCommitment} />
           <button onClick={() => saveRules({ sound: !cfg.sound })}
-            className="rounded-xl border border-white/10 p-2 text-slate-400 transition hover:text-white" title="Som">
+            className={cx('btn btn-icon h-9 w-9', cfg.sound && 'bg-ink text-paper')} title="Som" aria-label="Som">
             {cfg.sound ? <Volume2 size={14} /> : <VolumeX size={14} />}
           </button>
           <button onClick={() => saveRules({ push: !cfg.push })}
-            className="rounded-xl border border-white/10 p-2 text-slate-400 transition hover:text-white" title="Notificações">
+            className={cx('btn btn-icon h-9 w-9', cfg.push && 'bg-ink text-paper')} title="Notificações" aria-label="Notificações">
             {cfg.push ? <Bell size={14} /> : <BellOff size={14} />}
           </button>
-          <button onClick={() => setShowRules(v => !v)}
-            className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5">
+          <button onClick={() => setShowRules(v => !v)} className={cx('btn', showRules && 'bg-ink text-paper')}>
             <Settings2 size={14} /> Regras
           </button>
           {!over && (
-            <button onClick={endPeriod} disabled={busy}
-              className="ml-auto flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/20 disabled:opacity-50">
+            <button onClick={endPeriod} disabled={busy} className="btn-low ml-auto">
               <Square size={14} /> Encerrar
             </button>
           )}
@@ -638,9 +673,9 @@ export default function ExpedientePage() {
 
       {/* timeline */}
       <div className={cardCls}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400">Período</h2>
-          <p className="text-xs text-slate-500">
+        <div className="panel-title">
+          <h2>Período</h2>
+          <p className="label-muted normal-case tracking-normal">
             {clock(exp.startedAt)} → {clock(endsAt)}
             {endsAt < exp.targetAt && <> · alvo {clock(exp.targetAt)}</>}
           </p>
@@ -650,9 +685,9 @@ export default function ExpedientePage() {
 
       {/* escolha da area ao iniciar o estudo */}
       {askArea && (
-        <Sheet title="O que você vai estudar?" onClose={() => setAskArea(false)}>
+        <Modal title="O que você vai estudar?" onClose={() => setAskArea(false)}>
           {areas.length === 0 ? (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm font-medium text-ink-2">
               Você ainda não tem áreas cadastradas. Crie uma na página de Estudo, ou siga sem área — a sessão fica marcada para revisar depois.
             </p>
           ) : (
@@ -663,52 +698,34 @@ export default function ExpedientePage() {
           )}
           <input className={`${inputCls} mt-3`} placeholder="Sub-área ou tema (opcional)"
             value={pickSub} onChange={e => setPickSub(e.target.value)} />
-          <button onClick={confirmStudy} disabled={busy}
-            className="mt-4 w-full rounded-2xl bg-cyan-500/20 py-3 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-500/30 disabled:opacity-50">
+          <button onClick={confirmStudy} disabled={busy} className="btn-solid mt-4 w-full py-3">
             Iniciar cronômetro
           </button>
-        </Sheet>
+        </Modal>
       )}
 
       {/* fim do bloco de estudo */}
       {studyBlock && studyOver && graceLeft > 0 && (
-        <Sheet title="Continuar estudando?" onClose={() => {}}>
-          <p className="text-sm text-slate-400">
-            O bloco de estudo acabou. Sem resposta em <span className="font-semibold text-white">{graceLeft}s</span>,
+        <Modal title="Continuar estudando?" onClose={() => {}}>
+          <p className="text-sm font-medium text-ink-2">
+            O bloco de estudo acabou. Sem resposta em <span className="num text-ink">{graceLeft}s</span>,
             o cronômetro para sozinho e a sessão é salva.
           </p>
           <div className="mt-4 flex gap-2">
-            <button onClick={extendStudy} disabled={busy}
-              className="flex-1 rounded-2xl bg-cyan-500/20 py-3 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-500/30 disabled:opacity-50">
+            <button onClick={extendStudy} disabled={busy} className="btn-solid flex-1 py-3">
               Continuar
             </button>
-            <button onClick={endStudyNow} disabled={busy}
-              className="flex-1 rounded-2xl bg-white/10 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-50">
+            <button onClick={endStudyNow} disabled={busy} className="btn flex-1 py-3">
               Voltar ao trabalho
             </button>
           </div>
-        </Sheet>
+        </Modal>
       )}
     </div>
   );
 }
 
 // ─── pecas auxiliares ─────────────────────────────────────────────────────────
-
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-white/10 bg-[#0d1b2a] p-5 shadow-2xl sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">{title}</h2>
-          <button onClick={onClose} className="text-slate-400 transition hover:text-white"><X size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 function RulesPanel({ cfg, onChange }: { cfg: ExpedienteConfig; onChange: (p: Partial<ExpedienteConfig>) => void }) {
   const fields: { key: keyof ExpedienteConfig; label: string; hint: string }[] = [
@@ -719,20 +736,18 @@ function RulesPanel({ cfg, onChange }: { cfg: ExpedienteConfig; onChange: (p: Pa
     { key: 'continueSec', label: 'Resposta',        hint: 'seg para "continuar?"' },
   ];
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:grid-cols-5">
+    <div className="inset mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
       {fields.map(f => (
-        <div key={f.key}>
-          <label className="mb-1 block text-[11px] font-medium text-slate-400">{f.label}</label>
+        <Field key={f.key} label={f.label} hint={f.hint}>
           <input type="number" min={1} value={cfg[f.key] as number}
             onChange={e => {
               const v = Number(e.target.value);
               if (Number.isFinite(v) && v > 0) onChange({ [f.key]: v } as Partial<ExpedienteConfig>);
             }}
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 text-sm text-slate-200 outline-none focus:border-cyan-500/50" />
-          <p className="mt-1 text-[10px] text-slate-500">{f.hint}</p>
-        </div>
+            className={`${inputCls} px-2 py-1.5`} />
+        </Field>
       ))}
-      <p className="col-span-2 text-[11px] text-slate-500 sm:col-span-5">
+      <p className="col-span-2 text-[11px] font-medium text-ink-2 sm:col-span-5">
         Mudanças valem para o próximo período — o plano em andamento não é refeito.
       </p>
     </div>
@@ -760,18 +775,18 @@ function PreviewCard({
     <div className={cardCls}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-white">Confira o plano</h2>
-          <p className="text-sm text-slate-400">
+          <h2 className="text-lg font-bold leading-tight text-ink">Confira o plano</h2>
+          <p className="mt-1 font-mono text-xs font-semibold text-ink-2">
             {clock(draft.startAt)} → alvo {clock(draft.targetAt)} · {minutesLabel(study.free)} úteis
           </p>
         </div>
-        <button onClick={onCancel} className="text-xs text-slate-400 transition hover:text-white">Cancelar</button>
+        <button onClick={onCancel} className="btn btn-sm">Cancelar</button>
       </div>
 
       <div className="mt-5">
-        <div className="mb-2 flex items-baseline justify-between">
-          <label className="text-xs font-medium text-slate-400">Proporção de estudo</label>
-          <span className="text-sm font-semibold text-cyan-400">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <label className="label-muted">Proporção de estudo</label>
+          <span className="font-mono text-xs font-semibold text-ink">
             {draft.studyPct}% ·{' '}
             {total === 0
               ? 'sem estudo'
@@ -780,9 +795,9 @@ function PreviewCard({
         </div>
         <input type="range" min={0} max={100} value={draft.studyPct}
           onChange={e => setDraft({ ...draft, studyPct: Number(e.target.value) })}
-          className="w-full accent-cyan-400" />
+          className="w-full accent-ink" />
         {draft.studyPct > 0 && total === 0 && (
-          <p className="mt-1 text-[11px] text-amber-400">
+          <p className="mt-1 text-[11px] font-semibold text-low">
             Menos de {cfg.studyMinMin} min de estudo — muito curto para virar bloco. Aumente a proporção.
           </p>
         )}
@@ -791,9 +806,10 @@ function PreviewCard({
       {draft.commitments.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {draft.commitments.map(c => (
-            <span key={c.id} className="flex items-center gap-2 rounded-xl border border-tamagochi-200/30 bg-tamagochi-200/10 px-3 py-1.5 text-xs text-tamagochi-200">
+            <span key={c.id} className="tag gap-2 py-1 normal-case tracking-normal">
+              <Swatch type="commitment" className="h-2.5 w-2.5" />
               {c.title} · {clock(c.startAt)}–{clock(c.endAt)}
-              <button onClick={() => setDraft({ ...draft, commitments: draft.commitments.filter(x => x.id !== c.id) })}>
+              <button onClick={() => setDraft({ ...draft, commitments: draft.commitments.filter(x => x.id !== c.id) })} aria-label="Remover compromisso">
                 <X size={12} />
               </button>
             </span>
@@ -803,17 +819,16 @@ function PreviewCard({
 
       <div className="mt-4"><CommitmentForm onAdd={onAddCommitment} /></div>
 
-      <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
+      <div className="inset mt-5">
         <Timeline blocks={blocks} now={now} />
         {blocks.length > 0 && ends < draft.targetAt && (
-          <p className="mt-3 text-[11px] text-slate-500">
+          <p className="mt-3 text-[11px] font-medium text-ink-2">
             Termina {clock(ends)} — os {Math.round((draft.targetAt - ends) / MS_MIN)} min que sobram não fecham um ciclo, então você sai antes.
           </p>
         )}
       </div>
 
-      <button onClick={onStart} disabled={busy || blocks.length === 0}
-        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-tamagochi-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-glow transition hover:bg-tamagochi-400 disabled:opacity-50">
+      <button onClick={onStart} disabled={busy || blocks.length === 0} className="btn-solid mt-5 w-full py-3">
         <Play size={18} /> Começar
       </button>
     </div>

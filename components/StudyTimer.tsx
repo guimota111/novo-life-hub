@@ -12,6 +12,7 @@ import {
   newSession, elapsedMs, pause as pauseSession, resume as resumeSession,
   addTopic as addTopicTo, topicsWithMinutes, formatElapsed, sessionDate,
 } from '@/lib/studyTimer';
+import { Panel, Field, inputCls, Button, Modal, Tag, cx } from '@/components/ui';
 
 export interface FinishPayload {
   areaId: string | null;
@@ -29,9 +30,6 @@ interface Props {
   subAreaSuggestions: (areaId: string) => string[];
   onFinish: (payload: FinishPayload) => Promise<void>;
 }
-
-const inputCls =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 placeholder-slate-500 outline-none focus:border-cyan-500/50 transition';
 
 export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Props) {
   const { user } = useAuth();
@@ -219,14 +217,12 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={handleStart} disabled={busy}
-            className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 px-5 py-2.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25 disabled:opacity-50">
+          <Button variant="solid" onClick={handleStart} disabled={busy} className="px-5">
             <Play size={15} /> Iniciar Estudo
-          </button>
-          <button onClick={() => setShowShortcuts(v => !v)}
-            className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-cyan-500/30 hover:text-cyan-300">
+          </Button>
+          <Button size="sm" onClick={() => setShowShortcuts(v => !v)} className="py-2">
             <Smartphone size={12} /> Atalhos do iPhone
-          </button>
+          </Button>
         </div>
         {showShortcuts && <ShortcutPanel urls={shortcutUrls} copied={copied} onCopy={copy} />}
       </div>
@@ -239,39 +235,34 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
 
   return (
     <div className="space-y-3">
-      <div className={`rounded-[2rem] border p-6 backdrop-blur-xl transition
-        ${running ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-amber-500/30 bg-amber-500/5'}`}>
+      <Panel className={cx('transition-colors', running ? 'border-done' : 'border-part')}>
 
         {/* cronometro */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className={`flex items-center gap-2 text-xs font-medium uppercase tracking-wide
-              ${running ? 'text-emerald-400' : 'text-amber-400'}`}>
-              <span className={`h-2 w-2 rounded-full ${running ? 'animate-pulse bg-emerald-400' : 'bg-amber-400'}`} />
+            <Tag tone={running ? 'done' : 'part'}>
+              <span className={cx('h-1.5 w-1.5 bg-current', running && 'animate-pulse')} />
               {running ? 'Estudando' : 'Pausado'}
-            </p>
-            <p className="mt-1 font-mono text-4xl font-semibold tabular-nums text-white">
+            </Tag>
+            <p className="num mt-2 text-5xl leading-none text-ink">
               {formatElapsed(ms)}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={handlePauseResume} disabled={busy}
-              className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50">
+            <Button onClick={handlePauseResume} disabled={busy}>
               {running ? <><Pause size={15} /> Pausar</> : <><Play size={15} /> Retomar</>}
-            </button>
-            <button onClick={openFinish}
-              className="flex items-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/15 px-4 py-2.5 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-500/25">
+            </Button>
+            <Button variant="solid" onClick={openFinish}>
               <Square size={15} /> Terminar
-            </button>
-            <button onClick={handleDiscard} title="Descartar sessão"
-              className="rounded-2xl border border-white/10 bg-white/5 p-2.5 text-slate-500 transition hover:border-red-500/30 hover:text-red-400">
+            </Button>
+            <Button variant="low" size="icon" onClick={handleDiscard} title="Descartar sessão" aria-label="Descartar sessão" className="h-9 w-9">
               <X size={15} />
-            </button>
+            </Button>
           </div>
         </div>
 
         {overCap && (
-          <p className="mt-4 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+          <p className="mt-4 flex items-center gap-2 border-2 border-low px-3 py-2 text-xs font-semibold text-low">
             <AlertTriangle size={13} className="shrink-0" />
             Passou de {MAX_SESSION_MINUTES / 60}h. Se esqueceu o cronômetro rodando, ajuste a duração ao terminar.
           </p>
@@ -280,28 +271,26 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
         {/* area e subarea — editaveis a qualquer momento, inclusive depois de
             iniciar pelo Atalho do iPhone */}
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Grande área</label>
+          <Field label="Grande área">
             <select className={inputCls} value={active.areaId ?? ''}
               onChange={e => handleFieldChange({ areaId: e.target.value || null, subArea: '' })}>
               <option value="">Definir depois...</option>
               {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Pequena área</label>
+          </Field>
+          <Field label="Pequena área">
             <input className={inputCls} list="timer-subarea-list" value={active.subArea ?? ''}
               onChange={e => handleFieldChange({ subArea: e.target.value })}
               placeholder="Ex: Hematopatologia" />
             <datalist id="timer-subarea-list">
               {subs.map(s => <option key={s} value={s} />)}
             </datalist>
-          </div>
+          </Field>
         </div>
 
         {/* topicos ao vivo */}
         <div className="mt-5">
-          <label className="mb-1.5 block text-xs font-medium text-slate-400">
+          <label className="field-label">
             Tópicos ({liveTopics.length})
           </label>
           <div className="flex gap-2">
@@ -309,24 +298,22 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
               onChange={e => setTopicDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddTopic(); } }}
               placeholder="O que você está estudando agora?" />
-            <button onClick={handleAddTopic} disabled={!topicDraft.trim()}
-              className="shrink-0 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 text-cyan-300 transition hover:bg-cyan-500/20 disabled:opacity-40">
+            <Button onClick={handleAddTopic} disabled={!topicDraft.trim()} className="shrink-0 px-4" aria-label="Adicionar tópico">
               <Plus size={16} />
-            </button>
+            </Button>
           </div>
 
           {liveTopics.length > 0 && (
-            <ul className="mt-3 space-y-1.5">
+            <ul className="mt-3 divide-y divide-rule-soft border-t border-rule-soft">
               {liveTopics.map((t, i) => (
-                <li key={i}
-                  className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-900/40 px-3 py-2">
-                  <span className="text-xs text-slate-600">{i + 1}</span>
-                  <span className="flex-1 min-w-0 truncate text-sm text-slate-200">{t.name}</span>
-                  <span className="flex items-center gap-1 text-xs text-slate-500">
+                <li key={i} className="flex items-center gap-3 py-2">
+                  <span className="font-mono text-xs font-semibold text-ink-3">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{t.name}</span>
+                  <span className="flex items-center gap-1 font-mono text-xs font-semibold text-ink-2">
                     <Clock size={11} /> {t.minutes} min
                   </span>
-                  <button onClick={() => handleRemoveTopic(i)}
-                    className="text-slate-700 transition hover:text-red-400">
+                  <button type="button" onClick={() => handleRemoveTopic(i)} aria-label="Remover tópico"
+                    className="text-ink-3 transition-colors hover:text-low">
                     <X size={13} />
                   </button>
                 </li>
@@ -334,99 +321,84 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
             </ul>
           )}
         </div>
-      </div>
+      </Panel>
 
       <div className="flex justify-end">
-        <button onClick={() => setShowShortcuts(v => !v)}
-          className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-cyan-500/30 hover:text-cyan-300">
+        <Button size="sm" onClick={() => setShowShortcuts(v => !v)} className="py-2">
           <Smartphone size={12} /> Atalhos do iPhone
-        </button>
+        </Button>
       </div>
       {showShortcuts && <ShortcutPanel urls={shortcutUrls} copied={copied} onCopy={copy} />}
 
       {/* resumo antes de salvar */}
       {finishing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onClick={e => { if (e.target === e.currentTarget) setFinishing(false); }}>
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-white/10 bg-[#0d1b2a] p-5 shadow-2xl sm:p-6">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">Terminar sessão</h2>
-              <button onClick={() => setFinishing(false)} className="text-slate-400 transition hover:text-white">
-                <X size={18} />
-              </button>
-            </div>
+        <Modal title="Terminar sessão" onClose={() => setFinishing(false)}>
+          <div className="space-y-4">
+            {Math.round(elapsedMs(active, now) / 60_000) > MAX_SESSION_MINUTES && (
+              <p className="flex items-start gap-2 border-2 border-low px-3 py-2 text-xs font-semibold text-low">
+                <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                O cronômetro marcou {Math.round(elapsedMs(active, now) / 60_000)} min.
+                Sugeri {MAX_SESSION_MINUTES} min, mas o valor abaixo é seu.
+              </p>
+            )}
 
-            <div className="space-y-4">
-              {Math.round(elapsedMs(active, now) / 60_000) > MAX_SESSION_MINUTES && (
-                <p className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-                  <AlertTriangle size={13} className="mt-0.5 shrink-0" />
-                  O cronômetro marcou {Math.round(elapsedMs(active, now) / 60_000)} min.
-                  Sugeri {MAX_SESSION_MINUTES} min, mas o valor abaixo é seu.
+            <Field label="Duração (min) *">
+              <input className={inputCls} type="number" min={1} value={fnDuration}
+                onChange={e => setFnDuration(e.target.value)} />
+            </Field>
+
+            <Field label="Grande área">
+              <select className={inputCls} value={active.areaId ?? ''}
+                onChange={e => handleFieldChange({ areaId: e.target.value || null, subArea: '' })}>
+                <option value="">Sem área</option>
+                {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+            </Field>
+
+            <Field label="Pequena área">
+              <input className={inputCls} value={active.subArea ?? ''}
+                onChange={e => handleFieldChange({ subArea: e.target.value })} />
+            </Field>
+
+            <Field label="Tópicos">
+              {fnTopics.length === 0 ? (
+                <p className="inset text-xs font-medium text-ink-2">
+                  Nenhum tópico anotado.
                 </p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {fnTopics.map((t, i) => (
+                    <li key={i} className="flex items-center gap-2">
+                      <input className={inputCls} value={t.name}
+                        onChange={e => setFnTopics(list =>
+                          list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                      <input className={cx(inputCls, 'num w-20 shrink-0 px-2 text-center')}
+                        type="number" min={0} value={t.minutes}
+                        onChange={e => setFnTopics(list =>
+                          list.map((x, j) => (j === i ? { ...x, minutes: Number(e.target.value) } : x)))} />
+                      <button type="button" onClick={() => setFnTopics(list => list.filter((_, j) => j !== i))}
+                        aria-label="Remover tópico"
+                        className="shrink-0 text-ink-3 transition-colors hover:text-low">
+                        <X size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
+            </Field>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Duração (min) *</label>
-                <input className={inputCls} type="number" min={1} value={fnDuration}
-                  onChange={e => setFnDuration(e.target.value)} />
-              </div>
+            <Field label="Observações">
+              <textarea className={cx(inputCls, 'resize-none')} rows={2} value={fnNotes}
+                onChange={e => setFnNotes(e.target.value)} placeholder="Opcional..." />
+            </Field>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Grande área</label>
-                <select className={inputCls} value={active.areaId ?? ''}
-                  onChange={e => handleFieldChange({ areaId: e.target.value || null, subArea: '' })}>
-                  <option value="">Sem área</option>
-                  {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Pequena área</label>
-                <input className={inputCls} value={active.subArea ?? ''}
-                  onChange={e => handleFieldChange({ subArea: e.target.value })} />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Tópicos</label>
-                {fnTopics.length === 0 ? (
-                  <p className="rounded-xl border border-white/5 bg-slate-900/40 px-3 py-2.5 text-xs text-slate-500">
-                    Nenhum tópico anotado.
-                  </p>
-                ) : (
-                  <ul className="space-y-1.5">
-                    {fnTopics.map((t, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <input className={inputCls} value={t.name}
-                          onChange={e => setFnTopics(list =>
-                            list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                        <input className="w-20 shrink-0 rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-center text-sm text-slate-200 outline-none focus:border-cyan-500/50"
-                          type="number" min={0} value={t.minutes}
-                          onChange={e => setFnTopics(list =>
-                            list.map((x, j) => (j === i ? { ...x, minutes: Number(e.target.value) } : x)))} />
-                        <button onClick={() => setFnTopics(list => list.filter((_, j) => j !== i))}
-                          className="shrink-0 text-slate-700 transition hover:text-red-400">
-                          <X size={14} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Observações</label>
-                <textarea className={`${inputCls} resize-none`} rows={2} value={fnNotes}
-                  onChange={e => setFnNotes(e.target.value)} placeholder="Opcional..." />
-              </div>
-
-              <button onClick={handleConfirmFinish}
-                disabled={fnSaving || !Number(fnDuration) || Number(fnDuration) < 1}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/15 py-2.5 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/25 disabled:opacity-50">
-                {fnSaving ? 'Salvando...' : <><Check size={14} /> Salvar sessão</>}
-              </button>
-            </div>
+            <Button variant="solid" onClick={handleConfirmFinish}
+              disabled={fnSaving || !Number(fnDuration) || Number(fnDuration) < 1}
+              className="w-full">
+              {fnSaving ? 'Salvando...' : <><Check size={14} /> Salvar sessão</>}
+            </Button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
@@ -440,35 +412,34 @@ function ShortcutPanel({
   onCopy: (text: string, key: string) => void;
 }) {
   return (
-    <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+    <Panel>
       <div className="flex items-start gap-3">
-        <Smartphone size={18} className="mt-0.5 shrink-0 text-cyan-400" />
+        <Smartphone size={18} className="mt-0.5 shrink-0 text-ink" strokeWidth={2.2} />
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-white">Controlar o estudo pelo iPhone</p>
-          <p className="mt-1.5 text-sm text-slate-400">
-            No app Atalhos, crie um atalho com a ação <strong className="text-slate-300">Obter conteúdo da URL</strong> e
+          <p className="font-bold text-ink">Controlar o estudo pelo iPhone</p>
+          <p className="mt-1.5 text-sm text-ink-2">
+            No app Atalhos, crie um atalho com a ação <strong className="font-bold text-ink">Obter conteúdo da URL</strong> e
             cole um dos endereços abaixo. Ao iniciar por aqui, a grande e a pequena área ficam em branco — é só
             preencher nesta página depois, com a sessão já rodando.
           </p>
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 divide-y divide-rule-soft border-y border-rule-soft">
             {urls.map(u => (
-              <div key={u.key}
-                className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-900/40 px-3 py-2">
-                <span className="w-24 shrink-0 text-xs font-medium text-slate-300">{u.label}</span>
-                <code className="min-w-0 flex-1 truncate text-[11px] text-slate-500">{u.url}</code>
-                <button onClick={() => onCopy(u.url, u.key)}
-                  className="shrink-0 text-slate-500 transition hover:text-cyan-300">
-                  {copied === u.key ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+              <div key={u.key} className="flex items-center gap-3 py-2">
+                <span className="label w-24 shrink-0">{u.label}</span>
+                <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-2">{u.url}</code>
+                <button type="button" onClick={() => onCopy(u.url, u.key)} aria-label={`Copiar endereço: ${u.label}`}
+                  className="shrink-0 text-ink-3 transition-colors hover:text-ink">
+                  {copied === u.key ? <Check size={14} className="text-done" /> : <Copy size={14} />}
                 </button>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-slate-600">
-            A resposta traz o campo <code className="text-slate-500">mensagem</code>, pronto para usar em
+          <p className="mt-3 text-[11px] text-ink-3">
+            A resposta traz o campo <code className="font-mono text-ink-2">mensagem</code>, pronto para usar em
             uma notificação do atalho. O token é o mesmo dos outros atalhos do app — não compartilhe.
           </p>
         </div>
       </div>
-    </div>
+    </Panel>
   );
 }

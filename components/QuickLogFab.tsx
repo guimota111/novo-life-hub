@@ -158,36 +158,36 @@ export default function QuickLogFab() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Registro rápido"
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-tamagochi-500 via-tamagochi-400 to-tamagochi-300 text-slate-950 shadow-glow transition hover:scale-105 md:bottom-6 md:right-6"
+        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center border-2 border-ink bg-hi text-on-hi shadow-hard transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 md:bottom-6 md:right-6"
       >
-        <Zap size={22} />
+        <Zap size={22} strokeWidth={2.4} />
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="scrim absolute inset-0" onClick={() => setOpen(false)} />
 
-          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-[2rem] border-t border-white/10 bg-[#0d1b2a] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl md:bottom-24 md:left-auto md:right-6 md:w-96 md:rounded-[2rem] md:border">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overscroll-contain border-t-3 border-ink bg-paper md:bottom-24 md:left-auto md:right-6 md:w-96 md:border-2 md:shadow-hard-lg" role="dialog" aria-modal="true" aria-label="Registro rápido">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3">
               <div className="flex items-center gap-2">
-                <Zap size={18} className="text-tamagochi-300" />
-                <h2 className="text-sm font-semibold uppercase tracking-widest text-tamagochi-300">Registro rápido</h2>
+                <span className="inline-flex h-7 w-7 items-center justify-center border-2 border-ink bg-hi text-on-hi"><Zap size={14} strokeWidth={2.4} /></span>
+                <h2 className="label">Registro rápido</h2>
               </div>
-              <button onClick={() => setOpen(false)} className="text-slate-400 transition hover:text-white">
-                <X size={18} />
+              <button onClick={() => setOpen(false)} className="btn btn-icon" aria-label="Fechar">
+                <X size={15} />
               </button>
             </div>
 
-            <div className="space-y-4 pb-4 md:pb-0">
+            <div className="space-y-3 p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {/* Água */}
-              <div className="rounded-2xl border border-white/5 bg-slate-900/50 p-4">
-                <div className="mb-3 flex items-center justify-between">
+              <div className="inset">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Droplet size={16} className="text-blue-400" />
-                    <span className="text-sm font-medium text-slate-200">Água</span>
+                    <Droplet size={14} className="text-ink" strokeWidth={2.4} />
+                    <span className="label">Água</span>
                   </div>
-                  <span className="text-xs text-slate-400">
-                    <span className="font-bold text-white">{data.water_ml}</span> / {goals.water_ml} ml
+                  <span className="font-mono text-[11px] font-semibold text-ink-2">
+                    <span className="text-ink">{data.water_ml}</span> / {goals.water_ml} ml
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -196,7 +196,7 @@ export default function QuickLogFab() {
                       key={opt.v}
                       onClick={() => addWater(opt.v)}
                       disabled={busy}
-                      className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-blue-500/40 hover:bg-blue-900/20 disabled:opacity-40"
+                      className="btn btn-sm"
                     >
                       +{opt.l}
                     </button>
@@ -208,56 +208,48 @@ export default function QuickLogFab() {
               <button
                 onClick={toggleGym}
                 disabled={busy}
-                className={`flex w-full items-center justify-between rounded-2xl border p-4 transition disabled:opacity-50 ${
-                  data.gym_done
-                    ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-                    : 'border-white/5 bg-slate-900/50 text-slate-300 hover:border-rose-500/30'
-                }`}
+                className={`w-full justify-between px-3 py-3 ${data.gym_done ? 'btn-done' : 'btn'}`}
               >
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <Dumbbell size={16} className={data.gym_done ? 'text-rose-400' : 'text-slate-400'} />
+                <span className="flex items-center gap-2">
+                  <Dumbbell size={14} strokeWidth={2.4} />
                   Academia
                 </span>
-                {data.gym_done ? <Check size={16} /> : <span className="text-xs text-slate-500">Marcar treino</span>}
+                {data.gym_done ? <Check size={14} strokeWidth={3} /> : <span className="label-muted">Marcar treino</span>}
               </button>
 
               {/* Creatina */}
               <button
                 onClick={toggleCreatine}
                 disabled={busy}
-                className={`flex w-full items-center justify-between rounded-2xl border p-4 transition disabled:opacity-50 ${
-                  data.creatine_done
-                    ? 'border-purple-500/30 bg-purple-500/10 text-purple-300'
-                    : 'border-white/5 bg-slate-900/50 text-slate-300 hover:border-purple-500/30'
-                }`}
+                className={`w-full justify-between px-3 py-3 ${data.creatine_done ? 'btn-done' : 'btn'}`}
               >
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <Pill size={16} className={data.creatine_done ? 'text-purple-400' : 'text-slate-400'} />
+                <span className="flex items-center gap-2">
+                  <Pill size={14} strokeWidth={2.4} />
                   Creatina
                 </span>
-                {data.creatine_done ? <Check size={16} /> : <span className="text-xs text-slate-500">Marcar creatina</span>}
+                {data.creatine_done ? <Check size={14} strokeWidth={3} /> : <span className="label-muted">Marcar creatina</span>}
               </button>
 
               {/* Leitura */}
-              <div className="rounded-2xl border border-white/5 bg-slate-900/50 p-4">
-                <div className="mb-3 flex items-center justify-between">
+              <div className="inset">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <BookOpen size={16} className="text-amber-400" />
-                    <span className="text-sm font-medium text-slate-200">Leitura</span>
+                    <BookOpen size={14} className="text-ink" strokeWidth={2.4} />
+                    <span className="label">Leitura</span>
                   </div>
-                  <span className="text-xs text-slate-400">
-                    <span className="font-bold text-white">{data.reading_pages}</span> / {goals.reading_pages} pág.
+                  <span className="font-mono text-[11px] font-semibold text-ink-2">
+                    <span className="text-ink">{data.reading_pages}</span> / {goals.reading_pages} pág.
                   </span>
                 </div>
                 {books.length === 0 ? (
-                  <p className="text-xs text-slate-500">Adicione um livro em &quot;Leitura&quot; para registrar páginas.</p>
+                  <p className="text-xs font-medium text-ink-2">Adicione um livro em &quot;Leitura&quot; para registrar páginas.</p>
                 ) : (
                   <>
                     {books.length > 1 && (
                       <select
                         value={bookId}
                         onChange={(e) => setBookId(e.target.value)}
-                        className="mb-2 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-200"
+                        className="input mb-2 py-1.5 text-xs"
                       >
                         {books.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                       </select>
@@ -268,7 +260,7 @@ export default function QuickLogFab() {
                           key={p}
                           onClick={() => addReading(p)}
                           disabled={busy}
-                          className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-500/40 hover:bg-amber-900/20 disabled:opacity-40"
+                          className="btn btn-sm"
                         >
                           +{p}pág
                         </button>
@@ -279,25 +271,25 @@ export default function QuickLogFab() {
               </div>
 
               {/* Estudo */}
-              <div className="rounded-2xl border border-white/5 bg-slate-900/50 p-4">
-                <div className="mb-3 flex items-center justify-between">
+              <div className="inset">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <GraduationCap size={16} className="text-cyan-400" />
-                    <span className="text-sm font-medium text-slate-200">Estudo</span>
+                    <GraduationCap size={14} className="text-ink" strokeWidth={2.4} />
+                    <span className="label">Estudo</span>
                   </div>
-                  <span className="text-xs text-slate-400">
-                    <span className="font-bold text-white">{data.study_minutes}</span> / {goals.study_minutes} min
+                  <span className="font-mono text-[11px] font-semibold text-ink-2">
+                    <span className="text-ink">{data.study_minutes}</span> / {goals.study_minutes} min
                   </span>
                 </div>
                 {areas.length === 0 ? (
-                  <p className="text-xs text-slate-500">Adicione uma área em &quot;Estudo&quot; para registrar sessões.</p>
+                  <p className="text-xs font-medium text-ink-2">Adicione uma área em &quot;Estudo&quot; para registrar sessões.</p>
                 ) : (
                   <>
                     {areas.length > 1 && (
                       <select
                         value={areaId}
                         onChange={(e) => setAreaId(e.target.value)}
-                        className="mb-2 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-200"
+                        className="input mb-2 py-1.5 text-xs"
                       >
                         {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                       </select>
@@ -308,7 +300,7 @@ export default function QuickLogFab() {
                           key={m}
                           onClick={() => addStudy(m)}
                           disabled={busy}
-                          className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:bg-cyan-900/20 disabled:opacity-40"
+                          className="btn btn-sm"
                         >
                           +{m}min
                         </button>
@@ -319,14 +311,14 @@ export default function QuickLogFab() {
               </div>
 
               {/* Meditação */}
-              <div className="rounded-2xl border border-white/5 bg-slate-900/50 p-4">
-                <div className="mb-3 flex items-center justify-between">
+              <div className="inset">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Brain size={16} className="text-violet-400" />
-                    <span className="text-sm font-medium text-slate-200">Meditação</span>
+                    <Brain size={14} className="text-ink" strokeWidth={2.4} />
+                    <span className="label">Meditação</span>
                   </div>
-                  <span className="text-xs text-slate-400">
-                    <span className="font-bold text-white">{data.meditation_minutes}</span> / {goals.meditation_minutes} min
+                  <span className="font-mono text-[11px] font-semibold text-ink-2">
+                    <span className="text-ink">{data.meditation_minutes}</span> / {goals.meditation_minutes} min
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -335,7 +327,7 @@ export default function QuickLogFab() {
                       key={m}
                       onClick={() => addMeditation(m)}
                       disabled={busy}
-                      className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-violet-500/40 hover:bg-violet-900/20 disabled:opacity-40"
+                      className="btn btn-sm"
                     >
                       +{m}min
                     </button>

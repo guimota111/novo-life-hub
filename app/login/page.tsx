@@ -47,79 +47,44 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#08101a] p-4 text-slate-100">
-      <div className="w-full max-w-md space-y-8 rounded-[2.5rem] border border-white/10 bg-white/5 p-10 shadow-glow backdrop-blur-xl sm:p-12">
-        <div className="flex flex-col items-center text-center">
-          <div className="relative mb-6 h-24 w-24 overflow-hidden rounded-[2rem] border border-cyan-300/20 bg-[#08101a] shadow-glow">
-            <Image
-              src="/icons/icon-192.png?v=20261016-logo2"
-              alt="Logo Tamagochi Me"
-              fill
-              priority
-              sizes="96px"
-              className="object-cover"
-            />
+    <main className="flex min-h-screen items-center justify-center bg-paper p-4 text-ink">
+      <div className="dialog w-full max-w-md">
+        <div className="flex items-center gap-4 border-b-3 border-ink px-6 py-5">
+          <div className="relative h-14 w-14 shrink-0 overflow-hidden border-2 border-ink">
+            <Image src="/icons/icon-192.png?v=20261016-logo2" alt="Logo Tamagochi Me" fill priority sizes="56px" className="object-cover" />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Tamagochi Me
-          </h1>
-          <p className="mt-4 text-sm text-slate-400 sm:text-base">
-            Faça login para acessar o seu painel pessoal de hábitos e saúde.
-          </p>
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-brand">Tamagochi Me</p>
+            <h1 className="mt-1 text-2xl font-bold leading-none tracking-tight">{isRegistering ? 'Criar conta' : 'Entrar'}</h1>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-          <div className="space-y-4">
-            <div>
-              <label className="sr-only" htmlFor="email">
-                E-mail
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Seu e-mail"
-                className="w-full rounded-2xl border border-white/10 bg-slate-900/50 px-5 py-4 text-white placeholder-slate-400 focus:border-tamagochi-300 focus:outline-none focus:ring-1 focus:ring-tamagochi-300"
-              />
-            </div>
-            <div>
-              <label className="sr-only" htmlFor="password">
-                Senha
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Sua senha"
-                className="w-full rounded-2xl border border-white/10 bg-slate-900/50 px-5 py-4 text-white placeholder-slate-400 focus:border-tamagochi-300 focus:outline-none focus:ring-1 focus:ring-tamagochi-300"
-              />
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-6">
+          <p className="text-sm font-medium text-ink-2">
+            Seu painel pessoal de hábitos e saúde, com evolução Tamagochi.
+          </p>
+          <div>
+            <label className="field-label" htmlFor="email">E-mail</label>
+            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" className="input py-3" autoComplete="email" />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="password">Senha</label>
+            <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="input py-3" autoComplete={isRegistering ? 'new-password' : 'current-password'} />
           </div>
 
-          {error && <p className="text-sm font-medium text-red-400 text-center">{error}</p>}
+          {error && <p className="border-2 border-low px-3 py-2 text-sm font-semibold text-low">{error}</p>}
 
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-tamagochi-400 to-tamagochi-500 px-6 py-4 text-sm font-semibold text-slate-950 transition-all hover:opacity-90 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-tamagochi-300/20 active:scale-95"
-          >
+          <button type="submit" className="btn-solid w-full py-3 text-xs">
             {isRegistering ? 'Criar conta' : 'Entrar'}
           </button>
-        </form>
 
-        <div className="mt-8 text-center text-sm text-slate-400">
-          {isRegistering ? 'Já tem uma conta?' : 'Não tem uma conta?'}{' '}
-          <button
-            onClick={() => {
-              setIsRegistering(!isRegistering);
-              setError('');
-            }}
-            className="font-semibold text-tamagochi-300 hover:text-tamagochi-200"
-          >
-            {isRegistering ? 'Fazer login' : 'Criar agora'}
-          </button>
-        </div>
+          <p className="text-center text-sm font-medium text-ink-2">
+            {isRegistering ? 'Já tem uma conta?' : 'Não tem uma conta?'}{' '}
+            <button type="button" onClick={() => { setIsRegistering(!isRegistering); setError(''); }} className="font-bold text-ink underline underline-offset-4">
+              {isRegistering ? 'Fazer login' : 'Criar agora'}
+            </button>
+          </p>
+        </form>
       </div>
     </main>
   );

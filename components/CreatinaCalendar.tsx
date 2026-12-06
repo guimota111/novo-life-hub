@@ -5,6 +5,7 @@ import { collection, doc, setDoc, onSnapshot, query, where, getDoc } from 'fireb
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChevronLeft, ChevronRight, Copy, Check, Pill, Flame, Wifi } from 'lucide-react';
+import { Panel, PanelTitle, Inset } from '@/components/ui';
 
 const MONTHS_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -130,20 +131,21 @@ export default function CreatinaCalendar() {
   const isTodayTaken = allTakenDays.has(todayStr);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+    <div className="grid gap-4 sm:gap-5 lg:grid-cols-[1fr_280px]">
 
       {/* Calendar */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
+      <Panel>
         {/* Month nav */}
-        <div className="mb-5 flex items-center justify-between">
-          <button onClick={prevMonth} className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-cyan-500/30 hover:text-white">
+        <div className="mb-4 flex items-center justify-between">
+          <button onClick={prevMonth} className="btn btn-icon" aria-label="Mês anterior">
             <ChevronLeft size={16} />
           </button>
-          <h2 className="text-base font-semibold text-white">{MONTHS_PT[currentMonth]} {currentYear}</h2>
+          <h2 className="label text-xs">{MONTHS_PT[currentMonth]} {currentYear}</h2>
           <button
             onClick={nextMonth}
             disabled={currentYear === today.getFullYear() && currentMonth === today.getMonth()}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-cyan-500/30 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+            className="btn btn-icon"
+            aria-label="Próximo mês"
           >
             <ChevronRight size={16} />
           </button>
@@ -152,7 +154,7 @@ export default function CreatinaCalendar() {
         {/* Weekday headers */}
         <div className="mb-2 grid grid-cols-7 gap-1.5">
           {WEEKDAYS.map(d => (
-            <div key={d} className="text-center text-[10px] font-medium uppercase tracking-widest text-slate-600">{d}</div>
+            <div key={d} className="label-muted text-center text-[10px]">{d}</div>
           ))}
         </div>
 
@@ -172,22 +174,22 @@ export default function CreatinaCalendar() {
                 onClick={() => toggleDay(dateStr)}
                 disabled={isFuture || !!loadingDay}
                 className={[
-                  'relative flex h-10 w-full items-center justify-center rounded-xl text-sm font-medium transition',
+                  'relative flex h-10 w-full items-center justify-center font-mono text-sm font-semibold tabular-nums transition-colors',
                   isFuture
-                    ? 'cursor-default border border-white/5 text-slate-700'
+                    ? 'cell lv-future cursor-default text-ink-3'
                     : isTaken
-                    ? 'border border-cyan-500/40 bg-cyan-500/20 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.18)] hover:bg-cyan-500/30'
-                    : 'border border-white/5 bg-slate-900/40 text-slate-400 hover:border-white/15 hover:bg-white/5 hover:text-white',
-                  isToday ? 'ring-2 ring-cyan-400/60 ring-offset-1 ring-offset-[#08101a]' : '',
+                    ? 'border border-done bg-done text-paper hover:opacity-80'
+                    : 'border border-ink bg-paper text-ink hover:bg-paper-2',
+                  isToday ? 'today-ring' : '',
                 ].join(' ')}
               >
                 {isLoading && loadingDay === dateStr ? (
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
+                  <span className="h-3 w-3 animate-spin border-2 border-current border-t-transparent" />
                 ) : (
                   <>
                     <span className="leading-none">{day}</span>
                     {isTaken && (
-                      <span className="absolute bottom-1 h-1 w-1 rounded-full bg-cyan-400" />
+                      <Check size={10} strokeWidth={3} className="absolute bottom-0.5 right-0.5" />
                     )}
                   </>
                 )}
@@ -197,78 +199,66 @@ export default function CreatinaCalendar() {
         </div>
 
         {/* Legend */}
-        <div className="mt-5 flex items-center gap-5 border-t border-white/5 pt-4 text-xs text-slate-500">
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-md border border-cyan-500/40 bg-cyan-500/20" /> Tomada</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-md border border-white/5 bg-slate-900/40" /> Não tomada</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-md border border-white/5 ring-2 ring-cyan-400/60" /> Hoje</span>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-rule-soft pt-4 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 border border-done bg-done" /> Tomada</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 border border-ink bg-paper" /> Não tomada</span>
+          <span className="flex items-center gap-1.5"><span className="today-ring h-3 w-3 border border-ink bg-paper" /> Hoje</span>
         </div>
-      </div>
+      </Panel>
 
       {/* Right panel */}
       <div className="flex flex-col gap-4">
 
         {/* Streak */}
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-          <div className="mb-3 flex items-center gap-2">
-            <Flame size={15} className="text-orange-400" />
-            <span className="text-sm font-medium text-slate-200">Sequência</span>
-          </div>
-          <p className="text-4xl font-bold text-white">
-            {streak} <span className="text-base font-normal text-slate-400">dias</span>
+        <Panel>
+          <PanelTitle icon={Flame}>Sequência</PanelTitle>
+          <p className="num text-4xl leading-none text-ink">
+            {streak} <span className="font-sans text-base font-medium text-ink-2">dias</span>
           </p>
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="mt-2 text-xs font-medium text-ink-2">
             {streak === 0 ? 'Tome hoje para começar.' : streak < 7 ? 'Bom começo! Não pare.' : 'Incrível consistência!'}
           </p>
-        </div>
+        </Panel>
 
         {/* Today toggle */}
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-          <div className="mb-3 flex items-center gap-2">
-            <Pill size={15} className="text-cyan-400" />
-            <span className="text-sm font-medium text-slate-200">Hoje</span>
-          </div>
-          <div className={`mb-3 rounded-2xl border px-4 py-2.5 text-sm font-medium ${isTodayTaken ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300' : 'border-white/5 bg-slate-900/50 text-slate-400'}`}>
-            {isTodayTaken ? '✓ Creatina tomada' : '○ Não registrado'}
+        <Panel>
+          <PanelTitle icon={Pill}>Hoje</PanelTitle>
+          <div className={`mb-3 flex items-center gap-2 border-2 px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-label ${isTodayTaken ? 'border-done text-done' : 'border-ink text-ink-2'}`}>
+            {isTodayTaken ? <><Check size={13} strokeWidth={2.6} /> Creatina tomada</> : <><span className="h-2.5 w-2.5 border-2 border-current" /> Não registrado</>}
           </div>
           <button
             onClick={() => toggleDay(todayStr)}
             disabled={!!loadingDay}
-            className={`w-full rounded-2xl py-2.5 text-sm font-medium transition ${isTodayTaken ? 'border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/15' : 'border border-cyan-500/30 bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/20'}`}
+            className={`w-full ${isTodayTaken ? 'btn-low' : 'btn-solid'}`}
           >
             {isTodayTaken ? 'Desmarcar hoje' : 'Marcar como tomada'}
           </button>
-        </div>
+        </Panel>
 
         {/* NFC shortcut */}
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-          <div className="mb-3 flex items-center gap-2">
-            <Wifi size={15} className="text-tamagochi-300" />
-            <span className="text-sm font-medium text-slate-200">Atalho NFC</span>
-          </div>
+        <Panel>
+          <PanelTitle icon={Wifi}>Atalho NFC</PanelTitle>
 
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs font-medium text-ink-2">
             Cole a URL no Shortcuts do iPhone. Ao encostar no adesivo da creatina, o dia é marcado automaticamente.
           </p>
 
           {nfcToken ? (
-            <>
-              <div className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2.5 font-mono text-[10px] leading-relaxed text-slate-500 break-all">
-                {origin}/api/creatina/toggle?token=<span className="text-slate-300">{nfcToken.slice(0, 12)}…</span>
-              </div>
-              <button
-                onClick={copyUrl}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-tamagochi-500/30 bg-tamagochi-500/10 py-2.5 text-sm font-medium text-tamagochi-300 transition hover:bg-tamagochi-500/15"
-              >
-                {copied ? <><Check size={13} /> Copiado!</> : <><Copy size={13} /> Copiar URL</>}
+            <Inset>
+              <p className="break-all font-mono text-[10px] leading-relaxed text-ink-2">
+                {origin}/api/creatina/toggle?token=<span className="font-semibold text-ink">{nfcToken.slice(0, 12)}…</span>
+              </p>
+              <button onClick={copyUrl} className="btn btn-sm mt-2 w-full">
+                {copied ? <><Check size={12} /> Copiado!</> : <><Copy size={12} /> Copiar URL</>}
               </button>
-            </>
+            </Inset>
           ) : (
-            <div className="h-10 animate-pulse rounded-xl bg-slate-900/60" />
+            <div className="hatch h-10 animate-pulse border border-ink" />
           )}
 
           {/* Setup steps */}
-          <div className="mt-4 space-y-2 border-t border-white/5 pt-4">
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-slate-600">Como configurar</p>
+          <div className="mt-4 space-y-2 border-t border-rule-soft pt-4">
+            <p className="label-muted mb-2">Como configurar</p>
             {[
               'Abra o app Atalhos no iPhone',
               'Automação → Nova Automação → NFC',
@@ -278,12 +268,12 @@ export default function CreatinaCalendar() {
               'Ative "Executar sem perguntar"',
             ].map((step, i) => (
               <div key={i} className="flex items-start gap-2">
-                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-tamagochi-500/15 text-[9px] font-bold text-tamagochi-400">{i + 1}</span>
-                <span className="text-[11px] leading-snug text-slate-400">{step}</span>
+                <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center border border-ink bg-ink font-mono text-[9px] font-bold text-paper">{i + 1}</span>
+                <span className="text-[11px] font-medium leading-snug text-ink-2">{step}</span>
               </div>
             ))}
           </div>
-        </div>
+        </Panel>
       </div>
     </div>
   );

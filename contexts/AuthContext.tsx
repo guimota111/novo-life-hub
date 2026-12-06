@@ -72,8 +72,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       {!loading ? (
         children
       ) : (
-        <div className="flex min-h-screen items-center justify-center bg-[#08101a]">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-tamagochi-900 border-t-tamagochi-300"></div>
+        <div className="flex min-h-screen items-center justify-center bg-paper text-ink">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-10 w-10 animate-spin border-4 border-ink border-t-transparent" />
+            <p className="font-mono text-[11px] font-bold uppercase tracking-brand">Carregando</p>
+          </div>
         </div>
       )}
     </AuthContext.Provider>

@@ -7,9 +7,13 @@ import {
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  Plus, ChevronLeft, ChevronRight, X, Check, Star, BookOpen,
+  Plus, ChevronLeft, ChevronRight, Check, Star, BookOpen,
   RefreshCw, Trash2, History,
 } from 'lucide-react';
+import {
+  Panel, PanelTitle, Seg, Track, StatTile, Field, inputCls, Modal, Button, Empty, Tag, cx,
+} from '@/components/ui';
+import { PreferencesExportButton } from '@/components/PreferencesExport';
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -133,34 +137,6 @@ function periodDates(view: StatView): { start: string; end: string } {
   return { start: `${now.getFullYear()}-01-01`, end: today };
 }
 
-// ─── Modal base ───────────────────────────────────────────────────────────────
-
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm bg-black/60"
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-white/10 bg-[#0d1b2a] p-5 shadow-2xl sm:p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">{title}</h2>
-          <button onClick={onClose} className="text-slate-400 transition hover:text-white"><X size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label className="mb-1.5 block text-xs font-medium text-slate-400">{label}</label>
-      {children}
-    </div>
-  );
-}
-
-const inputCls = 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 placeholder-slate-500 outline-none focus:border-sky-500/50 focus:bg-white/8 transition';
-
 // ─── AuthorSelect ─────────────────────────────────────────────────────────────
 
 function AuthorSelect({ value, onChange, authors }: {
@@ -186,10 +162,10 @@ function AuthorSelect({ value, onChange, authors }: {
         placeholder="Ex: J.R.R. Tolkien"
       />
       {open && filtered.length > 0 && (
-        <div className="absolute z-50 mt-1 w-full rounded-xl border border-white/10 bg-[#0d1b2a] py-1 shadow-xl">
+        <div className="dialog absolute z-50 mt-1 w-full py-1">
           {filtered.map(a => (
             <button key={a} type="button"
-              className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-white/5 transition"
+              className="w-full px-3 py-2 text-left text-sm font-medium text-ink transition-colors hover:bg-paper-2"
               onMouseDown={() => { onChange(a); setOpen(false); }}>
               {a}
             </button>
@@ -258,20 +234,20 @@ function BookSearchInput({ value, onChange, onPick }: {
         placeholder="Digite para buscar. Ex: O Hobbit"
       />
       {(searching || loadingPick) && (
-        <RefreshCw size={13} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-slate-500" />
+        <RefreshCw size={13} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-ink-3" />
       )}
       {open && results.length > 0 && (
-        <div className="absolute z-50 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-white/10 bg-[#0d1b2a] py-1 shadow-xl">
+        <div className="dialog absolute z-50 mt-1 max-h-72 w-full overflow-y-auto py-1">
           {results.map(r => (
             <button key={r.id} type="button"
-              className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-white/5"
+              className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-paper-2"
               onMouseDown={() => pick(r)}>
               {r.thumbUrl
-                ? <img src={r.thumbUrl} alt="" className="h-12 w-8 shrink-0 rounded object-cover" />
-                : <div className="h-12 w-8 shrink-0 rounded bg-slate-800" />}
+                ? <img src={r.thumbUrl} alt="" className="h-12 w-8 shrink-0 border border-ink object-cover" />
+                : <div className="hatch h-12 w-8 shrink-0 border border-ink" />}
               <div className="min-w-0">
-                <p className="truncate text-sm text-slate-200">{r.title}</p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-sm font-medium text-ink">{r.title}</p>
+                <p className="truncate text-xs text-ink-2">
                   {[r.authors, r.publisher, r.year].filter(Boolean).join(' · ')}
                 </p>
               </div>
@@ -301,11 +277,7 @@ function BookGenreMultiSelect({ selected, onChange }: {
       {BOOK_GENRES.map(genre => (
         <button key={genre} type="button"
           onClick={() => toggle(genre)}
-          className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition border ${
-            selected.includes(genre)
-              ? 'border-sky-500/50 bg-sky-500/20 text-sky-300'
-              : 'border-white/10 bg-white/5 text-slate-500 hover:border-white/20 hover:text-slate-300'
-          }`}>
+          className={cx('px-2 py-1', selected.includes(genre) ? 'tag-solid' : 'tag text-ink-2 hover:bg-paper-2 hover:text-ink')}>
           {genre}
         </button>
       ))}
@@ -728,7 +700,7 @@ export default function LeituraPage() {
 
   // ── loading ───────────────────────────────────────────────────────────────
   if (loading) {
-    return <div className="flex h-48 items-center justify-center text-slate-500">Carregando...</div>;
+    return <div className="flex h-48 items-center justify-center font-mono text-sm font-semibold text-ink-2">Carregando...</div>;
   }
 
   const readingBooks  = books.filter(b => b.status === 'reading');
@@ -743,33 +715,31 @@ export default function LeituraPage() {
     const confirming = ssConfirmDel === s.id;
     const busy       = ssDeleting === s.id;
     return (
-      <div key={s.id} className="flex items-center gap-2 rounded-xl bg-slate-900/60 px-2.5 py-2 sm:gap-3 sm:px-3">
-        <span className="shrink-0 text-xs text-slate-400 tabular-nums">
+      <div key={s.id} className="flex items-center gap-2 py-2 sm:gap-3">
+        <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-ink-2">
           <span className="sm:hidden">{new Date(s.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>
           <span className="hidden sm:inline">{new Date(s.date + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
         </span>
         {opts.showBook && (
-          <span className={`flex-1 min-w-0 truncate text-xs ${book ? 'text-slate-300' : 'italic text-red-400/70'}`}>
+          <span className={cx('min-w-0 flex-1 truncate text-xs font-medium', book ? 'text-ink' : 'italic text-low')}>
             {book ? book.name : 'Livro removido'}
           </span>
         )}
-        <span className={`shrink-0 text-xs font-medium text-white ${opts.showBook ? '' : 'ml-auto'}`}>
+        <span className={cx('num shrink-0 text-xs text-ink', !opts.showBook && 'ml-auto')}>
           {s.pagesRead} pág.
         </span>
         {confirming ? (
           <div className="flex shrink-0 items-center gap-1">
-            <button onClick={() => handleDeleteSession(s)} disabled={busy}
-              className="rounded-lg border border-red-500/30 bg-red-500/15 px-2 py-1 text-[10px] font-medium text-red-300 transition hover:bg-red-500/25 disabled:opacity-50">
+            <Button variant="low" size="sm" onClick={() => handleDeleteSession(s)} disabled={busy}>
               {busy ? '...' : 'Apagar'}
-            </button>
-            <button onClick={() => setSsConfirmDel(null)} disabled={busy}
-              className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-400 transition hover:text-white disabled:opacity-50">
+            </Button>
+            <Button size="sm" onClick={() => setSsConfirmDel(null)} disabled={busy}>
               Cancelar
-            </button>
+            </Button>
           </div>
         ) : (
-          <button onClick={() => setSsConfirmDel(s.id)} title="Apagar sessão"
-            className="shrink-0 rounded-lg p-1 text-slate-600 transition hover:bg-red-500/10 hover:text-red-400">
+          <button type="button" onClick={() => setSsConfirmDel(s.id)} title="Apagar sessão" aria-label="Apagar sessão"
+            className="shrink-0 p-1 text-ink-3 transition-colors hover:text-low">
             <Trash2 size={13} />
           </button>
         )}
@@ -778,173 +748,165 @@ export default function LeituraPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
 
       {/* Actions row */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <button onClick={() => setModal('addBook')}
-          className="flex flex-1 min-w-0 items-center justify-center gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 text-[13px] font-medium text-sky-300 transition hover:bg-sky-500/20 sm:flex-none sm:px-4 sm:text-sm">
-          <Plus size={15} className="shrink-0" />
+        <Button variant="solid" onClick={() => setModal('addBook')} className="grow whitespace-nowrap sm:grow-0">
+          <Plus size={14} className="shrink-0" />
           <span className="sm:hidden">Novo livro</span>
           <span className="hidden sm:inline">Adicionar Livro</span>
-        </button>
-        <button onClick={() => openSession(readingBooks[0]?.id ?? '')}
+        </Button>
+        <Button onClick={() => openSession(readingBooks[0]?.id ?? '')}
           disabled={books.length === 0}
-          className="flex flex-1 min-w-0 items-center justify-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-[13px] font-medium text-emerald-300 transition hover:bg-emerald-500/20 disabled:pointer-events-none disabled:opacity-40 sm:flex-none sm:px-4 sm:text-sm">
-          <BookOpen size={15} className="shrink-0" />
+          className="grow whitespace-nowrap sm:grow-0">
+          <BookOpen size={14} className="shrink-0" />
           <span className="sm:hidden">Registrar</span>
           <span className="hidden sm:inline">Registrar Leitura</span>
-        </button>
-        <button onClick={loadData}
-          title="Atualizar"
-          className="ml-auto flex shrink-0 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-medium text-slate-400 transition hover:border-emerald-500/30 hover:text-emerald-300 sm:px-4 sm:py-2">
+        </Button>
+        <PreferencesExportButton kind="books" />
+        <Button onClick={loadData} title="Atualizar" aria-label="Atualizar" className="ml-auto shrink-0">
           <RefreshCw size={12} /> <span className="hidden sm:inline">Atualizar</span>
-        </button>
+        </Button>
       </div>
 
       {/* Currently reading */}
       {readingBooks.length > 0 && (
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-glow backdrop-blur-xl sm:p-5">
-          <p className="mb-4 text-xs font-medium uppercase tracking-widest text-slate-500">Lendo agora</p>
-          <div className="space-y-3">
+        <Panel>
+          <PanelTitle icon={BookOpen} right={`${readingBooks.length} livro${readingBooks.length === 1 ? '' : 's'}`}>Lendo agora</PanelTitle>
+          <div className="divide-y divide-rule-soft">
             {readingBooks.map(book => {
               const read = pagesByBook[book.id] ?? 0;
               const pct  = Math.min(read / book.totalPages * 100, 100);
               return (
-                <div key={book.id} className="flex items-center gap-3 sm:gap-4">
+                <div key={book.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0 sm:gap-4">
                   {book.coverUrl
-                    ? <img src={book.coverUrl} alt="" className="h-12 w-9 rounded-md object-cover shrink-0" />
-                    : <div className="flex h-12 w-9 shrink-0 items-center justify-center rounded-md bg-sky-500/20 text-base font-bold text-sky-300">{book.name[0]}</div>
+                    ? <img src={book.coverUrl} alt="" className="h-12 w-9 shrink-0 border border-ink object-cover" />
+                    : <div className="flex h-12 w-9 shrink-0 items-center justify-center border border-ink bg-paper-2 font-mono text-base font-bold text-ink">{book.name[0]}</div>
                   }
-                  <div className="flex-1 min-w-0">
-                    <button onClick={() => openEdit(book)}
-                      className="block w-full truncate text-left text-sm font-medium text-white transition hover:text-sky-300">
+                  <div className="min-w-0 flex-1">
+                    <button type="button" onClick={() => openEdit(book)}
+                      className="block w-full truncate text-left text-sm font-bold text-ink hover:underline hover:underline-offset-4">
                       {book.name}
                     </button>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-xs text-slate-500 truncate">{book.author}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="truncate text-xs text-ink-2">{book.author}</p>
                       {(book.genres ?? []).slice(0, 2).map(g => (
-                        <span key={g} className="rounded-full border border-sky-500/20 bg-sky-500/10 px-1.5 py-0.5 text-[9px] text-sky-400">{g}</span>
+                        <Tag key={g} className="px-1 text-[9px]">{g}</Tag>
                       ))}
                     </div>
                     <div className="mt-1.5 flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
-                        <div className="h-full bg-sky-500 transition-all duration-700" style={{ width: `${pct}%` }} />
-                      </div>
-                      <span className="text-[10px] text-slate-500 shrink-0">{read}/{book.totalPages} pág.</span>
+                      <Track pct={pct} state={pct >= 100 ? 'done' : 'part'} className="flex-1" />
+                      <span className="num shrink-0 text-[10px] text-ink-2">{read}/{book.totalPages} pág.</span>
                     </div>
                   </div>
-                  <button onClick={() => openFinish(book.id)}
-                    className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 transition hover:bg-emerald-500/20 sm:px-3">
+                  <Button variant="done" size="sm" onClick={() => openFinish(book.id)} className="shrink-0">
                     Finalizar
-                  </button>
+                  </Button>
                 </div>
               );
             })}
           </div>
-        </div>
+        </Panel>
       )}
 
       {/* Reading sessions */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-glow backdrop-blur-xl sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <div className="flex items-center gap-2">
-            <History size={14} className="text-slate-500" />
-            <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Sessões de leitura</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500">{sessions.length} registro{sessions.length === 1 ? '' : 's'}</span>
+      <Panel>
+        <div className="panel-title mb-0 flex-wrap gap-y-2">
+          <span className="inline-flex items-center gap-2">
+            <History size={13} strokeWidth={2.4} />
+            Sessões de leitura
+          </span>
+          <span className="flex items-center gap-3">
+            <span className="label-muted">{sessions.length} registro{sessions.length === 1 ? '' : 's'}</span>
             {sessions.length > 0 && (
-              <button onClick={() => { setShowSessions(v => !v); setSsConfirmDel(null); }}
-                className="text-[11px] text-sky-400 transition hover:text-sky-300">
+              <Button size="sm" onClick={() => { setShowSessions(v => !v); setSsConfirmDel(null); }}>
                 {showSessions ? 'Ocultar' : 'Ver e apagar'}
-              </button>
+              </Button>
             )}
-          </div>
+          </span>
         </div>
 
         {sessions.length === 0 && (
-          <p className="py-2 pt-4 text-center text-sm text-slate-600">Nenhuma sessão registrada ainda.</p>
+          <Empty className="mt-4">Nenhuma sessão registrada ainda.</Empty>
         )}
 
         {showSessions && sessions.length > 0 && (
-          <div className="mt-4 border-t border-white/5 pt-4">
+          <div className="rule-soft mt-4 pt-4">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <select className={`${inputCls} w-full sm:max-w-[240px]`} value={ssFilter}
+              <select className={cx(inputCls, 'w-full sm:max-w-[240px]')} value={ssFilter}
                 onChange={e => { setSsFilter(e.target.value); setSsLimit(20); setSsConfirmDel(null); }}>
                 <option value="all">Todos os livros</option>
                 {books.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
-              <span className="text-xs text-slate-500">
+              <span className="label-muted">
                 {filteredSessions.length} sessõe{filteredSessions.length === 1 ? '' : 's'} · {filteredSessionPages.toLocaleString('pt-BR')} pág.
               </span>
             </div>
 
             {filteredSessions.length === 0 ? (
-              <p className="py-4 text-center text-sm text-slate-600">Nenhuma sessão para este livro.</p>
+              <Empty>Nenhuma sessão para este livro.</Empty>
             ) : (
               <>
-                <div className="space-y-1.5">
+                <div className="divide-y divide-rule-soft">
                   {filteredSessions.slice(0, ssLimit).map(s => renderSessionRow(s, { showBook: true }))}
                 </div>
                 {filteredSessions.length > ssLimit && (
-                  <button onClick={() => setSsLimit(n => n + 20)}
-                    className="mt-3 w-full rounded-xl border border-white/10 py-2 text-[11px] text-slate-400 transition hover:border-sky-500/30 hover:text-sky-300">
+                  <Button size="sm" onClick={() => setSsLimit(n => n + 20)} className="mt-3 w-full">
                     Mostrar mais ({filteredSessions.length - ssLimit} restantes)
-                  </button>
+                  </Button>
                 )}
               </>
             )}
           </div>
         )}
-      </div>
+      </Panel>
 
       {/* Timeline */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-glow backdrop-blur-xl sm:p-6">
+      <Panel>
         {/* Scale tabs + navigation */}
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <div className="flex gap-1 rounded-2xl border border-white/5 bg-slate-900/40 p-1">
-            {(['month','quarter','year','all'] as TlScale[]).map(s => (
-              <button key={s} onClick={() => setTlScale(s)}
-                className={`rounded-xl px-2.5 py-1.5 text-xs font-medium transition sm:px-3 ${
-                  tlScale === s ? 'bg-sky-500/20 text-sky-300' : 'text-slate-500 hover:text-slate-300'
-                }`}>
-                {s === 'month' ? 'Mês' : s === 'quarter' ? 'Trimestre' : s === 'year' ? 'Ano' : 'Tudo'}
-              </button>
-            ))}
-          </div>
+          <Seg<TlScale>
+            value={tlScale}
+            onChange={setTlScale}
+            options={[
+              { value: 'month',   label: 'Mês' },
+              { value: 'quarter', label: 'Trimestre' },
+              { value: 'year',    label: 'Ano' },
+              { value: 'all',     label: 'Tudo' },
+            ]}
+          />
 
           {tlScale !== 'all' && (
             <div className="ml-auto flex items-center gap-2">
-              <button onClick={tlPrev}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-sky-500/30 hover:text-white">
+              <Button size="icon" onClick={tlPrev} aria-label="Período anterior">
                 <ChevronLeft size={15} />
-              </button>
-              <span className="min-w-[92px] text-center text-sm font-medium text-slate-200 sm:min-w-[120px]">{tlLabel}</span>
-              <button onClick={tlNext} disabled={tlAtPresent}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-sky-500/30 hover:text-white disabled:pointer-events-none disabled:opacity-30">
+              </Button>
+              <span className="min-w-[92px] text-center font-mono text-xs font-bold uppercase tracking-label text-ink sm:min-w-[120px]">{tlLabel}</span>
+              <Button size="icon" onClick={tlNext} disabled={tlAtPresent} aria-label="Próximo período">
                 <ChevronRight size={15} />
-              </button>
+              </Button>
             </div>
           )}
           {tlScale === 'all' && (
-            <span className="ml-auto text-sm font-medium text-slate-400">{tlLabel}</span>
+            <span className="label ml-auto">{tlLabel}</span>
           )}
         </div>
 
         {books.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-600">Nenhum livro cadastrado ainda.</p>
+          <Empty>Nenhum livro cadastrado ainda.</Empty>
         ) : booksInTimeline.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-600">Nenhum livro neste período.</p>
+          <Empty>Nenhum livro neste período.</Empty>
         ) : (
           <div>
             {/* X-axis ticks */}
-            <div className="relative mb-2 ml-20 h-5 border-b border-white/5 sm:ml-28">
+            <div className="relative mb-2 ml-20 h-5 border-b-2 border-ink sm:ml-28">
               {tlTicks.map((tick, i) => (
                 <span key={i}
-                  className="absolute -translate-x-1/2 text-[9px] text-slate-600"
-                  style={{ left: `${tick.pct}%`, bottom: 4 }}>
-                  {tick.label}
+                  className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center"
+                  style={{ left: `${tick.pct}%` }}>
+                  <span className="font-mono text-[9px] font-semibold leading-none text-ink-2">{tick.label}</span>
+                  <span className="mt-0.5 h-1.5 w-px bg-ink" />
                 </span>
               ))}
             </div>
@@ -952,25 +914,23 @@ export default function LeituraPage() {
             {/* Book rows */}
             <div className="space-y-1.5">
               {booksInTimeline.map(({ book, leftPct, widthPct }) => {
-                const color = book.status === 'finished'
-                  ? 'bg-emerald-500/40 border-emerald-500/50 text-emerald-200'
-                  : 'bg-sky-500/30 border-sky-500/40 text-sky-200';
+                const finished = book.status === 'finished';
                 return (
                   <div key={book.id} className="flex items-center gap-2" style={{ height: bookBarH }}>
-                    <button onClick={() => openEdit(book)}
-                      className="w-20 shrink-0 truncate pr-2 text-right text-[11px] text-slate-400 transition hover:text-sky-300 sm:w-28">
+                    <button type="button" onClick={() => openEdit(book)}
+                      className="w-20 shrink-0 truncate pr-2 text-right font-mono text-[11px] font-semibold text-ink-2 transition-colors hover:text-ink sm:w-28">
                       {book.name}
                     </button>
-                    <div className="relative flex-1 h-7">
+                    <div className="relative h-7 flex-1 border-b border-rule-soft">
                       <div
-                        className={`absolute top-0 h-full rounded-full border cursor-pointer transition hover:brightness-125 ${color}`}
+                        className={cx('absolute top-0 h-full cursor-pointer border border-ink', finished ? 'bar-done' : 'bar-part')}
                         style={{ left: `${leftPct}%`, width: `${widthPct}%`, minWidth: 6 }}
                         onClick={() => openEdit(book)}
                         title={`${book.name}${book.finishDate ? ` · Finalizado ${book.finishDate}` : ' · Lendo'}`}
                       >
                         {widthPct > 8 && (
-                          <span className="absolute inset-0 flex items-center justify-center px-2">
-                            <span className="truncate text-[10px] font-medium">{book.name}</span>
+                          <span className="absolute inset-0 hidden items-center justify-center px-1.5 sm:flex">
+                            <span className="truncate border border-ink bg-paper px-1 font-mono text-[10px] font-semibold leading-tight text-ink">{book.name}</span>
                           </span>
                         )}
                       </div>
@@ -981,28 +941,29 @@ export default function LeituraPage() {
             </div>
 
             {/* Legend */}
-            <div className="mt-4 flex gap-4 border-t border-white/5 pt-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sky-500/40 border border-sky-500/50" /> Lendo</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500/40 border border-emerald-500/50" /> Finalizado</span>
+            <div className="rule-soft mt-4 flex gap-4 pt-4 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">
+              <span className="flex items-center gap-1.5"><span className="bar-part h-3 w-3 border border-ink" /> Lendo</span>
+              <span className="flex items-center gap-1.5"><span className="bar-done h-3 w-3 border border-ink" /> Finalizado</span>
             </div>
           </div>
         )}
-      </div>
+      </Panel>
 
       {/* Statistics */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-glow backdrop-blur-xl sm:p-6">
-        <p className="mb-4 text-xs font-medium uppercase tracking-widest text-slate-500">Estatísticas</p>
+      <Panel>
+        <PanelTitle>Estatísticas</PanelTitle>
 
-        <div className="mb-5 flex gap-1 rounded-2xl border border-white/5 bg-slate-900/40 p-1">
-          {(['week','month','year'] as StatView[]).map(v => (
-            <button key={v} onClick={() => setStatView(v)}
-              className={`flex-1 rounded-xl py-1.5 text-xs font-medium transition ${
-                statView === v ? 'bg-sky-500/20 text-sky-300' : 'text-slate-500 hover:text-slate-300'
-              }`}>
-              {v === 'week' ? 'Semana' : v === 'month' ? 'Mês' : 'Ano'}
-            </button>
-          ))}
-        </div>
+        <Seg<StatView>
+          grow
+          className="mb-5"
+          value={statView}
+          onChange={setStatView}
+          options={[
+            { value: 'week',  label: 'Semana' },
+            { value: 'month', label: 'Mês' },
+            { value: 'year',  label: 'Ano' },
+          ]}
+        />
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
@@ -1011,17 +972,13 @@ export default function LeituraPage() {
             { label: 'Melhor dia',       value: `${statPages.best}`, sub: statPages.bestDate ? new Date(statPages.bestDate + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }) : '' },
             { label: 'Dias com leitura', value: `${statPages.days}` },
           ].map(({ label, value, sub }) => (
-            <div key={label} className="rounded-2xl border border-white/5 bg-slate-900/40 p-4">
-              <p className="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-600">{label}</p>
-              <p className="text-xl font-bold text-white">{value}</p>
-              {sub && <p className="mt-0.5 text-[10px] text-slate-500">{sub}</p>}
-            </div>
+            <StatTile key={label} label={label} value={value} sub={sub || undefined} />
           ))}
         </div>
 
-        <div className="mt-5 border-t border-white/5 pt-5">
-          <p className="mb-3 text-xs text-slate-500">Páginas por mês ({new Date().getFullYear()})</p>
-          <div className="flex items-end gap-px" style={{ height: 80 }}>
+        <div className="rule-soft mt-5 pt-5">
+          <p className="label-muted mb-3">Páginas por mês ({new Date().getFullYear()})</p>
+          <div className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
             {monthlyPages.map(({ month, total }) => {
               const h = monthlyMax > 0 ? Math.max(total / monthlyMax * 80, total > 0 ? 2 : 0) : 0;
               const isCur = month === new Date().getMonth();
@@ -1030,84 +987,80 @@ export default function LeituraPage() {
                   className="group/mb">
                   {total > 0 && (
                     <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 opacity-0 transition-opacity group-hover/mb:opacity-100">
-                      <div className="rounded-lg border border-white/10 bg-slate-800 px-2 py-1 text-[9px] text-white whitespace-nowrap shadow-xl">
+                      <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[9px] font-semibold text-ink shadow-hard-sm">
                         {total} pág.
                       </div>
                     </div>
                   )}
                   <div style={{ width: '100%', height: Math.max(h, 2) }}
-                    className={`rounded-t-sm transition-all duration-500 ${
-                      total > 0 ? (isCur ? 'bg-sky-400' : 'bg-sky-600/60') : 'bg-slate-800/30'
-                    }`} />
+                    className={cx('transition-all duration-500',
+                      total > 0 ? (isCur ? 'bar-ink' : 'bar-part border border-ink') : 'border border-rule-soft bg-paper-2')} />
                 </div>
               );
             })}
           </div>
-          <div className="flex gap-px mt-1">
+          <div className="mt-1 flex gap-px">
             {monthlyPages.map(({ month }) => (
               <div key={month} style={{ flex: 1 }}
-                className={`text-center text-[9px] ${month === new Date().getMonth() ? 'font-bold text-sky-400' : 'text-slate-600'}`}>
+                className={cx('text-center font-mono text-[9px] font-semibold uppercase', month === new Date().getMonth() ? 'font-bold text-ink' : 'text-ink-2')}>
                 {MONTHS_SHORT[month]}
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </Panel>
 
       {/* Finished books per year */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-glow backdrop-blur-xl sm:p-6">
+      <Panel>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowFinishedYear(y => y - 1)}
-              className="flex h-7 w-7 items-center justify-center rounded-xl border border-white/10 text-slate-400 hover:text-white transition">
+            <Button size="icon" className="h-7 w-7" onClick={() => setShowFinishedYear(y => y - 1)} aria-label="Ano anterior">
               <ChevronLeft size={14} />
-            </button>
-            <span className="text-sm font-medium text-slate-200">{showFinishedYear}</span>
-            <button onClick={() => setShowFinishedYear(y => y + 1)}
-              disabled={showFinishedYear >= new Date().getFullYear()}
-              className="flex h-7 w-7 items-center justify-center rounded-xl border border-white/10 text-slate-400 hover:text-white transition disabled:opacity-30 disabled:pointer-events-none">
+            </Button>
+            <span className="num text-sm text-ink">{showFinishedYear}</span>
+            <Button size="icon" className="h-7 w-7" onClick={() => setShowFinishedYear(y => y + 1)}
+              disabled={showFinishedYear >= new Date().getFullYear()} aria-label="Próximo ano">
               <ChevronRight size={14} />
-            </button>
+            </Button>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-white">{finishedThisYear.length}</span>
-            <span className="text-xs text-slate-500">livros lidos</span>
+            <span className="num text-sm text-ink">{finishedThisYear.length}</span>
+            <span className="label-muted">livros lidos</span>
             {finishedThisYear.length > 0 && (
-              <button onClick={() => setShowBookList(v => !v)}
-                className="text-[11px] text-sky-400 hover:text-sky-300 transition">
+              <Button size="sm" onClick={() => setShowBookList(v => !v)}>
                 {showBookList ? 'Ocultar' : 'Ver lista'}
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
         {showBookList && finishedThisYear.length > 0 && (
-          <div className="space-y-2 border-t border-white/5 pt-4">
+          <div className="rule-soft divide-y divide-rule-soft pt-2">
             {finishedThisYear.map(book => (
-              <button key={book.id} onClick={() => openEdit(book)}
-                className="flex w-full items-center gap-3 rounded-2xl p-1.5 transition hover:bg-white/5 text-left">
+              <button key={book.id} type="button" onClick={() => openEdit(book)}
+                className="flex w-full items-center gap-3 py-2 text-left transition-colors hover:bg-paper-2">
                 {book.coverUrl
-                  ? <img src={book.coverUrl} alt="" className="h-10 w-7 rounded object-cover shrink-0" />
-                  : <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded bg-sky-500/20 text-sm font-bold text-sky-300">{book.name[0]}</div>
+                  ? <img src={book.coverUrl} alt="" className="h-10 w-7 shrink-0 border border-ink object-cover" />
+                  : <div className="flex h-10 w-7 shrink-0 items-center justify-center border border-ink bg-paper-2 font-mono text-sm font-bold text-ink">{book.name[0]}</div>
                 }
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{book.name}</p>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <p className="text-xs text-slate-500 truncate">{book.author}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-ink">{book.name}</p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="truncate text-xs text-ink-2">{book.author}</p>
                     {(book.genres ?? []).slice(0, 2).map(g => (
-                      <span key={g} className="rounded-full border border-sky-500/20 bg-sky-500/10 px-1.5 py-0.5 text-[9px] text-sky-400">{g}</span>
+                      <Tag key={g} className="px-1 text-[9px]">{g}</Tag>
                     ))}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-2">
                   {book.rating != null && (
                     <div className="flex items-center gap-1">
-                      <Star size={11} className="text-yellow-400 fill-yellow-400" />
-                      <span className="text-xs font-medium text-yellow-300">{book.rating}/10</span>
+                      <Star size={11} className="fill-hi text-ink" />
+                      <span className="num text-xs text-ink">{book.rating}/10</span>
                     </div>
                   )}
                   {book.finishDate && (
-                    <span className="text-[10px] text-slate-600">
+                    <span className="font-mono text-[10px] font-semibold text-ink-2">
                       {new Date(book.finishDate + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
                     </span>
                   )}
@@ -1118,9 +1071,9 @@ export default function LeituraPage() {
         )}
 
         {finishedThisYear.length === 0 && (
-          <p className="text-center text-sm text-slate-600 py-2">Nenhum livro finalizado em {showFinishedYear}.</p>
+          <Empty>Nenhum livro finalizado em {showFinishedYear}.</Empty>
         )}
-      </div>
+      </Panel>
 
       {/* ── Modals ── */}
 
@@ -1137,7 +1090,7 @@ export default function LeituraPage() {
               }} />
             </Field>
             {bkCover && (
-              <img src={bkCover} alt="" className="mx-auto h-40 rounded-xl object-cover shadow-lg" />
+              <img src={bkCover} alt="" className="mx-auto h-40 border border-ink object-cover shadow-hard" />
             )}
             <Field label="Autor">
               <AuthorSelect value={bkAuthor} onChange={setBkAuthor} authors={authorList} />
@@ -1156,10 +1109,9 @@ export default function LeituraPage() {
             <Field label="URL da capa (opcional)">
               <input className={inputCls} value={bkCover} onChange={e => setBkCover(e.target.value)} placeholder="https://..." />
             </Field>
-            <button onClick={handleAddBook} disabled={!bkName || !bkPages || bkSaving}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/15 py-2.5 text-sm font-medium text-sky-300 transition hover:bg-sky-500/25 disabled:opacity-50">
+            <Button variant="solid" onClick={handleAddBook} disabled={!bkName || !bkPages || bkSaving} className="mt-1 w-full">
               {bkSaving ? 'Salvando...' : <><Check size={14} /> Salvar livro</>}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -1182,15 +1134,15 @@ export default function LeituraPage() {
                 )}
               </select>
             </Field>
-            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white/5 p-1">
-              {([['pages', 'Páginas lidas'], ['current', 'Página atual']] as [SessionInput, string][]).map(([mode, label]) => (
-                <button key={mode} type="button" onClick={() => setSsMode(mode)}
-                  className={`rounded-xl py-1.5 text-xs font-medium transition ${
-                    ssMode === mode ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
+            <Seg<SessionInput>
+              grow
+              value={ssMode}
+              onChange={setSsMode}
+              options={[
+                { value: 'pages',   label: 'Páginas lidas' },
+                { value: 'current', label: 'Página atual' },
+              ]}
+            />
             <div className="grid grid-cols-2 gap-3">
               {ssMode === 'pages' ? (
                 <Field label="Páginas lidas *">
@@ -1208,7 +1160,7 @@ export default function LeituraPage() {
               </Field>
             </div>
             {ssBook && ssMode === 'current' && (
-              <p className={`text-xs ${ssComputedPages != null && !ssValid ? 'text-rose-400' : 'text-slate-400'}`}>
+              <p className={cx('text-xs font-medium', ssComputedPages != null && !ssValid ? 'text-low' : 'text-ink-2')}>
                 {ssComputedPages == null
                   ? `Você já registrou até a página ${ssBookRead}${ssBookTotal ? ` de ${ssBookTotal}` : ''}.`
                   : ssValid
@@ -1216,10 +1168,9 @@ export default function LeituraPage() {
                     : `Você já registrou até a página ${ssBookRead}. Informe uma página maior que ${ssBookRead}.`}
               </p>
             )}
-            <button onClick={handleAddSession} disabled={!ssBook || !ssValid || ssSaving}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-2.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50">
+            <Button variant="solid" onClick={handleAddSession} disabled={!ssBook || !ssValid || ssSaving} className="w-full">
               {ssSaving ? 'Salvando...' : <><Check size={14} /> Registrar</>}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -1238,13 +1189,13 @@ export default function LeituraPage() {
             </div>
 
             {fnRemaining > 0 ? (
-              <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-3">
-                <label className="flex items-start gap-2.5 text-xs text-slate-300">
-                  <input type="checkbox" className="mt-0.5 accent-emerald-500"
+              <div className="inset space-y-3">
+                <label className="flex items-start gap-2.5 text-xs font-medium text-ink">
+                  <input type="checkbox" className="mt-0.5 accent-ink"
                     checked={fnLogRest} onChange={e => setFnLogRest(e.target.checked)} />
                   <span>
                     Registrar as páginas que faltavam como uma sessão de leitura
-                    <span className="mt-0.5 block text-slate-500">
+                    <span className="mt-0.5 block text-ink-2">
                       Faltam {fnRemaining} de {selectedBook.totalPages} páginas.
                     </span>
                   </span>
@@ -1257,15 +1208,14 @@ export default function LeituraPage() {
                 )}
               </div>
             ) : (
-              <p className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-slate-400">
+              <p className="inset text-xs font-medium text-ink-2">
                 Todas as {selectedBook.totalPages} páginas já estão registradas.
               </p>
             )}
 
-            <button onClick={handleFinishBook} disabled={fnSaving}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 py-2.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/25 disabled:opacity-50">
+            <Button variant="done" onClick={handleFinishBook} disabled={fnSaving} className="w-full">
               {fnSaving ? 'Salvando...' : <><Check size={14} /> Marcar como lido</>}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -1308,12 +1258,12 @@ export default function LeituraPage() {
               </div>
             )}
             {editFinishing && editRemaining > 0 && (
-              <label className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-slate-300">
-                <input type="checkbox" className="mt-0.5 accent-emerald-500"
+              <label className="inset flex items-start gap-2.5 text-xs font-medium text-ink">
+                <input type="checkbox" className="mt-0.5 accent-ink"
                   checked={editLogRest} onChange={e => setEditLogRest(e.target.checked)} />
                 <span>
                   Registrar as {editRemaining} páginas que faltavam como uma sessão de leitura
-                  <span className="mt-0.5 block text-slate-500">Na data de finalização.</span>
+                  <span className="mt-0.5 block text-ink-2">Na data de finalização.</span>
                 </span>
               </label>
             )}
@@ -1323,9 +1273,9 @@ export default function LeituraPage() {
 
             {/* Sessions list */}
             {sessions.filter(s => s.bookId === selectedBook.id).length > 0 && (
-              <div className="border-t border-white/5 pt-4">
-                <p className="mb-2 text-xs font-medium text-slate-500">Sessões de leitura</p>
-                <div className="max-h-40 overflow-y-auto space-y-1.5">
+              <div className="rule-soft pt-4">
+                <p className="label-muted mb-2">Sessões de leitura</p>
+                <div className="max-h-40 divide-y divide-rule-soft overflow-y-auto">
                   {sessions.filter(s => s.bookId === selectedBook.id)
                     .sort((a, b) => b.date.localeCompare(a.date))
                     .map(s => renderSessionRow(s, { showBook: false }))}
@@ -1335,19 +1285,16 @@ export default function LeituraPage() {
 
             <div className="flex gap-2 pt-1">
               {editStatus === 'reading' && (
-                <button onClick={() => openSession(selectedBook.id)}
-                  className="rounded-2xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-sm font-medium text-sky-300 hover:bg-sky-500/20 transition">
+                <Button onClick={() => openSession(selectedBook.id)}>
                   + Sessão
-                </button>
+                </Button>
               )}
-              <button onClick={handleEditBook} disabled={!editName || !editPages || editSaving}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/15 py-2.5 text-sm font-medium text-sky-300 transition hover:bg-sky-500/25 disabled:opacity-50">
+              <Button variant="solid" onClick={handleEditBook} disabled={!editName || !editPages || editSaving} className="flex-1">
                 {editSaving ? 'Salvando...' : <><Check size={14} /> Salvar alterações</>}
-              </button>
-              <button onClick={() => handleDeleteBook(selectedBook.id)}
-                className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400 hover:bg-red-500/20 transition">
+              </Button>
+              <Button variant="low" onClick={() => handleDeleteBook(selectedBook.id)} aria-label="Apagar livro">
                 <Trash2 size={14} />
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>
