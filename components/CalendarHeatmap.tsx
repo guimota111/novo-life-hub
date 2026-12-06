@@ -10,6 +10,7 @@ function dateStr(d: Date) {
 }
 
 export interface HeatmapCell {
+  /** Classe de nível: lv1 … lv4 (ver globals.css). */
   colorClass: string;
   tooltip?: ReactNode;
 }
@@ -24,9 +25,9 @@ interface CalendarHeatmapProps {
 
 // Meses inteiros (<=~6 semanas) viram um calendário tradicional (semanas em
 // linha); períodos maiores viram um grid estilo "contribution graph" (semanas
-// em coluna), que escala melhor pra trimestre/ano/tudo.
+// em coluna), como o bloco "365 dias" do painel e-ink.
 export default function CalendarHeatmap({
-  start, end, today, getCell, emptyClass = 'bg-slate-900/40',
+  start, end, today, getCell, emptyClass = 'lv0',
 }: CalendarHeatmapProps) {
   const gridStart = useMemo(() => {
     const d = new Date(start);
@@ -63,8 +64,6 @@ export default function CalendarHeatmap({
   const GAP = 3;
   const isMonthGrid = weeks <= 6;
 
-  // Rótulos de mês pro modo "contribution graph" — calculado sempre (não só
-  // quando usado) pra manter a ordem dos hooks estável entre renders.
   const monthLabels = useMemo(() => {
     const labels: { colIndex: number; label: string }[] = [];
     let lastMonth = -1;
@@ -79,11 +78,6 @@ export default function CalendarHeatmap({
     return labels;
   }, [columns]);
 
-  // Um tooltip centrado na célula sai da tela nas colunas das pontas (no
-  // celular a tela tem pouco mais que a largura do próprio tooltip), então as
-  // primeiras/últimas colunas ancoram o tooltip pela borda em vez do centro.
-  // `edge` = quantas colunas de cada ponta não têm espaço para meio tooltip
-  // (~100px) à esquerda/direita; depende do passo entre colunas de cada modo.
   const anchorFor = (colIndex: number, colCount: number, edge: number): 'start' | 'center' | 'end' => {
     if (colCount <= 1) return 'center';
     if (colIndex < edge) return 'start';
@@ -91,14 +85,13 @@ export default function CalendarHeatmap({
     return 'center';
   };
 
-  // `fill`: a célula ocupa a largura da coluna do grid (modo mês, que se adapta
-  // à tela). Sem ele a célula tem lado fixo (contribution graph, que rola).
   const renderCell = (
     key: string, date: Date, anchor: 'start' | 'center' | 'end' = 'center', fill = false,
   ) => {
     const inRange = date >= start && date <= end && key <= today;
     const cell = inRange ? getCell(key) : null;
-    const cls = cell ? cell.colorClass : inRange ? emptyClass : 'bg-transparent';
+    const cls = cell ? cell.colorClass : inRange ? emptyClass : 'lv-future';
+    const isToday = key === today;
     const pos =
       anchor === 'start' ? { left: 0 } :
       anchor === 'end'   ? { right: 0 } :
@@ -106,22 +99,17 @@ export default function CalendarHeatmap({
     return (
       <div key={key} className={`group/cell relative ${fill ? 'aspect-square' : ''}`}>
         <div
-          className={`rounded-[3px] ${cls} ${fill ? 'h-full w-full' : ''}`}
+          className={`cell ${cls} ${fill ? 'h-full w-full' : ''} ${isToday ? 'today-ring' : ''}`}
           style={fill ? undefined : { width: CELL, height: CELL }}
         />
         {cell?.tooltip && (
           <div
-            className="pointer-events-none absolute z-30 opacity-0 transition-opacity group-hover/cell:opacity-100 group-hover/cell:pointer-events-auto"
+            className="pointer-events-none absolute z-30 opacity-0 transition-opacity group-hover/cell:pointer-events-auto group-hover/cell:opacity-100"
             style={{ bottom: '100%', marginBottom: 6, ...pos }}
           >
-            <div className="rounded-lg border border-white/10 bg-slate-800 px-2.5 py-1.5 shadow-xl" style={{ minWidth: 120 }}>
+            <div className="dialog px-2.5 py-1.5 shadow-hard-sm" style={{ minWidth: 120 }}>
               {cell.tooltip}
             </div>
-            <div
-              className={`h-1.5 w-1.5 -translate-y-px rotate-45 border-b border-r border-white/10 bg-slate-800 ${
-                anchor === 'start' ? 'ml-1.5' : anchor === 'end' ? 'ml-auto mr-1.5' : 'mx-auto'
-              }`}
-            />
           </div>
         )}
       </div>
@@ -129,14 +117,11 @@ export default function CalendarHeatmap({
   };
 
   if (isMonthGrid) {
-    // Calendário tradicional: uma linha por semana, uma coluna por dia da
-    // semana (batendo com os rótulos do topo). As células acompanham a largura
-    // disponível, com um teto para não virarem quadrados enormes no desktop.
     return (
       <div className="w-full max-w-[420px]">
         <div className="mb-1 grid grid-cols-7 gap-[3px]">
           {DAY_LETTERS.map((d, i) => (
-            <div key={i} className="text-center text-[9px] text-slate-600">{d}</div>
+            <div key={i} className="text-center font-mono text-[10px] font-semibold text-ink-2">{d}</div>
           ))}
         </div>
         <div className="space-y-[3px]">
@@ -150,13 +135,12 @@ export default function CalendarHeatmap({
     );
   }
 
-  // Contribution graph: semanas em coluna, rótulos de mês no topo.
   return (
     <div className="overflow-x-auto">
       <div style={{ minWidth: weeks * (CELL + GAP) + 28 }}>
         <div className="relative mb-1 ml-7" style={{ height: 12 }}>
           {monthLabels.map((m, i) => (
-            <span key={i} className="absolute text-[9px] text-slate-500" style={{ left: m.colIndex * (CELL + GAP) }}>
+            <span key={i} className="absolute font-mono text-[9px] font-semibold uppercase text-ink-2" style={{ left: m.colIndex * (CELL + GAP) }}>
               {m.label}
             </span>
           ))}
@@ -164,7 +148,7 @@ export default function CalendarHeatmap({
         <div className="flex gap-[3px]">
           <div className="flex flex-col gap-[3px]" style={{ width: 20 }}>
             {DAY_LETTERS.map((d, i) => (
-              <span key={i} className="text-[8px] text-slate-600" style={{ height: CELL, lineHeight: `${CELL}px` }}>
+              <span key={i} className="font-mono text-[9px] font-semibold text-ink-2" style={{ height: CELL, lineHeight: `${CELL}px` }}>
                 {i % 2 === 0 ? d : ''}
               </span>
             ))}
@@ -176,6 +160,17 @@ export default function CalendarHeatmap({
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Legenda padrão "Menos … Mais" para heatmaps de nível. */
+export function HeatmapLegend({ className = '' }: { className?: string }) {
+  return (
+    <div className={`flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2 ${className}`}>
+      <span>Menos</span>
+      {['lv0', 'lv1', 'lv2', 'lv3', 'lv4'].map(cls => <span key={cls} className={`cell ${cls} h-3 w-3`} />)}
+      <span>Mais</span>
     </div>
   );
 }

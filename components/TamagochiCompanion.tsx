@@ -208,11 +208,13 @@ export default function TamagochiCompanion({
   completed,
   total,
   signals,
+  compact = false,
 }: {
   progress: number;
   completed: number;
   total: number;
   signals: CompanionSignals;
+  compact?: boolean;
 }) {
   const [hour, setHour] = useState(0);
 
@@ -221,34 +223,30 @@ export default function TamagochiCompanion({
   }, []);
 
   const stage = getStage(progress, hour, signals);
+  const tone = progress >= 100 ? 'tag-done' : progress < 39 ? 'tag-low' : 'tag-part';
 
+  // Bloco do mascote como no painel e-ink: imagem à esquerda, etiqueta do
+  // estágio em caixa alta e a fala do mascote ao lado.
   return (
     <aside
-      className={`relative isolate min-h-52 overflow-hidden rounded-[1.75rem] border border-emerald-300/15 bg-gradient-to-br ${stage.glow} p-4 transition-colors duration-700`}
+      className={`flex items-center gap-4 ${compact ? '' : 'border-2 border-ink p-4'}`}
       aria-label={`Seu Tamagochi está ${stage.name.toLowerCase()}`}
     >
-      <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-cyan-300/10 blur-2xl" />
-      <div className="absolute -bottom-10 -left-4 h-28 w-28 rounded-full bg-emerald-300/10 blur-2xl" />
-
-      <div className="relative z-10 flex h-full items-center gap-3 sm:gap-5 lg:flex-col lg:justify-between lg:text-center">
-        <div className={`relative h-36 w-36 shrink-0 sm:h-40 sm:w-40 lg:h-32 lg:w-32 ${stage.animation}`}>
-          <Image
-            key={stage.image}
-            src={stage.image}
-            alt={`Mascote no estágio ${stage.name}`}
-            fill
-            priority
-            sizes="(max-width: 640px) 144px, 160px"
-            className="object-contain drop-shadow-[0_14px_24px_rgba(48,187,255,0.2)]"
-          />
-        </div>
-
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">{stage.badge}</p>
-          <p className={`mt-1 text-lg font-semibold ${stage.accent}`}>{stage.name}</p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">{stage.message}</p>
-          <p className="mt-2 text-[11px] text-slate-500">{completed} de {total} cuidados completos</p>
-        </div>
+      <div className={`relative shrink-0 ${compact ? 'h-20 w-20' : 'h-24 w-24 sm:h-28 sm:w-28'} ${stage.animation}`}>
+        <Image
+          key={stage.image}
+          src={stage.image}
+          alt={`Mascote no estágio ${stage.name}`}
+          fill
+          priority
+          sizes="112px"
+          className="object-contain"
+        />
+      </div>
+      <div className="min-w-0">
+        <span className={tone}>{stage.name}</span>
+        <p className="mt-1.5 text-[15px] font-medium leading-snug text-ink">{stage.message}</p>
+        <p className="label-muted mt-2">{stage.badge} · {completed} de {total} cuidados</p>
       </div>
     </aside>
   );
