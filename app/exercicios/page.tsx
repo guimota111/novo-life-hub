@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import Sidebar from '@/components/Sidebar';
+import AppShell from '@/components/AppShell';
 import TreinosTab from '@/components/TreinosTab';
+import { Panel, PanelTitle, Seg, StatTile, Empty, Field, IconBox, cx } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
 import {
@@ -29,11 +30,12 @@ interface AerobicSession {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
+// Sem cor por tipo: no painel e-ink o ícone identifica a atividade.
 const AEROBIC_TYPES = [
-  { id: 'corrida_rua'     as AerobicType, label: 'Corrida de Rua',  icon: Footprints, color: 'text-emerald-400', barCls: 'bg-emerald-400', selCls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' },
-  { id: 'corrida_esteira' as AerobicType, label: 'Corrida Esteira', icon: Activity,   color: 'text-sky-400',     barCls: 'bg-sky-400',     selCls: 'border-sky-500/30 bg-sky-500/10 text-sky-300' },
-  { id: 'bike_outdoor'    as AerobicType, label: 'Bike Outdoor',    icon: Bike,       color: 'text-amber-400',   barCls: 'bg-amber-400',   selCls: 'border-amber-500/30 bg-amber-500/10 text-amber-300' },
-  { id: 'bike_indoor'     as AerobicType, label: 'Bike Indoor',     icon: Zap,        color: 'text-rose-400',    barCls: 'bg-rose-400',    selCls: 'border-rose-500/30 bg-rose-500/10 text-rose-300' },
+  { id: 'corrida_rua'     as AerobicType, label: 'Corrida de Rua',  icon: Footprints },
+  { id: 'corrida_esteira' as AerobicType, label: 'Corrida Esteira', icon: Activity },
+  { id: 'bike_outdoor'    as AerobicType, label: 'Bike Outdoor',    icon: Bike },
+  { id: 'bike_indoor'     as AerobicType, label: 'Bike Indoor',     icon: Zap },
 ] as const;
 
 const DAY_PT       = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -219,373 +221,350 @@ export default function ExerciciosPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <main className="min-h-screen bg-[#08101a] text-slate-100">
-      <div className="mx-auto flex min-h-screen w-full gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <Sidebar />
-        <section className="min-w-0 flex-1 space-y-6">
+    <AppShell title="Exercícios" subtitle="Academia e atividades aeróbicas" icon={Dumbbell}>
 
-          {/* Header */}
-          <header className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl sm:p-8">
-            <p className="text-sm uppercase tracking-[0.3em] text-tamagochi-300">Tamagochi Me</p>
-            <h1 className="text-3xl font-semibold text-white sm:text-4xl">Exercícios</h1>
-            <p className="mt-1 text-slate-400">Academia e atividades aeróbicas</p>
-          </header>
+      {/* Tab bar */}
+      <Seg
+        grow
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'academia', label: 'Academia' },
+          { value: 'treinos',  label: 'Treinos' },
+          { value: 'aerobico', label: 'Aeróbico' },
+        ]}
+      />
 
-          {/* Tab bar */}
-          <div className="flex gap-2 rounded-3xl border border-white/10 bg-white/5 p-2 backdrop-blur-xl">
-            {(['academia', 'treinos', 'aerobico'] as const).map(t => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`flex-1 rounded-2xl py-2.5 text-sm font-medium transition
-                  ${tab === t ? 'bg-tamagochi-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}`}
-              >
-                {{ academia: 'Academia', treinos: 'Treinos', aerobico: 'Aeróbico' }[t]}
-              </button>
-            ))}
+      {/* ── TREINOS ──────────────────────────────────────────────────── */}
+      {tab === 'treinos' && (
+        <TreinosTab
+          onGymDaysChanged={dates => setGymLogs(prev => ({ ...prev, ...Object.fromEntries(dates.map(d => [d, true])) }))}
+        />
+      )}
+
+      {/* ── ACADEMIA ─────────────────────────────────────────────────── */}
+      {tab === 'academia' && (
+        <div className="space-y-4">
+
+          {/* Stats row */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            <StatTile label="Sequência atual" value={gymStreak > 0 ? `${gymStreak} dias` : '—'} icon={Flame} tone={gymStreak > 0 ? 'done' : undefined} />
+            <StatTile label={MONTH_PT_FULL[viewDate.getMonth()]} value={`${thisMonthCnt} dias`} icon={Dumbbell} />
+            <StatTile label={MONTH_PT_FULL[(viewDate.getMonth() + 11) % 12]} value={`${prevMonthCnt} dias`} icon={Check} />
           </div>
 
-          {/* ── TREINOS ──────────────────────────────────────────────────── */}
-          {tab === 'treinos' && (
-            <TreinosTab
-              onGymDaysChanged={dates => setGymLogs(prev => ({ ...prev, ...Object.fromEntries(dates.map(d => [d, true])) }))}
-            />
-          )}
-
-          {/* ── ACADEMIA ─────────────────────────────────────────────────── */}
-          {tab === 'academia' && (
-            <div className="space-y-4">
-
-              {/* Stats row */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                {([
-                  { label: 'Sequência atual', value: gymStreak > 0 ? `${gymStreak} dias` : '—', Icon: Flame,   color: gymStreak > 0 ? 'text-orange-400' : 'text-slate-600' },
-                  { label: MONTH_PT_FULL[viewDate.getMonth()],  value: `${thisMonthCnt} dias`,   Icon: Dumbbell, color: 'text-rose-400' },
-                  { label: MONTH_PT_FULL[(viewDate.getMonth() + 11) % 12], value: `${prevMonthCnt} dias`, Icon: Check, color: 'text-slate-400' },
-                ] as const).map(s => (
-                  <div key={s.label} className="rounded-3xl border border-white/10 bg-white/5 p-3 text-center backdrop-blur-xl sm:rounded-[2rem] sm:p-5">
-                    <s.Icon size={20} className={`mx-auto mb-2 ${s.color}`} />
-                    <p className="text-base font-bold text-white sm:text-xl">{s.value}</p>
-                    <p className="mt-0.5 text-[11px] leading-tight text-slate-500 sm:text-xs">{s.label}</p>
-                  </div>
-                ))}
+          {/* Calendar */}
+          <Panel>
+            {/* Month navigator */}
+            <div className="mb-5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setViewDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
+                className="btn btn-icon"
+                aria-label="Mês anterior"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <div className="min-w-0 text-center">
+                <p className="truncate font-mono text-sm font-bold uppercase tracking-label text-ink">
+                  {MONTH_PT_FULL[viewDate.getMonth()]} {viewDate.getFullYear()}
+                </p>
+                <p className="mt-0.5 text-[11px] text-ink-2">Toque em um dia para marcar ou desmarcar</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setViewDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
+                disabled={isCurrentMonth}
+                className="btn btn-icon"
+                aria-label="Próximo mês"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
 
-              {/* Calendar */}
-              <div className="rounded-[2rem] border border-white/10 bg-white/5 p-4 backdrop-blur-xl sm:p-6">
-                {/* Month navigator */}
-                <div className="mb-6 flex items-center justify-between gap-2">
-                  <button
-                    onClick={() => setViewDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
-                    className="rounded-xl border border-white/10 bg-slate-900/60 p-2 text-slate-300 transition hover:bg-white/10"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <div className="text-center">
-                    <p className="text-lg font-semibold text-white">
-                      {MONTH_PT_FULL[viewDate.getMonth()]} {viewDate.getFullYear()}
-                    </p>
-                    <p className="text-xs text-slate-500">Toque em um dia para marcar ou desmarcar</p>
-                  </div>
-                  <button
-                    onClick={() => setViewDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
-                    disabled={isCurrentMonth}
-                    className="rounded-xl border border-white/10 bg-slate-900/60 p-2 text-slate-300 transition hover:bg-white/10 disabled:opacity-30"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
+            {/* Day headers */}
+            <div className="mb-1.5 grid grid-cols-7 gap-1">
+              {DAY_PT.map(d => (
+                <div key={d} className="text-center font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">{d}</div>
+              ))}
+            </div>
 
-                {/* Day headers */}
-                <div className="mb-2 grid grid-cols-7 gap-1">
-                  {DAY_PT.map(d => (
-                    <div key={d} className="text-center text-[11px] font-medium text-slate-500">{d}</div>
-                  ))}
-                </div>
+            {gymLoading ? (
+              <div className="flex h-40 items-center justify-center">
+                <Loader2 size={24} className="animate-spin text-ink" />
+              </div>
+            ) : (
+              <div className="grid grid-cols-7 gap-1">
+                {Array.from({ length: cal.offset }).map((_, i) => <div key={`e-${i}`} />)}
+                {Array.from({ length: cal.daysInMonth }, (_, i) => {
+                  const dayNum = i + 1;
+                  const k = dateStr(new Date(cal.y, cal.m, dayNum));
+                  const isFuture = k > today;
+                  const done     = gymLogs[k] ?? false;
+                  const isToday  = k === today;
+                  const isSaving = savingDay === k;
 
-                {gymLoading ? (
-                  <div className="flex h-40 items-center justify-center">
-                    <Loader2 size={24} className="animate-spin text-tamagochi-400" />
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-7 gap-1">
-                    {Array.from({ length: cal.offset }).map((_, i) => <div key={`e-${i}`} />)}
-                    {Array.from({ length: cal.daysInMonth }, (_, i) => {
-                      const dayNum = i + 1;
-                      const k = dateStr(new Date(cal.y, cal.m, dayNum));
-                      const isFuture = k > today;
-                      const done     = gymLogs[k] ?? false;
-                      const isToday  = k === today;
-                      const isSaving = savingDay === k;
-
-                      return (
-                        <button
-                          key={k}
-                          onClick={() => !isFuture && toggleGymDay(k)}
-                          disabled={isFuture || !!savingDay}
-                          className={[
-                            'relative flex h-11 flex-col items-center justify-center rounded-xl text-sm font-medium transition-all',
-                            isFuture ? 'cursor-default text-slate-700 bg-slate-900/20' :
-                            done     ? 'bg-rose-500/70 text-white hover:bg-rose-500/90 cursor-pointer' :
-                                       'bg-slate-900/40 text-slate-400 hover:bg-slate-800/60 cursor-pointer',
-                            isToday  ? 'ring-2 ring-tamagochi-400/60 ring-offset-1 ring-offset-[#08101a]' : '',
-                          ].join(' ')}
-                        >
-                          {isSaving ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <>
-                              {done && !isFuture && (
-                                <Check size={10} className="absolute top-1 right-1 opacity-70" />
-                              )}
-                              <span>{dayNum}</span>
-                            </>
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => !isFuture && toggleGymDay(k)}
+                      disabled={isFuture || !!savingDay}
+                      className={cx(
+                        'relative flex h-11 flex-col items-center justify-center font-mono text-sm font-semibold transition-colors',
+                        isFuture ? 'cell lv-future cursor-default text-ink-3' :
+                        done     ? 'bg-done text-paper hover:bg-ink cursor-pointer' :
+                                   'bg-paper border border-ink text-ink hover:bg-paper-2 cursor-pointer',
+                        isToday && 'today-ring',
+                      )}
+                    >
+                      {isSaving ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : (
+                        <>
+                          {done && !isFuture && (
+                            <Check size={10} strokeWidth={3} className="absolute right-1 top-1" />
                           )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                          <span>{dayNum}</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+            )}
+          </Panel>
 
-              {/* NFC / API info */}
-              <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-                <div className="flex items-start gap-3">
-                  <Zap size={18} className="mt-0.5 shrink-0 text-tamagochi-400" />
-                  <div>
-                    <p className="font-medium text-white">Marcar treino via NFC ou Atalho</p>
-                    <p className="mt-1.5 text-sm text-slate-400">
-                      Acesse{' '}
-                      <code className="rounded bg-slate-800/80 px-1.5 py-0.5 text-xs text-tamagochi-300">
-                        /api/gym/toggle?token=SEU_TOKEN
-                      </code>{' '}
-                      para marcar o treino de hoje automaticamente. Mesmo sistema da creatina — cadastre um token na coleção{' '}
-                      <code className="rounded bg-slate-800/80 px-1.5 py-0.5 text-xs text-slate-300">nfc_tokens</code>{' '}
-                      no Firestore com os campos <code className="text-xs text-slate-300">token</code> e <code className="text-xs text-slate-300">userId</code>.
-                    </p>
-                  </div>
-                </div>
+          {/* NFC / API info */}
+          <Panel>
+            <div className="flex items-start gap-3">
+              <IconBox icon={Zap} />
+              <div className="min-w-0">
+                <p className="font-bold text-ink">Marcar treino via NFC ou Atalho</p>
+                <p className="mt-1.5 text-sm text-ink-2">
+                  Acesse{' '}
+                  <code className="break-all border border-rule-soft bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                    /api/gym/toggle?token=SEU_TOKEN
+                  </code>{' '}
+                  para marcar o treino de hoje automaticamente. Mesmo sistema da creatina — cadastre um token na coleção{' '}
+                  <code className="border border-rule-soft bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] text-ink">nfc_tokens</code>{' '}
+                  no Firestore com os campos <code className="font-mono text-[11px] text-ink">token</code> e <code className="font-mono text-[11px] text-ink">userId</code>.
+                </p>
               </div>
             </div>
-          )}
+          </Panel>
+        </div>
+      )}
 
-          {/* ── AERÓBICO ─────────────────────────────────────────────────── */}
-          {tab === 'aerobico' && (
-            <div className="space-y-4">
+      {/* ── AERÓBICO ─────────────────────────────────────────────────── */}
+      {tab === 'aerobico' && (
+        <div className="space-y-4">
 
-              {/* Add button */}
-              <div className="flex justify-end">
-                <button
-                  onClick={() => setShowForm(v => !v)}
-                  className={`flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition
-                    ${showForm
-                      ? 'border border-white/10 bg-slate-900/60 text-slate-300 hover:bg-white/10'
-                      : 'bg-tamagochi-500 text-slate-950 hover:bg-tamagochi-400'
-                    }`}
-                >
-                  {showForm ? <><X size={16} /> Cancelar</> : <><Plus size={16} /> Nova sessão</>}
-                </button>
-              </div>
+          {/* Add button */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowForm(v => !v)}
+              className={showForm ? 'btn' : 'btn-solid'}
+            >
+              {showForm ? <><X size={14} /> Cancelar</> : <><Plus size={14} /> Nova sessão</>}
+            </button>
+          </div>
 
-              {/* Add form */}
-              {showForm && (
-                <div className="rounded-[2rem] border border-tamagochi-500/20 bg-white/5 p-6 backdrop-blur-xl">
-                  <p className="mb-5 font-semibold text-white">Registrar sessão aeróbica</p>
+          {/* Add form */}
+          {showForm && (
+            <Panel>
+              <PanelTitle>Registrar sessão aeróbica</PanelTitle>
 
-                  {/* Type selector */}
-                  <div className="mb-5">
-                    <p className="mb-2 text-xs text-slate-400">Tipo de atividade</p>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {AEROBIC_TYPES.map(t => {
-                        const Icon = t.icon;
-                        return (
-                          <button
-                            key={t.id}
-                            onClick={() => setFormData(f => ({ ...f, type: t.id }))}
-                            className={[
-                              'flex flex-col items-center gap-2 rounded-2xl border p-3 text-xs font-medium transition',
-                              formData.type === t.id
-                                ? t.selCls
-                                : 'border-white/10 bg-slate-900/40 text-slate-400 hover:border-white/20',
-                            ].join(' ')}
-                          >
-                            <Icon size={20} />
-                            {t.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Fields */}
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      { label: 'Data', type: 'date', max: todayKey(), val: formData.date,     set: (v: string) => setFormData(f => ({ ...f, date: v })),     placeholder: '' },
-                      { label: 'Duração (min)',  type: 'number', max: '600', val: formData.duration, set: (v: string) => setFormData(f => ({ ...f, duration: v })), placeholder: 'ex: 45' },
-                      { label: 'Distância (km)', type: 'number', max: '500', val: formData.distance, set: (v: string) => setFormData(f => ({ ...f, distance: v })), placeholder: 'ex: 8.5' },
-                    ].map(field => (
-                      <div key={field.label}>
-                        <label className="mb-1.5 block text-xs text-slate-400">{field.label}</label>
-                        <input
-                          type={field.type}
-                          max={field.max}
-                          min={field.type === 'number' ? '0.1' : undefined}
-                          step={field.label.includes('km') ? '0.1' : undefined}
-                          value={field.val}
-                          onChange={e => field.set(e.target.value)}
-                          placeholder={field.placeholder}
-                          className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-tamagochi-400/50 focus:outline-none"
-                        />
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Speed preview */}
-                  {speedPreview && (
-                    <div className="mt-3 flex items-center gap-2 rounded-xl bg-tamagochi-500/10 px-4 py-2.5 text-sm">
-                      <Zap size={14} className="text-tamagochi-400" />
-                      <span className="text-slate-400">Velocidade média:</span>
-                      <span className="font-bold text-tamagochi-300">{speedPreview} km/h</span>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={saveSession}
-                    disabled={!formData.duration || !formData.distance || !formData.date || formSaving}
-                    className="mt-4 flex items-center gap-2 rounded-2xl bg-tamagochi-500 px-6 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-tamagochi-400 disabled:opacity-40"
-                  >
-                    {formSaving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-                    Salvar sessão
-                  </button>
-                </div>
-              )}
-
-              {/* Stats per type */}
-              {sessLoading ? (
-                <div className="flex h-32 items-center justify-center">
-                  <Loader2 size={24} className="animate-spin text-tamagochi-400" />
-                </div>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {aerobicStats.map(stat => {
-                    const Icon = stat.icon;
-                    if (stat.count === 0) return (
-                      <div key={stat.id} className="rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur-xl opacity-40">
-                        <div className="flex items-center gap-2">
-                          <Icon size={16} className={stat.color} />
-                          <span className="text-sm font-medium text-slate-300">{stat.label}</span>
-                        </div>
-                        <p className="mt-2 text-xs text-slate-600">Nenhuma sessão ainda</p>
-                      </div>
-                    );
-
-                    const maxSpeed = Math.max(...stat.recent.map(s => s.avg_speed_kmh), 1);
-
+              {/* Type selector */}
+              <div className="mb-5">
+                <p className="field-label">Tipo de atividade</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {AEROBIC_TYPES.map(t => {
+                    const Icon = t.icon;
+                    const active = formData.type === t.id;
                     return (
-                      <div key={stat.id} className="rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                        <div className="mb-3 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Icon size={16} className={stat.color} />
-                            <span className="text-sm font-medium text-slate-200">{stat.label}</span>
-                          </div>
-                          <span className={`text-sm font-bold ${stat.color}`}>{stat.count} sessões</span>
-                        </div>
-
-                        <div className="mb-4 grid grid-cols-2 gap-2">
-                          {[
-                            { label: 'Vel. média',  value: fmtSpeed(stat.avgSpeed) },
-                            { label: 'Dist. média', value: fmtDist(stat.avgDist) },
-                            { label: 'Melhor vel.', value: fmtSpeed(stat.bestSpeed) },
-                            { label: 'Maior dist.', value: fmtDist(stat.bestDist) },
-                          ].map(m => (
-                            <div key={m.label} className="rounded-xl bg-slate-900/40 px-3 py-2">
-                              <p className="text-[10px] text-slate-500">{m.label}</p>
-                              <p className="text-sm font-bold text-white">{m.value}</p>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Mini sparkline — speed over last sessions */}
-                        {stat.recent.length > 1 && (
-                          <div>
-                            <p className="mb-1.5 flex items-center gap-1 text-[10px] text-slate-500">
-                              <TrendingUp size={10} />
-                              Velocidade — últimas {stat.recent.length} sessões
-                            </p>
-                            <div className="flex h-10 items-end gap-0.5">
-                              {stat.recent.map((s, i) => (
-                                <div
-                                  key={s.id}
-                                  title={`${s.date}: ${fmtSpeed(s.avg_speed_kmh)}`}
-                                  className={`flex-1 rounded-t-sm transition-all ${stat.barCls}`}
-                                  style={{
-                                    height: `${Math.max((s.avg_speed_kmh / maxSpeed) * 40, 2)}px`,
-                                    opacity: 0.35 + (i / stat.recent.length) * 0.65,
-                                  }}
-                                />
-                              ))}
-                            </div>
-                          </div>
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setFormData(f => ({ ...f, type: t.id }))}
+                        className={cx(
+                          'flex flex-col items-center gap-2 border-2 border-ink p-3 font-mono text-[10px] font-semibold uppercase tracking-label transition-colors',
+                          active ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-paper-2',
                         )}
-                      </div>
+                      >
+                        <Icon size={20} strokeWidth={2.2} />
+                        {t.label}
+                      </button>
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Fields */}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { label: 'Data', type: 'date', max: todayKey(), val: formData.date,     set: (v: string) => setFormData(f => ({ ...f, date: v })),     placeholder: '' },
+                  { label: 'Duração (min)',  type: 'number', max: '600', val: formData.duration, set: (v: string) => setFormData(f => ({ ...f, duration: v })), placeholder: 'ex: 45' },
+                  { label: 'Distância (km)', type: 'number', max: '500', val: formData.distance, set: (v: string) => setFormData(f => ({ ...f, distance: v })), placeholder: 'ex: 8.5' },
+                ].map(field => (
+                  <Field key={field.label} label={field.label}>
+                    <input
+                      type={field.type}
+                      max={field.max}
+                      min={field.type === 'number' ? '0.1' : undefined}
+                      step={field.label.includes('km') ? '0.1' : undefined}
+                      value={field.val}
+                      onChange={e => field.set(e.target.value)}
+                      placeholder={field.placeholder}
+                      className="input"
+                    />
+                  </Field>
+                ))}
+              </div>
+
+              {/* Speed preview */}
+              {speedPreview && (
+                <div className="inset mt-3 flex items-center gap-2 text-sm">
+                  <Zap size={14} className="text-ink" />
+                  <span className="label-muted">Velocidade média:</span>
+                  <span className="num text-ink">{speedPreview} km/h</span>
+                </div>
               )}
 
-              {/* Session history */}
-              {sessions.length > 0 && (
-                <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-                  <p className="mb-4 text-sm font-medium text-slate-200">Histórico de sessões</p>
-                  <div className="space-y-2">
-                    {sessions.slice(0, 30).map(s => {
-                      const t = AEROBIC_TYPES.find(x => x.id === s.type)!;
-                      const Icon = t.icon;
-                      return (
-                        <div
-                          key={s.id}
-                          className="flex items-center gap-3 rounded-2xl border border-white/5 bg-slate-900/30 px-4 py-3"
-                        >
-                          <Icon size={16} className={t.color} />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-white">{t.label}</p>
-                            <p className="text-xs text-slate-500">
-                              {s.date.split('-').reverse().join('/')} · {fmtDur(s.duration_min)}
-                            </p>
-                          </div>
-                          <div className="text-right text-xs">
-                            <p className="font-semibold text-white">{fmtDist(s.distance_km)}</p>
-                            <p className="text-slate-400">{fmtSpeed(s.avg_speed_kmh)}</p>
-                          </div>
-                          <button
-                            onClick={() => deleteSession(s.id)}
-                            disabled={deletingId === s.id}
-                            className="ml-2 rounded-lg p-1.5 text-slate-600 transition hover:bg-rose-500/20 hover:text-rose-400 disabled:opacity-30"
-                          >
-                            {deletingId === s.id
-                              ? <Loader2 size={14} className="animate-spin" />
-                              : <Trash2 size={14} />
-                            }
-                          </button>
+              <button
+                type="button"
+                onClick={saveSession}
+                disabled={!formData.duration || !formData.distance || !formData.date || formSaving}
+                className="btn-solid mt-4"
+              >
+                {formSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+                Salvar sessão
+              </button>
+            </Panel>
+          )}
+
+          {/* Stats per type */}
+          {sessLoading ? (
+            <div className="flex h-32 items-center justify-center">
+              <Loader2 size={24} className="animate-spin text-ink" />
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {aerobicStats.map(stat => {
+                const Icon = stat.icon;
+                if (stat.count === 0) return (
+                  <Panel key={stat.id} soft>
+                    <div className="flex items-center gap-2">
+                      <Icon size={16} className="text-ink-3" />
+                      <span className="label-muted">{stat.label}</span>
+                    </div>
+                    <p className="mt-2 text-xs text-ink-3">Nenhuma sessão ainda</p>
+                  </Panel>
+                );
+
+                const maxSpeed = Math.max(...stat.recent.map(s => s.avg_speed_kmh), 1);
+
+                return (
+                  <Panel key={stat.id}>
+                    <PanelTitle icon={Icon} right={<span className="num text-ink">{stat.count} sessões</span>}>
+                      {stat.label}
+                    </PanelTitle>
+
+                    <div className="mb-4 grid grid-cols-2 gap-2">
+                      {[
+                        { label: 'Vel. média',  value: fmtSpeed(stat.avgSpeed) },
+                        { label: 'Dist. média', value: fmtDist(stat.avgDist) },
+                        { label: 'Melhor vel.', value: fmtSpeed(stat.bestSpeed) },
+                        { label: 'Maior dist.', value: fmtDist(stat.bestDist) },
+                      ].map(m => (
+                        <div key={m.label} className="inset px-3 py-2">
+                          <p className="label-muted">{m.label}</p>
+                          <p className="num text-sm text-ink">{m.value}</p>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                      ))}
+                    </div>
 
-              {!sessLoading && sessions.length === 0 && !showForm && (
-                <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center backdrop-blur-xl">
-                  <Activity size={32} className="mx-auto mb-3 text-slate-600" />
-                  <p className="text-slate-400">Nenhuma sessão registrada ainda</p>
-                  <p className="mt-1 text-xs text-slate-600">Clique em &ldquo;Nova sessão&rdquo; para começar</p>
-                </div>
-              )}
+                    {/* Mini sparkline — speed over last sessions */}
+                    {stat.recent.length > 1 && (
+                      <div>
+                        <p className="label-muted mb-1.5 flex items-center gap-1">
+                          <TrendingUp size={10} />
+                          Velocidade — últimas {stat.recent.length} sessões
+                        </p>
+                        <div className="flex h-10 items-end gap-0.5 border-b-2 border-ink">
+                          {stat.recent.map(s => (
+                            <div
+                              key={s.id}
+                              title={`${s.date}: ${fmtSpeed(s.avg_speed_kmh)}`}
+                              className={cx('flex-1 transition-all', s.avg_speed_kmh >= maxSpeed ? 'bg-done' : 'bg-ink')}
+                              style={{ height: `${Math.max((s.avg_speed_kmh / maxSpeed) * 40, 2)}px` }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </Panel>
+                );
+              })}
             </div>
           )}
 
-        </section>
-      </div>
-    </main>
+          {/* Session history */}
+          {sessions.length > 0 && (
+            <Panel>
+              <PanelTitle>Histórico de sessões</PanelTitle>
+              <div className="divide-y divide-rule-soft">
+                {sessions.slice(0, 30).map(s => {
+                  const t = AEROBIC_TYPES.find(x => x.id === s.type)!;
+                  const Icon = t.icon;
+                  return (
+                    <div
+                      key={s.id}
+                      className="flex items-center gap-3 py-2.5"
+                    >
+                      <IconBox icon={Icon} size={15} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-ink">{t.label}</p>
+                        <p className="font-mono text-[11px] text-ink-2">
+                          {s.date.split('-').reverse().join('/')} · {fmtDur(s.duration_min)}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="num text-sm text-ink">{fmtDist(s.distance_km)}</p>
+                        <p className="font-mono text-[11px] text-ink-2">{fmtSpeed(s.avg_speed_kmh)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteSession(s.id)}
+                        disabled={deletingId === s.id}
+                        className="btn-low btn-icon ml-1"
+                        aria-label="Apagar sessão"
+                      >
+                        {deletingId === s.id
+                          ? <Loader2 size={14} className="animate-spin" />
+                          : <Trash2 size={14} />
+                        }
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </Panel>
+          )}
+
+          {!sessLoading && sessions.length === 0 && !showForm && (
+            <Panel>
+              <div className="flex flex-col items-center gap-3 py-4 text-center">
+                <IconBox icon={Activity} size={18} />
+                <Empty className="w-full">Nenhuma sessão registrada ainda</Empty>
+                <p className="text-xs text-ink-2">Clique em &ldquo;Nova sessão&rdquo; para começar</p>
+              </div>
+            </Panel>
+          )}
+        </div>
+      )}
+
+    </AppShell>
   );
 }

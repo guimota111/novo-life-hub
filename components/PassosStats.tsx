@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { collection, doc, getDocs, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
+import { Panel, PanelTitle, Score, Seg, StatTile, Track, barState, level, LEVEL_CLASS, cx } from '@/components/ui';
 import {
   Footprints, Ruler, Flame, Trophy, Copy, Check, Wifi,
   ChevronLeft, ChevronRight, Upload, RefreshCw,
@@ -57,19 +58,17 @@ function getFirstDayOffset(year: number, month: number) {
   const dow = new Date(year, month, 1).getDay();
   return dow === 0 ? 6 : dow - 1;
 }
-function stepsBg(steps: number, goal: number) {
-  if (steps === 0) return 'border-white/5 bg-slate-900/40 text-slate-500';
-  const p = steps / goal;
-  if (p >= 1) return 'border-transparent bg-emerald-500/25 text-emerald-300';
-  if (p >= 0.5) return 'border-transparent bg-amber-500/20 text-amber-300';
-  return 'border-transparent bg-rose-500/15 text-rose-400';
+// Célula do calendário: nível de heatmap (lv0 … lv4) pela % da meta.
+function stepsCell(steps: number, goal: number) {
+  if (steps === 0) return LEVEL_CLASS[0];
+  return LEVEL_CLASS[level((steps / goal) * 100)];
 }
+// Barra do gráfico: meta batida = done, parcial (>= 50%) = part, pouco = low.
 function barColor(steps: number, goal: number) {
-  if (steps === 0) return 'bg-slate-700/40';
   const p = steps / goal;
-  if (p >= 1) return 'bg-emerald-500';
-  if (p >= 0.5) return 'bg-amber-500';
-  return 'bg-rose-500';
+  if (p >= 1) return 'bar-done';
+  if (p >= 0.5) return 'bar-part';
+  return 'bar-low';
 }
 function getWeekLabel(dates: string[]) {
   if (!dates.length) return '';
@@ -90,9 +89,9 @@ function BarChart({ bars, maxVal, goalSteps, showGoalLine = false }: {
 
   return (
     <div>
-      <div className="relative flex items-end gap-px" style={{ height: CHART_H, overflow: 'visible' }}>
+      <div className="relative flex items-end gap-px border-b-2 border-ink" style={{ height: CHART_H, overflow: 'visible' }}>
         {goalBottom !== null && (
-          <div className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-emerald-500/30"
+          <div className="pointer-events-none absolute left-0 right-0 z-10 border-t-2 border-dashed border-ink"
             style={{ bottom: goalBottom }} />
         )}
         {bars.map(({ key, label, steps, km, isToday, isFuture }) => {
@@ -103,33 +102,34 @@ function BarChart({ bars, maxVal, goalSteps, showGoalLine = false }: {
               style={{ flex: 1, height: CHART_H, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
               className="group/bar">
               {steps > 0 && !isFuture && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 -translate-x-1/2 opacity-0 transition-opacity group-hover/bar:opacity-100">
-                  <div className="rounded-lg border border-white/10 bg-slate-800 px-2.5 py-1.5 shadow-xl" style={{ minWidth: 76 }}>
-                    <p className="text-center text-[10px] font-semibold text-white whitespace-nowrap">{steps.toLocaleString('pt-BR')} passos</p>
-                    {km > 0 && <p className="text-center text-[9px] text-cyan-400">{km.toFixed(2)} km</p>}
-                    <p className="text-center text-[9px] text-slate-500">{label}</p>
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 -translate-x-1/2 opacity-0 transition-opacity group-hover/bar:opacity-100">
+                  <div className="dialog px-2.5 py-1.5 font-mono shadow-hard-sm" style={{ minWidth: 76 }}>
+                    <p className="whitespace-nowrap text-center text-[10px] font-semibold text-ink">{steps.toLocaleString('pt-BR')} passos</p>
+                    {km > 0 && <p className="text-center text-[9px] text-ink-2">{km.toFixed(2)} km</p>}
+                    <p className="text-center text-[9px] uppercase text-ink-3">{label}</p>
                   </div>
-                  <div className="mx-auto h-1.5 w-1.5 -translate-y-px rotate-45 border-b border-r border-white/10 bg-slate-800" />
                 </div>
               )}
               <div
                 style={{ width: '100%', height: Math.max(h, 2) }}
-                className={`rounded-t-sm transition-all duration-500 ${
+                className={cx(
+                  'transition-all duration-500',
                   steps > 0 && !isFuture
-                    ? `${barColor(steps, goalSteps)}${isToday ? ' ring-1 ring-white/20' : ''}`
-                    : 'bg-slate-800/30'
-                }`}
+                    ? cx('bar', barColor(steps, goalSteps), isToday && 'today-ring')
+                    : isFuture ? 'bg-transparent' : 'border border-rule-soft bg-paper-2',
+                )}
               />
             </div>
           );
         })}
       </div>
-      <div className="flex gap-px mt-1.5">
+      <div className="mt-1.5 flex gap-px">
         {bars.map(({ key, label, isToday }) => (
           <div key={key} style={{ flex: 1 }}
-            className={`text-center text-[9px] leading-none truncate ${
-              isToday ? 'font-bold text-emerald-400' : 'text-slate-600'
-            }`}>
+            className={cx(
+              'truncate text-center font-mono text-[9px] font-semibold uppercase leading-none',
+              isToday ? 'text-ink' : 'text-ink-2',
+            )}>
             {label}
           </div>
         ))}
@@ -359,18 +359,17 @@ export default function PassosStats() {
   };
 
   if (loading) {
-    return <div className="flex h-48 items-center justify-center text-slate-500">Carregando dados...</div>;
+    return <div className="label-muted flex h-48 items-center justify-center">Carregando dados...</div>;
   }
 
   const avgLabel = viewPeriod === 'year' ? 'Méd./mês' : 'Méd./dia';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
 
       {/* Refresh */}
       <div className="flex justify-end">
-        <button onClick={loadData} disabled={loading}
-          className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-emerald-500/30 hover:text-emerald-300 disabled:opacity-40">
+        <button type="button" onClick={loadData} disabled={loading} className="btn btn-sm">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
           Atualizar
         </button>
@@ -378,95 +377,62 @@ export default function PassosStats() {
 
       {/* Today */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl sm:col-span-2">
-          <div className="mb-4 flex items-center gap-2">
-            <Footprints size={18} className="text-emerald-400" />
-            <span className="font-semibold text-white">Passos hoje</span>
-            <span className="ml-auto text-sm font-bold text-emerald-400">{Math.round(stepsPct)}%</span>
-          </div>
-          <p className="mb-3 text-4xl font-bold text-white">
+        <Panel className="sm:col-span-2">
+          <PanelTitle icon={Footprints} right={<Score size="sm">{Math.round(stepsPct)}%</Score>}>Passos hoje</PanelTitle>
+          <p className="num mb-3 text-4xl leading-none text-ink">
             {todaySteps.toLocaleString('pt-BR')}
-            <span className="ml-2 text-base font-normal text-slate-400">/ {goalSteps.toLocaleString('pt-BR')}</span>
+            <span className="ml-2 font-mono text-base font-medium text-ink-2">/ {goalSteps.toLocaleString('pt-BR')}</span>
           </p>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
-            <div className="h-full bg-emerald-500 transition-all duration-700" style={{ width: `${stepsPct}%` }} />
-          </div>
-          <p className="mt-2 text-xs text-slate-500">
+          <Track pct={stepsPct} state={barState(stepsPct)} size="lg" />
+          <p className="mt-2 font-mono text-[11px] text-ink-2">
             {todaySteps >= goalSteps ? '🎉 Meta batida hoje!' : `Faltam ${(goalSteps - todaySteps).toLocaleString('pt-BR')} passos`}
           </p>
-        </div>
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-          <div className="mb-4 flex items-center gap-2">
-            <Ruler size={18} className="text-cyan-400" />
-            <span className="font-semibold text-white">Distância</span>
-          </div>
-          <p className="text-4xl font-bold text-white">
-            {todayKm.toFixed(2)}<span className="ml-1 text-base font-normal text-slate-400">km</span>
+        </Panel>
+        <Panel>
+          <PanelTitle icon={Ruler}>Distância</PanelTitle>
+          <p className="num text-4xl leading-none text-ink">
+            {todayKm.toFixed(2)}<span className="ml-1 font-mono text-base font-medium text-ink-2">km</span>
           </p>
-          <p className="mt-2 text-xs text-slate-500">hoje</p>
-        </div>
+          <p className="label-muted mt-2">hoje</p>
+        </Panel>
       </div>
 
       {/* Records */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-          <div className="mb-2 flex items-center gap-2">
-            <Flame size={15} className="text-orange-400" />
-            <span className="text-sm font-medium text-slate-200">Sequência atual</span>
-          </div>
-          <p className="text-3xl font-bold text-white">
-            {streak}<span className="ml-2 text-sm font-normal text-slate-400">dias com meta</span>
-          </p>
-        </div>
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-          <div className="mb-2 flex items-center gap-2">
-            <Trophy size={15} className="text-yellow-400" />
-            <span className="text-sm font-medium text-slate-200">Melhor dia</span>
-          </div>
-          <p className="text-3xl font-bold text-white">
-            {bestDay.steps.toLocaleString('pt-BR')}<span className="ml-2 text-sm font-normal text-slate-400">passos</span>
-          </p>
-          {bestDay.date && (
-            <p className="mt-1 text-xs text-slate-500">
-              {new Date(bestDay.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
-            </p>
-          )}
-        </div>
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-          <div className="mb-2 flex items-center gap-2">
-            <Ruler size={15} className="text-cyan-400" />
-            <span className="text-sm font-medium text-slate-200">Total percorrido</span>
-          </div>
-          <p className="text-3xl font-bold text-white">
-            {totalKmAllTime.toFixed(0)}<span className="ml-2 text-sm font-normal text-slate-400">km</span>
-          </p>
-          <p className="mt-1 text-xs text-slate-500">desde o início</p>
-        </div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <StatTile label="Sequência atual" value={streak} sub="dias com meta" icon={Flame} tone={streak > 0 ? 'done' : undefined} />
+        <StatTile
+          label="Melhor dia"
+          value={bestDay.steps.toLocaleString('pt-BR')}
+          sub={bestDay.date
+            ? `passos · ${new Date(bestDay.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}`
+            : 'passos'}
+          icon={Trophy}
+        />
+        <StatTile label="Total percorrido" value={`${totalKmAllTime.toFixed(0)} km`} sub="desde o início" icon={Ruler} />
       </div>
 
       {/* Period analysis */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
+      <Panel>
         {/* Tabs */}
-        <div className="mb-5 flex gap-1 rounded-2xl border border-white/5 bg-slate-900/40 p-1">
-          {(['week', 'month', 'year'] as ViewPeriod[]).map(p => (
-            <button key={p} onClick={() => setViewPeriod(p)}
-              className={`flex-1 rounded-xl py-1.5 text-xs font-medium transition ${
-                viewPeriod === p ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-500 hover:text-slate-300'
-              }`}>
-              {p === 'week' ? 'Semana' : p === 'month' ? 'Mês' : 'Ano'}
-            </button>
-          ))}
-        </div>
+        <Seg
+          grow
+          className="mb-4"
+          value={viewPeriod}
+          onChange={setViewPeriod}
+          options={[
+            { value: 'week',  label: 'Semana' },
+            { value: 'month', label: 'Mês' },
+            { value: 'year',  label: 'Ano' },
+          ]}
+        />
 
         {/* Navigation */}
-        <div className="mb-4 flex items-center justify-between">
-          <button onClick={prevPeriod}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-emerald-500/30 hover:text-white">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <button type="button" onClick={prevPeriod} className="btn btn-icon" aria-label="Período anterior">
             <ChevronLeft size={16} />
           </button>
-          <span className="text-sm font-medium text-slate-200">{periodLabel}</span>
-          <button onClick={nextPeriod} disabled={isAtCurrentPeriod}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-emerald-500/30 hover:text-white disabled:pointer-events-none disabled:opacity-30">
+          <span className="label truncate">{periodLabel}</span>
+          <button type="button" onClick={nextPeriod} disabled={isAtCurrentPeriod} className="btn btn-icon" aria-label="Próximo período">
             <ChevronRight size={16} />
           </button>
         </div>
@@ -476,44 +442,34 @@ export default function PassosStats() {
           showGoalLine={viewPeriod !== 'year'} />
 
         {/* Stats */}
-        <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/5 pt-5">
-          {[
-            { label: 'Total Passos',     value: periodStats.totalSteps.toLocaleString('pt-BR'), unit: '' },
-            { label: 'Distância Total',  value: periodStats.totalKm.toFixed(1), unit: 'km' },
-            { label: `${avgLabel} Passos`, value: periodStats.avgSteps.toLocaleString('pt-BR'), unit: '' },
-            { label: `${avgLabel} Dist.`,  value: periodStats.avgKm.toFixed(1), unit: 'km' },
-          ].map(({ label, value, unit }) => (
-            <div key={label} className="rounded-2xl border border-white/5 bg-slate-900/40 p-4">
-              <p className="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-600">{label}</p>
-              <p className="text-xl font-bold text-white">
-                {value}{unit && <span className="ml-1 text-sm font-normal text-slate-400">{unit}</span>}
-              </p>
-            </div>
-          ))}
+        <div className="rule mt-5 grid grid-cols-2 gap-2 pt-4 sm:gap-3">
+          <StatTile label="Total Passos"        value={periodStats.totalSteps.toLocaleString('pt-BR')} />
+          <StatTile label="Distância Total"     value={<>{periodStats.totalKm.toFixed(1)}<span className="ml-1 text-sm font-medium text-ink-2">km</span></>} />
+          <StatTile label={`${avgLabel} Passos`} value={periodStats.avgSteps.toLocaleString('pt-BR')} />
+          <StatTile label={`${avgLabel} Dist.`}  value={<>{periodStats.avgKm.toFixed(1)}<span className="ml-1 text-sm font-medium text-ink-2">km</span></>} />
         </div>
-        <p className="mt-2 text-right text-[10px] text-slate-600">
+        <p className="label-muted mt-2 text-right">
           Média sobre {periodStats.n} {viewPeriod === 'year' ? 'meses' : 'dias'} com dados
         </p>
-      </div>
+      </Panel>
 
       {/* Calendar */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-glow backdrop-blur-xl">
-        <div className="mb-5 flex items-center justify-between">
-          <button onClick={prevMonth}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-emerald-500/30 hover:text-white">
+      <Panel>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <button type="button" onClick={prevMonth} className="btn btn-icon" aria-label="Mês anterior">
             <ChevronLeft size={16} />
           </button>
-          <h3 className="text-sm font-medium text-slate-200">{MONTHS_PT[currentMonth]} {currentYear}</h3>
-          <button onClick={nextMonth}
+          <h3 className="label truncate">{MONTHS_PT[currentMonth]} {currentYear}</h3>
+          <button type="button" onClick={nextMonth}
             disabled={currentYear === now.getFullYear() && currentMonth === now.getMonth()}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-emerald-500/30 hover:text-white disabled:pointer-events-none disabled:opacity-30">
+            className="btn btn-icon" aria-label="Próximo mês">
             <ChevronRight size={16} />
           </button>
         </div>
 
-        <div className="mb-2 grid grid-cols-7 gap-1">
+        <div className="mb-1.5 grid grid-cols-7 gap-1">
           {WEEKDAYS.map(d => (
-            <div key={d} className="text-center text-[10px] font-medium uppercase tracking-widest text-slate-600">{d}</div>
+            <div key={d} className="text-center font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">{d}</div>
           ))}
         </div>
 
@@ -527,68 +483,69 @@ export default function PassosStats() {
             return (
               <div key={date}
                 title={steps > 0 ? `${steps.toLocaleString('pt-BR')} passos · ${km.toFixed(2)} km` : undefined}
-                className={[
-                  'relative flex h-14 w-full flex-col items-center justify-center gap-px rounded-xl border text-xs font-medium transition',
-                  isFuture ? 'border-white/5 text-slate-700' : stepsBg(steps, goalSteps),
-                  isToday  ? 'ring-2 ring-emerald-400/60 ring-offset-1 ring-offset-[#08101a]' : '',
-                ].join(' ')}>
-                <span className="text-sm leading-none">{day}</span>
-                {steps > 0 && !isFuture && (
-                  <span className="text-[9px] leading-none opacity-70">{fmtSteps(steps)}</span>
-                )}
-                {km > 0 && !isFuture && (
-                  <span className="text-[8px] leading-none opacity-50">{km.toFixed(1)}km</span>
-                )}
+                className={cx(
+                  'cell relative flex h-14 w-full items-center justify-center p-0.5 font-mono',
+                  isFuture ? 'lv-future' : stepsCell(steps, goalSteps),
+                  isToday && 'today-ring',
+                )}>
+                {/* conteúdo sobre um chip de papel, pra ler em cima da hachura / cor */}
+                <div className={cx(
+                  'flex min-w-[1.75rem] flex-col items-center gap-px px-1 py-0.5 leading-none',
+                  isFuture ? 'text-ink-3' : 'bg-paper text-ink',
+                )}>
+                  <span className="text-xs font-semibold">{day}</span>
+                  {steps > 0 && !isFuture && (
+                    <span className="text-[9px] font-semibold">{fmtSteps(steps)}</span>
+                  )}
+                  {km > 0 && !isFuture && (
+                    <span className="text-[8px] text-ink-2">{km.toFixed(1)}km</span>
+                  )}
+                </div>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-white/5 pt-4 text-xs text-slate-500">
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-emerald-500/25" /> Meta</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-amber-500/20" /> Parcial</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-rose-500/15" /> Pouco</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-white/5 bg-slate-900/40" /> Sem dados</span>
+        <div className="rule-soft mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-2">
+          <span className="flex items-center gap-1.5"><span className="cell lv4 h-3 w-3" /> Meta</span>
+          <span className="flex items-center gap-1.5"><span className="cell lv3 h-3 w-3" /> Parcial</span>
+          <span className="flex items-center gap-1.5"><span className="cell lv1 h-3 w-3" /> Pouco</span>
+          <span className="flex items-center gap-1.5"><span className="cell lv0 h-3 w-3" /> Sem dados</span>
         </div>
-      </div>
+      </Panel>
 
       {/* Health Auto Export setup */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-glow backdrop-blur-xl">
-        <div className="mb-3 flex items-center gap-2">
-          <Wifi size={15} className="text-tamagochi-300" />
-          <span className="text-sm font-medium text-slate-200">Health Auto Export Pro</span>
-        </div>
-        <p className="mb-3 text-xs text-slate-500">
+      <Panel>
+        <PanelTitle icon={Wifi}>Health Auto Export Pro</PanelTitle>
+        <p className="mb-3 text-xs text-ink-2">
           Sincronize automaticamente com o Apple Saúde. O app enviará os dados para este endpoint a cada sync.
         </p>
 
         {healthToken ? (
           <>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2.5 font-mono text-[10px] leading-relaxed text-slate-500 break-all">
-              {origin}/api/health/import?token=<span className="text-slate-300">{healthToken.slice(0, 12)}…</span>
+            <div className="inset break-all font-mono text-[10px] leading-relaxed text-ink-2">
+              {origin}/api/health/import?token=<span className="font-semibold text-ink">{healthToken.slice(0, 12)}…</span>
             </div>
-            <button onClick={copyUrl}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-tamagochi-500/30 bg-tamagochi-500/10 py-2.5 text-sm font-medium text-tamagochi-300 transition hover:bg-tamagochi-500/15">
+            <button type="button" onClick={copyUrl} className="btn btn-sm mt-3 w-full">
               {copied ? <><Check size={13} /> Copiado!</> : <><Copy size={13} /> Copiar URL</>}
             </button>
-            <div className="mt-3 border-t border-white/5 pt-3">
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-slate-600">Importar histórico</p>
+            <div className="rule-soft mt-3 pt-3">
+              <p className="label-muted mb-2">Importar histórico</p>
               <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
-              <button onClick={() => fileRef.current?.click()} disabled={importing}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-2.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/15 disabled:opacity-50">
+              <button type="button" onClick={() => fileRef.current?.click()} disabled={importing} className="btn btn-sm w-full">
                 {importing
-                  ? <><span className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" /> Importando...</>
+                  ? <><span className="h-3 w-3 animate-spin border-2 border-ink border-t-transparent" /> Importando...</>
                   : <><Upload size={13} /> Selecionar JSON exportado</>}
               </button>
-              {importResult && <p className="mt-2 text-center text-xs text-slate-400">{importResult}</p>}
+              {importResult && <p className="mt-2 text-center font-mono text-xs text-ink-2">{importResult}</p>}
             </div>
           </>
         ) : (
-          <div className="h-10 animate-pulse rounded-xl bg-slate-900/60" />
+          <div className="hatch h-10 animate-pulse border border-ink" />
         )}
 
-        <div className="mt-4 space-y-2 border-t border-white/5 pt-4">
-          <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-slate-600">Como configurar</p>
+        <div className="rule-soft mt-4 space-y-2 pt-4">
+          <p className="label-muted mb-2">Como configurar</p>
           {[
             'Abra o Health Auto Export Pro',
             'Vá em Export Destinations → Add Destination → REST API',
@@ -598,12 +555,12 @@ export default function PassosStats() {
             'Para importar histórico: toque em Export Now → All Data',
           ].map((step, i) => (
             <div key={i} className="flex items-start gap-2">
-              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-tamagochi-500/15 text-[9px] font-bold text-tamagochi-400">{i + 1}</span>
-              <span className="text-[11px] leading-snug text-slate-400">{step}</span>
+              <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center bg-ink font-mono text-[9px] font-bold text-paper">{i + 1}</span>
+              <span className="font-mono text-[11px] leading-snug text-ink-2">{step}</span>
             </div>
           ))}
         </div>
-      </div>
+      </Panel>
 
     </div>
   );

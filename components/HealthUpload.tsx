@@ -32,13 +32,13 @@ export default function HealthUpload() {
   }
 
   return (
-    <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/70 p-6 text-slate-200 shadow-lg">
-      <label className="flex cursor-pointer flex-col items-center gap-4 rounded-3xl border border-dashed border-slate-700 bg-slate-900/70 p-6 text-center transition hover:border-tamagochi-500/70">
-        <span className="text-lg font-semibold text-white">Upload Health JSON</span>
-        <span className="max-w-sm text-sm text-slate-400">Arquivo exportado do Health Auto Export será lido e enviado para o Firestore.</span>
+    <div className="panel text-ink">
+      <label className="flex cursor-pointer flex-col items-center gap-3 border-2 border-dashed border-ink bg-paper-2 p-6 text-center transition-colors hover:bg-paper">
+        <span className="text-lg font-bold text-ink">Upload Health JSON</span>
+        <span className="max-w-sm text-sm text-ink-2">Arquivo exportado do Health Auto Export será lido e enviado para o Firestore.</span>
         <input type="file" accept="application/json" className="hidden" onChange={handleFile} />
       </label>
-      <p className="mt-4 text-sm text-slate-400">{status}</p>
+      <p className="mt-4 font-mono text-xs text-ink-2">{status}</p>
     </div>
   );
 }

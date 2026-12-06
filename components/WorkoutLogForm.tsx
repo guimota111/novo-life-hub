@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
+import { Panel, PanelTitle, Tag, inputCls as baseInputCls, cx } from '@/components/ui';
 import {
   fmtDatePt, fmtGroups, muscleGroupMeta, saveSession, sessionCompletion, sessionId,
   setTemplateArchived, type SessionExercise, type SetGroup, type WorkoutData,
@@ -44,7 +45,7 @@ const fromDraftGroup = (g: DraftGroup): SetGroup => ({
   restSec: null,
 });
 
-const inputCls = 'w-full rounded-xl border border-white/10 bg-slate-950/60 px-2 py-2 text-center text-sm text-white focus:border-tamagochi-400 focus:outline-none';
+const inputCls = `${baseInputCls} px-2 text-center font-mono`;
 
 export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) {
   const { user } = useAuth();
@@ -152,34 +153,37 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
     return (
       <div className="space-y-4">
         {savedMsg && (
-          <div className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+          <div className="flex items-start gap-3 border-2 border-done p-4 text-sm font-semibold text-done">
             <Check size={18} className="mt-0.5 shrink-0" /><p>{savedMsg}</p>
           </div>
         )}
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6">
-          <p className="text-sm uppercase tracking-widest text-tamagochi-300">Qual treino você fez?</p>
-          <p className="mt-1 text-sm text-slate-400">A ficha vem preenchida com o último treino dela. Ajuste só o que mudou.</p>
+        <Panel>
+          <PanelTitle>Qual treino você fez?</PanelTitle>
+          <p className="text-sm text-ink-2">A ficha vem preenchida com o último treino dela. Ajuste só o que mudou.</p>
 
           {templates.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500">Nenhuma ficha ainda — importe uma exportação do SmartGym primeiro.</p>
+            <div className="hatch mt-5 border border-ink p-5 text-center">
+              <p className="inline-block bg-paper px-3 py-1 text-sm text-ink-2">Nenhuma ficha ainda — importe uma exportação do SmartGym primeiro.</p>
+            </div>
           ) : (
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 divide-y divide-rule-soft border-t-2 border-ink">
               {templates.map(t => {
                 const last = lastByTemplate.get(t.key);
                 return (
-                  <div key={t.key} className={`flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/50 p-2 pl-4 ${t.archived ? 'opacity-60' : ''}`}>
-                    <button onClick={() => pickTemplate(t)} className="flex-1 py-1.5 text-left transition hover:text-tamagochi-200">
-                      <p className="font-medium text-white">{t.name}</p>
-                      <p className="text-[11px] text-slate-500">
+                  <div key={t.key} className={cx('flex items-center gap-2 py-2', t.archived && 'opacity-60')}>
+                    <button type="button" onClick={() => pickTemplate(t)} className="min-w-0 flex-1 py-1 text-left transition-colors hover:text-ink-2">
+                      <p className="truncate font-bold text-ink">{t.name}</p>
+                      <p className="font-mono text-[11px] text-ink-2">
                         {t.exercises.length} exercícios{t.frequency ? ` · ${t.frequency}` : ''}
                         {last ? ` · último: ${fmtDatePt(last.date, last.date.slice(0, 4) !== todayKey().slice(0, 4))}` : ' · nunca registrado'}
                       </p>
                     </button>
                     <button
+                      type="button"
                       onClick={() => toggleArchive(t)}
                       disabled={archiving === t.key}
                       title={t.archived ? 'Desarquivar' : 'Arquivar (some da lista)'}
-                      className="rounded-xl p-2 text-slate-500 transition hover:bg-white/10 hover:text-white"
+                      className="btn-ghost btn-icon"
                     >
                       {archiving === t.key ? <Loader2 size={15} className="animate-spin" /> : t.archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
                     </button>
@@ -190,11 +194,11 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
           )}
 
           {archivedCount > 0 && (
-            <button onClick={() => setShowArchived(v => !v)} className="mt-4 text-xs text-slate-500 underline-offset-2 hover:text-slate-300 hover:underline">
+            <button type="button" onClick={() => setShowArchived(v => !v)} className="label-muted mt-4 underline-offset-4 hover:text-ink hover:underline">
               {showArchived ? 'Esconder arquivadas' : `Mostrar ${archivedCount} ${archivedCount === 1 ? 'ficha arquivada' : 'fichas arquivadas'}`}
             </button>
           )}
-        </div>
+        </Panel>
       </div>
     );
   }
@@ -202,26 +206,26 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
   // ── Form da sessão ────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
-      <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6">
+      <Panel>
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={() => setTemplate(null)} className="rounded-xl border border-white/10 bg-slate-900/60 p-2 text-slate-300 transition hover:bg-white/10">
+          <button type="button" onClick={() => setTemplate(null)} className="btn btn-icon" aria-label="Voltar">
             <ArrowLeft size={16} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-semibold text-white">{template.name}</p>
-            <p className="text-xs text-slate-500">{template.objective}</p>
+            <p className="truncate text-lg font-bold text-ink">{template.name}</p>
+            <p className="text-xs text-ink-2">{template.objective}</p>
           </div>
           <input
             type="date"
             value={date}
             max={todayKey()}
             onChange={e => setDate(e.target.value)}
-            className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white focus:border-tamagochi-400 focus:outline-none"
+            className="input w-auto font-mono"
           />
         </div>
 
         {existing && (
-          <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-200">
+          <div className="mt-4 flex items-start gap-2 border-2 border-low p-3 text-xs font-semibold text-low">
             <AlertTriangle size={15} className="mt-0.5 shrink-0" />
             <p>
               Já existe um treino de <strong>{template.name}</strong> em {fmtDatePt(date, true)}
@@ -229,24 +233,25 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
             </p>
           </div>
         )}
-      </div>
+      </Panel>
 
       <div className="space-y-2">
         {draft.map((ex, ei) => {
           const meta = muscleGroupMeta(groupOf.get(ex.key) ?? 'outro');
           return (
-            <div key={ex.key} className={`rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-xl transition sm:p-4 ${ex.skipped ? 'opacity-50' : ''}`}>
+            <div key={ex.key} className={cx('panel transition-opacity', ex.skipped && 'opacity-50')}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-medium text-white">{ex.name}</p>
-                  <p className="text-[11px] text-slate-500">
-                    <span className={`mr-1.5 rounded-full border px-1.5 py-px text-[10px] ${meta.chip}`}>{meta.label}</span>
-                    Prescrito: {fmtGroups(ex.prescribed) || '—'}
+                  <p className="font-bold text-ink">{ex.name}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-ink-2">
+                    <Tag>{meta.label}</Tag>
+                    <span>Prescrito: {fmtGroups(ex.prescribed) || '—'}</span>
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => toggleSkip(ei)}
-                  className={`shrink-0 rounded-xl border px-2.5 py-1 text-xs transition ${ex.skipped ? 'border-tamagochi-500/40 bg-tamagochi-500/15 text-tamagochi-200' : 'border-white/10 bg-slate-900/60 text-slate-400 hover:text-white'}`}
+                  className={cx('shrink-0', ex.skipped ? 'btn-solid btn-sm' : 'btn btn-sm')}
                 >
                   {ex.skipped ? 'Fazer' : 'Pulei'}
                 </button>
@@ -254,7 +259,7 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
 
               {!ex.skipped && (
                 <div className="mt-3 space-y-1.5">
-                  <div className="grid grid-cols-[1fr_1fr_1fr_2rem] gap-1.5 px-1 text-[10px] uppercase tracking-widest text-slate-500">
+                  <div className="label-muted grid grid-cols-[1fr_1fr_1fr_2rem] gap-1.5 px-1">
                     <span className="text-center">Séries</span>
                     <span className="text-center">{ex.groups[0]?.durationSec != null ? 'Seg' : 'Reps'}</span>
                     <span className="text-center">Kg</span>
@@ -267,12 +272,12 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
                         onChange={e => g.durationSec != null ? updateGroup(ei, gi, { durationSec: Number(e.target.value) || null }) : updateGroup(ei, gi, { reps: e.target.value })}
                         className={inputCls} placeholder="8" />
                       <input inputMode="decimal" value={g.weight} onChange={e => updateGroup(ei, gi, { weight: e.target.value })} className={inputCls} placeholder="—" />
-                      <button onClick={() => removeGroup(ei, gi)} disabled={ex.groups.length <= 1} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/10 hover:text-white disabled:opacity-20">
+                      <button type="button" onClick={() => removeGroup(ei, gi)} disabled={ex.groups.length <= 1} className="btn-ghost btn-icon" aria-label="Remover grupo">
                         <X size={14} />
                       </button>
                     </div>
                   ))}
-                  <button onClick={() => addGroup(ei)} className="inline-flex items-center gap-1 px-1 pt-1 text-xs text-slate-400 transition hover:text-white">
+                  <button type="button" onClick={() => addGroup(ei)} className="label-muted inline-flex items-center gap-1 px-1 pt-1 transition-colors hover:text-ink">
                     <Plus size={13} /> grupo de séries (pirâmide)
                   </button>
                 </div>
@@ -283,16 +288,17 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-sm text-rose-200">
+        <div className="flex items-start gap-3 border-2 border-low p-4 text-sm font-semibold text-low">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" /><p>{error}</p>
         </div>
       )}
 
       <div className="sticky bottom-20 z-10 flex justify-end sm:bottom-4">
         <button
+          type="button"
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-2xl bg-tamagochi-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg transition hover:bg-tamagochi-400 disabled:opacity-40"
+          className="btn-solid shadow-hard px-5 py-3"
         >
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
           Salvar treino
