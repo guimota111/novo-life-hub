@@ -19,10 +19,10 @@ Projeto inicial de tracker de hábitos usando:
 
 ## Design
 
-O visual segue o modelo "Painel e-ink" (papel, tinta, hachuras, mono em caixa
-alta), com dois modos trocáveis na barra lateral: Cor e P&B. Tokens, classes e
-a tabela de conversão estão em `DESIGN.md`; as primitivas React em
-`components/ui/index.tsx` e a moldura de página em `components/AppShell.tsx`.
+O visual segue o design system Stepal com o mascote do Tamagochi: fundo creme,
+cartões brancos arredondados, fonte Nunito e verde como cor principal. Tokens e
+classes estão em `DESIGN.md`; as primitivas React em `components/ui/index.tsx`
+e a moldura de página em `components/AppShell.tsx`.
 
 ## Funcionalidades
 

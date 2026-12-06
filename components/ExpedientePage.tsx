@@ -25,19 +25,18 @@ import { Modal, Field, inputCls, cx } from '@/components/ui';
 
 // ─── aparencia ────────────────────────────────────────────────────────────────
 
-// Cada tipo de bloco e um padrao de tinta (funciona igual em Cor e em P&B):
-// trabalho = tinta cheia, estudo = hachura densa, pausa = hachura fina,
-// compromisso = pontilhado. O icone completa a identificacao.
+// Cada tipo de bloco tem uma cor: trabalho = verde, estudo = azul,
+// pausa = mel, compromisso = lilás. O ícone completa a identificação.
 const STYLE: Record<BlockType, { fill: string; Icon: typeof Timer }> = {
-  work:       { fill: 'bg-ink',      Icon: Briefcase },
-  study:      { fill: 'hatch-dense', Icon: GraduationCap },
-  break:      { fill: 'hatch',       Icon: Coffee },
-  commitment: { fill: 'dots',        Icon: CalendarClock },
+  work:       { fill: 'bg-done',       Icon: Briefcase },
+  study:      { fill: 'bg-[#5aa9f0]',  Icon: GraduationCap },
+  break:      { fill: 'bg-part',       Icon: Coffee },
+  commitment: { fill: 'bg-[#9a7cf0]',  Icon: CalendarClock },
 };
 
 /** Quadradinho com o padrao do tipo de bloco (legenda / lista). */
 function Swatch({ type, className }: { type: BlockType; className?: string }) {
-  return <span className={cx('inline-block h-3 w-3 shrink-0 border border-ink', STYLE[type].fill, className)} />;
+  return <span className={cx('inline-block h-3 w-3 shrink-0 rounded-full', STYLE[type].fill, className)} />;
 }
 
 const cardCls = 'panel';
@@ -83,7 +82,7 @@ function Timeline({ blocks, now }: { blocks: Block[]; now: number }) {
       <div className="relative flex h-5 w-full border-2 border-ink bg-paper">
         {blocks.map(b => (
           <div key={b.id} title={`${b.title ?? BLOCK_LABEL[b.type]} · ${clock(b.startAt)}–${clock(b.endAt)}`}
-            className={cx('h-full border-r border-ink last:border-r-0', STYLE[b.type].fill, b.endAt <= now && 'opacity-40')}
+            className={cx('h-full border-r-2 border-paper last:border-r-0', STYLE[b.type].fill, b.endAt <= now && 'opacity-40')}
             style={{ width: `${((b.endAt - b.startAt) / span) * 100}%` }} />
         ))}
         {now > first && now < last && (

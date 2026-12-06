@@ -7,11 +7,10 @@ import { usePathname } from 'next/navigation';
 import {
   Droplet, Film, HeartPulse, Home, BookOpen, Pill,
   LogOut, Calendar, Trophy, Target, KeyRound, X, Check,
-  Footprints, GraduationCap, Menu, Wind, Timer, Sprout, Tv, Gamepad2, Palette, Contrast,
+  Footprints, GraduationCap, Menu, Wind, Timer, Sprout, Tv, Gamepad2,
 } from 'lucide-react';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import MascotGalleryModal from '@/components/MascotGalleryModal';
 
 type NavItem = { label: string; short?: string; href: string; icon: typeof Home };
@@ -70,7 +69,6 @@ const primaryNav: NavItem[] = [
 
 export default function Sidebar() {
   const { logout, user } = useAuth();
-  const { mode, toggle } = useTheme();
   const pathname = usePathname();
 
   const [passwordMode, setPasswordMode] = useState(false);
@@ -125,60 +123,54 @@ export default function Sidebar() {
   }
 
   const passwordForm = (
-    <div className="space-y-2 border-2 border-ink bg-paper p-3">
+    <div className="space-y-2 rounded-2xl bg-paper p-3 shadow-card">
       <div className="flex items-center justify-between">
         <span className="label">Alterar senha</span>
-        <button onClick={() => setPasswordMode(false)} className="text-ink-2 hover:text-ink" aria-label="Fechar"><X size={14} /></button>
+        <button onClick={() => setPasswordMode(false)} className="text-ink-3 hover:text-ink" aria-label="Fechar"><X size={14} /></button>
       </div>
-      <input type="password" placeholder="Senha atual" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className="input py-1.5" />
-      <input type="password" placeholder="Nova senha" value={newPw} onChange={(e) => setNewPw(e.target.value)} className="input py-1.5" />
-      {pwError && <p className="text-xs font-semibold text-low">{pwError}</p>}
-      <button onClick={handlePasswordChange} disabled={pwStatus === 'loading' || pwStatus === 'ok'} className="btn-solid w-full py-1.5">
+      <input type="password" placeholder="Senha atual" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className="input py-2" />
+      <input type="password" placeholder="Nova senha" value={newPw} onChange={(e) => setNewPw(e.target.value)} className="input py-2" />
+      {pwError && <p className="text-xs font-bold text-low">{pwError}</p>}
+      <button onClick={handlePasswordChange} disabled={pwStatus === 'loading' || pwStatus === 'ok'} className="btn-solid w-full py-2">
         {pwStatus === 'loading' ? 'Salvando…' : pwStatus === 'ok' ? <><Check size={13} /> Salvo</> : 'Salvar'}
       </button>
     </div>
   );
 
-  const modeButton = (compact = false) => (
-    <button onClick={toggle} title={mode === 'bw' ? 'Mudar para modo Cor' : 'Mudar para modo P&B'}
-      className={compact ? 'btn btn-sm' : 'btn w-full justify-between'}>
-      <span className="inline-flex items-center gap-2">
-        {mode === 'bw' ? <Contrast size={14} /> : <Palette size={14} />}
-        {mode === 'bw' ? 'P&B' : 'Cor'}
-      </span>
-      {!compact && <span className="label-muted">trocar</span>}
-    </button>
-  );
+  const name = user?.displayName ?? user?.email?.split('@')[0] ?? 'Você';
+  const initial = name.trim().charAt(0).toUpperCase() || 'V';
+
+  const userActions = 'flex h-8 w-8 items-center justify-center rounded-full text-ink-3 transition hover:bg-paper hover:text-ink';
 
   return (
     <>
       {/* ── Barra lateral (desktop) ─────────────────────────────────────── */}
-      <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col border-r-3 border-ink bg-paper md:flex">
-        <div className="flex items-center gap-3 border-b-3 border-ink px-5 py-4">
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden border-2 border-ink bg-paper">
-            <Image src="/icon.png" alt="Ícone do Tamagochi Me" fill sizes="44px" className="object-cover" priority />
-          </div>
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-brand text-ink">Tamagochi</p>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-brand text-ink">Me</p>
-          </div>
-        </div>
+      <aside className="sticky top-0 hidden h-screen w-[228px] shrink-0 flex-col md:flex" style={{ background: 'rgba(246, 240, 230, 0.55)' }}>
+        <Link href="/" className="flex items-center gap-3 px-5 pb-3 pt-5">
+          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-paper shadow-card">
+            <Image src="/mascot/tamagochi-growing.png" alt="Mascote do Tamagochi Me" width={36} height={36} className="h-9 w-9 object-contain" priority />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[17px] font-black leading-tight tracking-tight text-ink">Tamagochi Me</span>
+            <span className="block text-[11px] font-bold text-ink-3">um dia de cada vez</span>
+          </span>
+        </Link>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-3">
+        <nav className="flex-1 overflow-y-auto px-3 pb-3">
           {navGroups.map(group => (
-            <div key={group.title} className="mb-3">
-              <p className="label-muted px-2 pb-1 pt-1">{group.title}</p>
-              <div className="space-y-px">
+            <div key={group.title} className="mb-1">
+              <p className="px-3 pb-0.5 pt-2 text-[10px] font-extrabold uppercase tracking-label text-ink-3">{group.title}</p>
+              <div className="space-y-0.5">
                 {group.items.map(item => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
                   return (
                     <Link key={item.href} href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-center gap-2.5 border-2 px-2.5 py-1.5 text-[13px] font-bold transition-colors ${
-                        active ? 'border-ink bg-ink text-paper' : 'border-transparent text-ink hover:border-ink'
+                      className={`flex items-center gap-3 rounded-2xl px-3 py-[7px] text-[14px] transition ${
+                        active ? 'bg-paper font-extrabold text-ink shadow-card' : 'font-bold text-ink-2 hover:bg-paper hover:text-ink'
                       }`}>
-                      <Icon size={16} strokeWidth={active ? 2.6 : 2.2} />
+                      <Icon size={18} strokeWidth={active ? 2.4 : 2} className={active ? 'text-ink' : 'text-ink-3'} />
                       {item.label}
                     </Link>
                   );
@@ -188,40 +180,42 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        <div className="space-y-2 border-t-3 border-ink p-3" ref={pwRef}>
-          {passwordMode ? passwordForm : (
-            <div className="grid grid-cols-3 gap-1">
-              <Link href="/metas" className="btn btn-sm flex-col gap-1 py-2" title="Metas"><Target size={14} /> Metas</Link>
-              <button onClick={() => setMascotGalleryOpen(true)} className="btn btn-sm flex-col gap-1 py-2" title="Ver mascotes"><Sprout size={14} /> Mascote</button>
-              <button onClick={() => setPasswordMode(true)} className="btn btn-sm flex-col gap-1 py-2" title="Alterar senha"><KeyRound size={14} /> Senha</button>
+        <div className="space-y-2 p-3" ref={pwRef}>
+          {passwordMode && passwordForm}
+          <div className="rounded-2xl p-2.5" style={{ background: 'rgba(239, 231, 218, 0.8)' }}>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-done text-sm font-black text-white">{initial}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-extrabold text-ink" title={user?.email ?? ''}>{name}</span>
+                <span className="block truncate text-[11px] font-bold text-ink-3">{user?.email ?? 'dados na nuvem'}</span>
+              </span>
             </div>
-          )}
-          {modeButton()}
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <p className="min-w-0 truncate font-mono text-[10px] font-semibold uppercase tracking-label text-ink-3" title={user?.email ?? ''}>
-              {user?.displayName ?? user?.email ?? 'Usuário'}
-            </p>
-            <button onClick={logout} className="btn-low btn-sm shrink-0" title="Sair"><LogOut size={13} /> Sair</button>
+            <div className="mt-2 flex items-center justify-between border-t border-rule pt-2">
+              <Link href="/metas" className={userActions} title="Metas"><Target size={15} /></Link>
+              <button onClick={() => setMascotGalleryOpen(true)} className={userActions} title="Ver mascotes"><Sprout size={15} /></button>
+              <button onClick={() => setPasswordMode(v => !v)} className={userActions} title="Alterar senha"><KeyRound size={15} /></button>
+              <button onClick={logout} className={`${userActions} hover:!bg-low-soft hover:!text-low`} title="Sair"><LogOut size={15} /></button>
+            </div>
           </div>
         </div>
       </aside>
 
       {/* ── Barra inferior (celular) ────────────────────────────────────── */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-3 border-ink bg-paper md:hidden">
-        <div className="flex items-stretch pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+        <div className="flex items-stretch rounded-3xl bg-paper p-1.5 shadow-card-lg">
           {primaryNav.map(({ label, href, icon: Icon }) => {
             const active = isActive(href);
             return (
               <Link key={href} href={href}
-                className={`flex flex-1 flex-col items-center gap-0.5 py-2 ${active ? 'bg-ink text-paper' : 'text-ink'}`}>
-                <Icon size={20} strokeWidth={active ? 2.6 : 2} />
-                <span className="font-mono text-[9px] font-bold uppercase tracking-label">{label}</span>
+                className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition ${active ? 'bg-done-soft text-done' : 'text-ink-3'}`}>
+                <Icon size={20} strokeWidth={active ? 2.5 : 2} />
+                <span className="text-[10px] font-extrabold">{label}</span>
               </Link>
             );
           })}
-          <button onClick={() => setMobileOpen(true)} className="flex flex-1 flex-col items-center gap-0.5 py-2 text-ink">
+          <button onClick={() => setMobileOpen(true)} className="flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-ink-3">
             <Menu size={20} strokeWidth={2} />
-            <span className="font-mono text-[9px] font-bold uppercase tracking-label">Menu</span>
+            <span className="text-[10px] font-extrabold">Menu</span>
           </button>
         </div>
       </div>
@@ -230,34 +224,34 @@ export default function Sidebar() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="scrim absolute inset-0" onClick={() => { setMobileOpen(false); setPasswordMode(false); }} />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[92vh] flex-col overflow-y-auto overscroll-contain border-t-3 border-ink bg-paper">
-            <div className="flex items-center gap-3 border-b-2 border-ink px-4 py-3">
-              <div className="relative h-10 w-10 shrink-0 overflow-hidden border-2 border-ink">
-                <Image src="/icon.png" alt="Ícone do Tamagochi Me" fill sizes="40px" className="object-cover" />
-              </div>
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[92vh] flex-col overflow-y-auto overscroll-contain rounded-t-[28px] bg-cream shadow-card-lg">
+            <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-paper-3" />
+            <div className="flex items-center gap-3 px-4 py-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-paper shadow-card">
+                <Image src="/mascot/tamagochi-growing.png" alt="Mascote do Tamagochi Me" width={34} height={34} className="h-8 w-8 object-contain" />
+              </span>
               <div className="min-w-0 flex-1">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-brand text-ink">Tamagochi Me</p>
-                <p className="truncate text-xs font-medium text-ink-2">{user?.displayName ?? user?.email ?? 'Usuário'}</p>
+                <p className="text-[16px] font-black leading-tight text-ink">Tamagochi Me</p>
+                <p className="truncate text-xs font-bold text-ink-3">{user?.email ?? name}</p>
               </div>
-              {modeButton(true)}
               <button onClick={() => { setMobileOpen(false); setPasswordMode(false); }} className="btn btn-icon" aria-label="Fechar"><X size={16} /></button>
             </div>
 
-            {passwordMode && <div className="border-b-2 border-ink p-3">{passwordForm}</div>}
+            {passwordMode && <div className="px-4 pb-3">{passwordForm}</div>}
 
-            <div className="space-y-4 p-4">
+            <div className="space-y-4 px-4 pb-2">
               {navGroups.map(group => (
                 <div key={group.title}>
-                  <p className="label-muted mb-1.5">{group.title}</p>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <p className="label-muted mb-1.5 px-1">{group.title}</p>
+                  <div className="grid grid-cols-4 gap-2">
                     {group.items.map(item => {
                       const Icon = item.icon;
                       const active = isActive(item.href);
                       return (
                         <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
-                          className={`flex flex-col items-center gap-1.5 border-2 border-ink px-1 py-3 text-center ${active ? 'bg-ink text-paper' : 'bg-paper text-ink'}`}>
-                          <Icon size={20} strokeWidth={active ? 2.6 : 2} />
-                          <span className="font-mono text-[9px] font-bold uppercase leading-tight tracking-label">{item.short ?? item.label}</span>
+                          className={`flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center shadow-hard-sm ${active ? 'bg-done text-white' : 'bg-paper text-ink-2'}`}>
+                          <Icon size={20} strokeWidth={active ? 2.5 : 2} />
+                          <span className="text-[11px] font-extrabold leading-tight">{item.short ?? item.label}</span>
                         </Link>
                       );
                     })}
@@ -266,11 +260,11 @@ export default function Sidebar() {
               ))}
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5 border-t-2 border-ink px-4 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-              <button onClick={() => { setMobileOpen(false); setPasswordMode(false); setMascotGalleryOpen(true); }} className="btn btn-sm flex-col gap-1 py-2"><Sprout size={14} /> Mascote</button>
-              <Link href="/metas" onClick={() => setMobileOpen(false)} className="btn btn-sm flex-col gap-1 py-2"><Target size={14} /> Metas</Link>
-              <button onClick={() => setPasswordMode(v => !v)} className="btn btn-sm flex-col gap-1 py-2"><KeyRound size={14} /> Senha</button>
-              <button onClick={() => { setMobileOpen(false); logout(); }} className="btn-low btn-sm flex-col gap-1 py-2"><LogOut size={14} /> Sair</button>
+            <div className="grid grid-cols-4 gap-2 px-4 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <button onClick={() => { setMobileOpen(false); setPasswordMode(false); setMascotGalleryOpen(true); }} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><Sprout size={15} /> Mascote</button>
+              <Link href="/metas" onClick={() => setMobileOpen(false)} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><Target size={15} /> Metas</Link>
+              <button onClick={() => setPasswordMode(v => !v)} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><KeyRound size={15} /> Senha</button>
+              <button onClick={() => { setMobileOpen(false); logout(); }} className="btn-low btn-sm flex-col gap-1 rounded-2xl py-2"><LogOut size={15} /> Sair</button>
             </div>
           </div>
         </div>

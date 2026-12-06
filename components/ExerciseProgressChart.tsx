@@ -16,7 +16,7 @@ interface Props {
 
 const PAD = { top: 22, right: 18, bottom: 26, left: 42 };
 const HEIGHT = 220;
-// Tokens do painel e-ink (ver globals.css): linha em tinta, recorde em "done",
+// Tokens do tema (ver globals.css): linha em tinta, recorde em "done",
 // fundo de papel pra "furar" o marcador na linha.
 const SERIES = 'var(--ink)';
 const PR = 'var(--c-done)';

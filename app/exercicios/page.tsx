@@ -30,7 +30,7 @@ interface AerobicSession {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-// Sem cor por tipo: no painel e-ink o ícone identifica a atividade.
+// O ícone identifica o tipo de atividade.
 const AEROBIC_TYPES = [
   { id: 'corrida_rua'     as AerobicType, label: 'Corrida de Rua',  icon: Footprints },
   { id: 'corrida_esteira' as AerobicType, label: 'Corrida Esteira', icon: Activity },

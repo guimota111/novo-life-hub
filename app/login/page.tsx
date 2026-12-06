@@ -47,20 +47,20 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-paper p-4 text-ink">
-      <div className="dialog w-full max-w-md">
-        <div className="flex items-center gap-4 border-b-3 border-ink px-6 py-5">
-          <div className="relative h-14 w-14 shrink-0 overflow-hidden border-2 border-ink">
-            <Image src="/icons/icon-192.png?v=20261016-logo2" alt="Logo Tamagochi Me" fill priority sizes="56px" className="object-cover" />
+    <main className="flex min-h-screen items-center justify-center p-4 text-ink">
+      <div className="w-full max-w-md rounded-[28px] bg-paper shadow-card-lg">
+        <div className="flex flex-col items-center gap-2 px-6 pb-2 pt-8 text-center">
+          <div className="mascot-float relative h-24 w-24 shrink-0">
+            <Image src="/mascot/tamagochi-growing.png" alt="Mascote do Tamagochi Me" fill priority sizes="96px" className="object-contain" />
           </div>
           <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-brand">Tamagochi Me</p>
-            <h1 className="mt-1 text-2xl font-bold leading-none tracking-tight">{isRegistering ? 'Criar conta' : 'Entrar'}</h1>
+            <p className="label-muted">Tamagochi Me · um dia de cada vez</p>
+            <h1 className="mt-1 text-3xl font-black leading-none tracking-tight">{isRegistering ? 'Criar conta' : 'Entrar'}</h1>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6 py-6">
-          <p className="text-sm font-medium text-ink-2">
+          <p className="text-center text-sm font-semibold text-ink-2">
             Seu painel pessoal de hábitos e saúde, com evolução Tamagochi.
           </p>
           <div>
@@ -72,15 +72,15 @@ export default function LoginPage() {
             <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="input py-3" autoComplete={isRegistering ? 'new-password' : 'current-password'} />
           </div>
 
-          {error && <p className="border-2 border-low px-3 py-2 text-sm font-semibold text-low">{error}</p>}
+          {error && <p className="rounded-xl bg-low-soft px-3 py-2 text-sm font-bold text-low">{error}</p>}
 
-          <button type="submit" className="btn-solid w-full py-3 text-xs">
+          <button type="submit" className="btn-solid w-full py-3 text-sm">
             {isRegistering ? 'Criar conta' : 'Entrar'}
           </button>
 
           <p className="text-center text-sm font-medium text-ink-2">
             {isRegistering ? 'Já tem uma conta?' : 'Não tem uma conta?'}{' '}
-            <button type="button" onClick={() => { setIsRegistering(!isRegistering); setError(''); }} className="font-bold text-ink underline underline-offset-4">
+            <button type="button" onClick={() => { setIsRegistering(!isRegistering); setError(''); }} className="font-extrabold text-done underline underline-offset-4">
               {isRegistering ? 'Fazer login' : 'Criar agora'}
             </button>
           </p>

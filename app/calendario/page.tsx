@@ -180,11 +180,10 @@ export default function CalendarioPage() {
 
   // Month label for each week column (first day-of-month in that week)
   const monthLabels = useMemo(
-    () => yearWeeks.map(week =>
-      week.find(c => c && new Date(c.key + 'T12:00:00').getDate() === 1)
-        ? MONTHS_SHORT[new Date(week.find(c => c?.key)!.key + 'T12:00:00').getMonth()]
-        : null
-    ),
+    () => yearWeeks.map(week => {
+      const first = week.find(c => c && new Date(c.key + 'T12:00:00').getDate() === 1);
+      return first ? MONTHS_SHORT[new Date(first.key + 'T12:00:00').getMonth()] : null;
+    }),
     [yearWeeks]
   );
 
@@ -244,7 +243,7 @@ export default function CalendarioPage() {
         </div>
       }
     >
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[1fr_288px]">
+      <div className="grid gap-4 sm:gap-5 2xl:grid-cols-[1fr_288px]">
 
         {/* Heatmap card */}
         <div className="panel min-w-0">
@@ -372,7 +371,7 @@ export default function CalendarioPage() {
         </div>
 
         {/* Sidebar */}
-        <aside className="space-y-4">
+        <aside className="grid content-start items-start gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-1">
 
           {/* Selected day detail / edit */}
           {selectedDay ? (
@@ -519,8 +518,8 @@ export default function CalendarioPage() {
 
             </div>
           ) : (
-            <div className="hatch border border-ink p-5 text-center">
-              <span className="inline-block bg-paper px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-label text-ink-2">Clique num dia para ver os detalhes</span>
+            <div className="rounded-card border border-dashed border-ink bg-paper-2 p-6 text-center">
+              <span className="text-[13px] font-bold text-ink-3">Clique num dia para ver os detalhes</span>
             </div>
           )}
 

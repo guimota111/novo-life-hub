@@ -25,7 +25,7 @@ interface CalendarHeatmapProps {
 
 // Meses inteiros (<=~6 semanas) viram um calendário tradicional (semanas em
 // linha); períodos maiores viram um grid estilo "contribution graph" (semanas
-// em coluna), como o bloco "365 dias" do painel e-ink.
+// em coluna), como um mapa de contribuições.
 export default function CalendarHeatmap({
   start, end, today, getCell, emptyClass = 'lv0',
 }: CalendarHeatmapProps) {
