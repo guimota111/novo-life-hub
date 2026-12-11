@@ -6,6 +6,7 @@ import {
 import { useAuth } from './AuthContext';
 import { db } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { authedFetch } from '@/lib/authedFetch';
 
 interface PushContextValue {
   permission: NotificationPermission | 'unsupported';
@@ -91,17 +92,14 @@ export function PushProvider({ children }: { children: ReactNode }) {
   const sendPush = useCallback(async (title: string, body: string, url?: string) => {
     if (!subscription) return;
     try {
-      const res = await fetch('/api/push', {
+      // O servidor usa a inscrição salva no Firestore e só envia para o próprio usuário.
+      const res = await authedFetch('/api/push', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subscription, title, body, url }),
+        body: JSON.stringify({ title, body, url }),
       });
       if (res.status === 410) {
-        // Subscription expired — clear it
+        // Subscription expirada — o servidor já limpou o documento
         setSubscription(null);
-        if (user) {
-          await setDoc(doc(db, 'users', user.uid, 'settings', 'push_subscription'), {});
-        }
       }
     } catch {
       // Push failures are non-fatal

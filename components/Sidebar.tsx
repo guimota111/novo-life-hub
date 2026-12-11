@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   Droplet, Film, HeartPulse, Home, BookOpen, Pill,
   LogOut, Calendar, Trophy, Target, KeyRound, X, Check,
-  Footprints, GraduationCap, Menu, Wind, Sprout, Tv, Gamepad2,
+  Footprints, GraduationCap, Menu, Wind, Sprout, Tv, Gamepad2, UserRound, Swords,
 } from 'lucide-react';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,6 +22,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
       { label: 'Dashboard',  short: 'Início', href: '/',           icon: Home },
       { label: 'Calendário', href: '/calendario', icon: Calendar },
       { label: 'Recordes',   href: '/recordes',   icon: Trophy },
+      { label: 'Rivalidade', href: '/rivalidade', icon: Swords },
     ],
   },
   {
@@ -177,14 +178,15 @@ export default function Sidebar() {
         <div className="space-y-2 p-3" ref={pwRef}>
           {passwordMode && passwordForm}
           <div className="rounded-2xl p-2.5" style={{ background: 'rgba(239, 231, 218, 0.8)' }}>
-            <div className="flex items-center gap-2.5">
+            <Link href="/perfil" className="flex items-center gap-2.5 rounded-xl transition hover:opacity-80" title="Perfil e convites">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-done text-sm font-black text-white">{initial}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-extrabold text-ink" title={user?.email ?? ''}>{name}</span>
                 <span className="block truncate text-[11px] font-bold text-ink-3">{user?.email ?? 'dados na nuvem'}</span>
               </span>
-            </div>
+            </Link>
             <div className="mt-2 flex items-center justify-between border-t border-rule pt-2">
+              <Link href="/perfil" className={userActions} title="Perfil e convites"><UserRound size={15} /></Link>
               <Link href="/metas" className={userActions} title="Metas"><Target size={15} /></Link>
               <button onClick={() => setMascotGalleryOpen(true)} className={userActions} title="Ver mascotes"><Sprout size={15} /></button>
               <button onClick={() => setPasswordMode(v => !v)} className={userActions} title="Alterar senha"><KeyRound size={15} /></button>
@@ -254,8 +256,9 @@ export default function Sidebar() {
               ))}
             </div>
 
-            <div className="grid grid-cols-4 gap-2 px-4 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="grid grid-cols-5 gap-2 px-4 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <button onClick={() => { setMobileOpen(false); setPasswordMode(false); setMascotGalleryOpen(true); }} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><Sprout size={15} /> Mascote</button>
+              <Link href="/perfil" onClick={() => setMobileOpen(false)} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><UserRound size={15} /> Perfil</Link>
               <Link href="/metas" onClick={() => setMobileOpen(false)} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><Target size={15} /> Metas</Link>
               <button onClick={() => setPasswordMode(v => !v)} className="btn btn-sm flex-col gap-1 rounded-2xl py-2"><KeyRound size={15} /> Senha</button>
               <button onClick={() => { setMobileOpen(false); logout(); }} className="btn-low btn-sm flex-col gap-1 rounded-2xl py-2"><LogOut size={15} /> Sair</button>

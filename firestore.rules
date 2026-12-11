@@ -25,6 +25,20 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Perfil publico (apelido) que os outros usuarios veem na rivalidade.
+    // Qualquer usuario logado le; so o dono escreve, e so o apelido.
+    match /public_profiles/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 30;
+    }
+
+    // Convites (invites/{code}) e competicoes (rivalries/{id}) sao lidos e
+    // escritos so pelo servidor.
+
     // Qualquer outra colecao (ex: health_logs) fica inacessivel ao cliente.
     // Nada de allow aqui = negado por padrao.
   }
