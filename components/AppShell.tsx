@@ -19,7 +19,6 @@ const PAGE_MASCOT: { prefix: string; src: string }[] = [
   { prefix: '/filmes',     src: 'tamagochi-sleepy' },
   { prefix: '/series',     src: 'tamagochi-sleepy' },
   { prefix: '/jogos',      src: 'tamagochi-flourishing' },
-  { prefix: '/expediente', src: 'tamagochi-focused' },
   { prefix: '/metas',      src: 'tamagochi-tree' },
   { prefix: '/rivalidade', src: 'tamagochi-angry' },
   { prefix: '/perfil',     src: 'tamagochi-growing' },
