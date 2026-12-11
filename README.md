@@ -11,11 +11,12 @@ Projeto inicial de tracker de hábitos usando:
 ## Estrutura
 
 - `app/` - interface App Router e página inicial
-- `components/` - Sidebar, upload de Health JSON
+- `components/` - Sidebar e componentes das páginas
 - `lib/firebase.ts` - configuração do Firebase client
-- `app/api/water/increment/route.ts` - endpoint para incremento de água
+- `app/api/water/route.ts` - endpoint (token NFC) para incremento de água
 - `app/api/creatine/increment/route.ts` - endpoint para incremento de creatina
-- `app/api/health/upload/route.ts` - endpoint para envio de Health JSON
+- `app/api/health/import/route.ts` - importação do Health Auto Export
+- `app/api/auth/register/route.ts` e `app/api/invites/route.ts` - cadastro por convite
 
 ## Design
 
@@ -27,12 +28,25 @@ e a moldura de página em `components/AppShell.tsx`.
 ## Funcionalidades
 
 - **Dashboard**: Visão geral com cards de progresso
-- **Hidratação**: Controle via NFC/iOS Shortcuts (POST /api/water/increment)
+- **Hidratação**: Controle via NFC/iOS Shortcuts (POST /api/water?token=...)
 - **Creatina**: Controle de suplementação via NFC/entrada manual (POST /api/creatine/increment)
 - **Saúde**: Importação de dados do Health Auto Export
 - **Conhecimento**: Leitura e estudos
 - **Lazer**: Filmes, Séries e Jogos (`components/MediaPage.tsx` + `lib/media.ts`), com busca no TMDB para filmes e séries
 - **Exportar preferências**: botão "Exportar .md" em Filmes, Séries, Jogos e Leitura gera um Markdown com notas, gêneros e listas (só a página atual ou as quatro) para colar em uma IA e pedir indicações (`lib/preferencesMarkdown.ts`)
+
+## Contas e convites
+
+O app é multiusuário, mas só para convidados: cada pessoa gera até 5 códigos em
+**Perfil** e o amigo cria a conta em `/login?convite=CODIGO`. O cadastro passa
+por `/api/auth/register`, que valida o convite com o Admin SDK. Para ninguém
+burlar isso pelo SDK do Firebase, deixe desligado no console:
+Authentication > Settings > User actions > **Enable create (sign-up)**.
+
+Cada usuário só lê os próprios dados (`users/{uid}`); os outros só veem o
+apelido em `public_profiles/{uid}`. As regras ficam em `firestore.rules` e são
+publicadas com `firebase deploy --only firestore:rules` (o workflow de deploy
+publica só o App Hosting).
 
 ## Configuração
 

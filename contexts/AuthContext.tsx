@@ -1,16 +1,15 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { onAuthStateChanged, User, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
-  registerWithEmail: (email: string, pass: string) => Promise<void>;
+  registerWithEmail: (email: string, pass: string, displayName: string, invite: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -46,17 +45,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const registerWithEmail = async (email: string, password: string) => {
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await setDoc(doc(db, 'users', userCredential.user.uid), {
-        email,
-        createdAt: serverTimestamp(),
-      });
-    } catch (error) {
-      console.error('Erro ao criar conta:', error);
-      throw error;
+  // O cadastro passa pelo servidor, que exige um convite válido
+  // (app/api/auth/register). Depois entra normalmente.
+  const registerWithEmail = async (email: string, password: string, displayName: string, invite: string) => {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, displayName, invite }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw Object.assign(new Error(data.error ?? 'Erro ao criar conta.'), { code: 'app/register-failed' });
     }
+    await signInWithEmailAndPassword(auth, email, password);
   };
 
   const logout = async () => {
