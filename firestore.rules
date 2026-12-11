@@ -36,7 +36,8 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 30;
     }
 
-    // Convites (invites/{code}) sao lidos e escritos so pelo servidor.
+    // Convites (invites/{code}) e competicoes (rivalries/{id}) sao lidos e
+    // escritos so pelo servidor.
 
     // Qualquer outra colecao (ex: health_logs) fica inacessivel ao cliente.
     // Nada de allow aqui = negado por padrao.

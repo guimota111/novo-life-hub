@@ -21,6 +21,8 @@ const PAGE_MASCOT: { prefix: string; src: string }[] = [
   { prefix: '/jogos',      src: 'tamagochi-flourishing' },
   { prefix: '/expediente', src: 'tamagochi-focused' },
   { prefix: '/metas',      src: 'tamagochi-tree' },
+  { prefix: '/rivalidade', src: 'tamagochi-angry' },
+  { prefix: '/perfil',     src: 'tamagochi-growing' },
 ];
 
 export function pageMascot(pathname: string) {

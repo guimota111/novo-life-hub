@@ -35,6 +35,15 @@ e a moldura de página em `components/AppShell.tsx`.
 - **Lazer**: Filmes, Séries e Jogos (`components/MediaPage.tsx` + `lib/media.ts`), com busca no TMDB para filmes e séries
 - **Exportar preferências**: botão "Exportar .md" em Filmes, Séries, Jogos e Leitura gera um Markdown com notas, gêneros e listas (só a página atual ou as quatro) para colar em uma IA e pedir indicações (`lib/preferencesMarkdown.ts`)
 
+## Rivalidade
+
+Em `/rivalidade` qualquer usuário cria uma competição (métrica + período, até
+92 dias e 12 pessoas) e chama amigos com o link `/rivalidade?entrar=CODIGO`.
+Os dados ficam em `rivalries/{id}`, só acessíveis pelo servidor
+(`app/api/rivalries`). Para o ranking, o servidor lê os `daily_logs` de cada
+participante e devolve só o valor da métrica da competição, dia a dia.
+"Metas batidas" usa as metas de cada um (1 ponto por meta diária batida).
+
 ## Contas e convites
 
 O app é multiusuário, mas só para convidados: cada pessoa gera até 5 códigos em

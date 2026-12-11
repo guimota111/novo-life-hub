@@ -94,7 +94,7 @@ export default function PerfilPage() {
   const used = invites?.filter(i => i.used) ?? [];
 
   return (
-    <AppShell title="Perfil" subtitle="Seu apelido e convites para amigos" icon={UserRound} mascot="/mascot/tamagochi-growing.png">
+    <AppShell title="Perfil" subtitle="Seu apelido e convites para amigos" icon={UserRound}>
       <div className="space-y-4">
         <Panel>
           <PanelTitle icon={UserRound}>Apelido</PanelTitle>
