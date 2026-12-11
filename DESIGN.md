@@ -79,5 +79,4 @@ valendo e agora significam:
   Use um token `-soft` ou um valor fixo.
 - Página nova: componha com `AppShell` e `Panel`. Se ela tiver um mascote próprio,
   registre em `PAGE_MASCOT` dentro de `components/AppShell.tsx`.
-- Áreas de estudo e blocos do Expediente usam cores próprias fixas, listadas nos
-  próprios componentes.
+- Áreas de estudo usam cores próprias fixas, listadas nos próprios componentes.
