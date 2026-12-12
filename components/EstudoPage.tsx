@@ -410,7 +410,7 @@ export default function EstudoPage() {
                     {new Date(s.date + 'T12:00:00').toLocaleDateString('pt-BR')} · {fmtDuration(s.durationMinutes)}
                   </p>
                 </div>
-                <select className={cx(inputCls, 'w-auto py-1.5 text-xs')}
+                <select className={cx(inputCls, 'w-full py-1.5 sm:w-auto sm:max-w-[220px] sm:text-xs')}
                   defaultValue=""
                   onChange={e => handleReviewSession(s.id, e.target.value)}>
                   <option value="">Definir área...</option>
@@ -481,7 +481,7 @@ export default function EstudoPage() {
               onChange={setTlScale}
               options={[
                 { value: 'month',   label: 'Mês' },
-                { value: 'quarter', label: 'Trimestre' },
+                { value: 'quarter', label: 'Trim.' },
                 { value: 'year',    label: 'Ano' },
                 { value: 'all',     label: 'Tudo' },
               ]}
@@ -530,7 +530,7 @@ export default function EstudoPage() {
                             return (
                               <button key={session.id} type="button"
                                 onClick={() => { setSelectedSessionId(session.id); setModal('sessionDetail'); }}
-                                className="flex w-full max-w-[200px] items-center gap-1.5 text-left font-mono text-[9px] font-semibold text-ink-2 hover:text-ink hover:underline">
+                                className="flex w-full max-w-[160px] items-center gap-1.5 text-left font-mono text-[9px] font-semibold text-ink-2 hover:text-ink hover:underline">
                                 <AreaSwatch colorKey={a?.colorKey ?? 'cyan'} className="h-2 w-2" />
                                 <span className="truncate">{a?.name ?? '?'} · {session.topic} ({fmtDuration(session.durationMinutes)})</span>
                               </button>
@@ -605,7 +605,8 @@ export default function EstudoPage() {
                   style={{ flex: 1, height: 80, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
                   className="group/mb">
                   {mins > 0 && (
-                    <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 opacity-0 transition-opacity group-hover/mb:opacity-100">
+                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1 hidden group-hover/mb:block',
+                      month < 2 ? 'left-0' : month > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                       <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[9px] font-semibold text-ink shadow-hard-sm">
                         {hours}h
                       </div>
@@ -843,13 +844,13 @@ export default function EstudoPage() {
                     {selectedSession.topics.map((t, i) => (
                       <li key={i} className="flex items-center gap-2 text-sm">
                         <span className="font-mono text-xs font-semibold text-ink-3">{i + 1}</span>
-                        <span className="min-w-0 flex-1 font-medium text-ink">{t.name}</span>
+                        <span className="min-w-0 flex-1 break-words font-medium text-ink">{t.name}</span>
                         <span className="num shrink-0 text-xs text-ink-2">{fmtDuration(t.minutes)}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="font-bold text-ink">{selectedSession.topic}</p>
+                  <p className="break-words font-bold text-ink">{selectedSession.topic}</p>
                 )}
                 <div className="flex items-center gap-4 font-mono text-xs font-semibold text-ink-2">
                   <span className="flex items-center gap-1">
@@ -858,7 +859,7 @@ export default function EstudoPage() {
                   <span>{new Date(selectedSession.date + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
                 </div>
                 {selectedSession.notes && (
-                  <p className="rule-soft pt-2 text-sm text-ink-2">{selectedSession.notes}</p>
+                  <p className="rule-soft break-words pt-2 text-sm text-ink-2">{selectedSession.notes}</p>
                 )}
               </div>
               <Button variant="low" onClick={() => handleDeleteSession(selectedSession.id)} className="w-full">

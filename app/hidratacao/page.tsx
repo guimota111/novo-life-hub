@@ -382,7 +382,7 @@ export default function HidratacaoPage() {
           <form
             onSubmit={e => { e.preventDefault(); if (dataPassada && mlPassado) addWater(Number(mlPassado), dataPassada); }}
             className="border-t-2 border-ink px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
-            <div className="mb-4 grid grid-cols-2 gap-3">
+            <div className="mb-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Field label="Data">
                 <input type="date" required max={todayStr()} value={dataPassada}
                   onChange={e => setDataPassada(e.target.value)}

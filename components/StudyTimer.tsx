@@ -294,7 +294,7 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
             Tópicos ({liveTopics.length})
           </label>
           <div className="flex gap-2">
-            <input ref={topicInputRef} className={inputCls} value={topicDraft}
+            <input ref={topicInputRef} className={cx(inputCls, 'min-w-0 flex-1')} value={topicDraft}
               onChange={e => setTopicDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddTopic(); } }}
               placeholder="O que você está estudando agora?" />
@@ -369,7 +369,7 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
                 <ul className="space-y-1.5">
                   {fnTopics.map((t, i) => (
                     <li key={i} className="flex items-center gap-2">
-                      <input className={inputCls} value={t.name}
+                      <input className={cx(inputCls, 'min-w-0 flex-1')} value={t.name}
                         onChange={e => setFnTopics(list =>
                           list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
                       <input className={cx(inputCls, 'num w-20 shrink-0 px-2 text-center')}

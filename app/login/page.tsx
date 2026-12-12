@@ -107,7 +107,7 @@ export default function LoginPage() {
             <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="input py-3" autoComplete={isRegistering ? 'new-password' : 'current-password'} />
           </div>
 
-          {error && <p className="rounded-xl bg-low-soft px-3 py-2 text-sm font-bold text-low">{error}</p>}
+          {error && <p className="break-words rounded-xl bg-low-soft px-3 py-2 text-sm font-bold text-low">{error}</p>}
 
           <button type="submit" disabled={submitting} className="btn-solid w-full py-3 text-sm">
             {submitting ? 'Aguarde…' : isRegistering ? 'Criar conta' : 'Entrar'}

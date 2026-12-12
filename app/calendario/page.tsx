@@ -371,7 +371,7 @@ export default function CalendarioPage() {
         </div>
 
         {/* Sidebar */}
-        <aside className="grid content-start items-start gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-1">
+        <aside className="grid content-start items-start gap-4 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-1">
 
           {/* Selected day detail / edit */}
           {selectedDay ? (
@@ -458,14 +458,14 @@ export default function CalendarioPage() {
                   ] as const).map(({ field, label, unit, icon }) => (
                     <div key={field} className="flex items-center gap-2">
                       <MiniIcon icon={icon} />
-                      <span className="flex-1 text-sm font-semibold text-ink">{label}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{label}</span>
                       <div className="flex items-center gap-1">
                         <input
                           type="number"
                           min={0}
                           value={editValues[field] as number}
                           onChange={e => setEditValues(v => ({ ...v, [field]: Math.max(0, Number(e.target.value)) }))}
-                          className="input w-20 px-2 py-1 text-right font-mono"
+                          className="input w-16 px-2 py-1 text-right font-mono"
                         />
                         <span className="label-muted w-8">{unit}</span>
                       </div>
@@ -481,7 +481,7 @@ export default function CalendarioPage() {
                     return (
                       <div key={field} className="flex items-center gap-2">
                         <MiniIcon icon={icon} on={val} />
-                        <span className="flex-1 text-sm font-semibold text-ink">{label}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{label}</span>
                         <button
                           type="button"
                           onClick={() => setEditValues(v => ({ ...v, [field]: !val }))}

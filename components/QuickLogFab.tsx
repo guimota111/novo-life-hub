@@ -167,7 +167,7 @@ export default function QuickLogFab() {
         <div className="fixed inset-0 z-50">
           <div className="scrim absolute inset-0" onClick={() => setOpen(false)} />
 
-          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-paper shadow-card-lg md:bottom-24 md:left-auto md:right-6 md:w-96 md:rounded-[24px]" role="dialog" aria-modal="true" aria-label="Registro rápido">
+          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] bg-paper shadow-card-lg md:bottom-24 md:left-auto md:right-6 md:w-96 md:rounded-[24px]" role="dialog" aria-modal="true" aria-label="Registro rápido">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-rule-soft bg-paper px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-done-soft text-done"><Zap size={15} strokeWidth={2.4} /></span>
@@ -249,7 +249,7 @@ export default function QuickLogFab() {
                       <select
                         value={bookId}
                         onChange={(e) => setBookId(e.target.value)}
-                        className="input mb-2 py-1.5 text-xs"
+                        className="input mb-2 py-1.5 sm:text-xs"
                       >
                         {books.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                       </select>
@@ -289,7 +289,7 @@ export default function QuickLogFab() {
                       <select
                         value={areaId}
                         onChange={(e) => setAreaId(e.target.value)}
-                        className="input mb-2 py-1.5 text-xs"
+                        className="input mb-2 py-1.5 sm:text-xs"
                       >
                         {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                       </select>

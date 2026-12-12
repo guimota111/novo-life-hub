@@ -180,7 +180,7 @@ export default function CreatinaCalendar({ onStreak }: { onStreak?: (n: number) 
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[1.1fr_1fr]">
 
         {/* Hoje */}
         <Panel className="relative">
@@ -227,7 +227,7 @@ export default function CreatinaCalendar({ onStreak }: { onStreak?: (n: number) 
             </button>
           </div>
 
-          <div className="mt-6 flex justify-center gap-2.5 sm:gap-3">
+          <div className="mt-6 flex justify-center gap-1 min-[360px]:gap-2.5 sm:gap-3">
             {week.map(({ label, date }) => {
               const taken = allTakenDays.has(date);
               const isToday = date === todayStr;

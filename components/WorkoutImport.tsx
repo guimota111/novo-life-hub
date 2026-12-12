@@ -90,7 +90,7 @@ export default function WorkoutImport({ existing, onImported }: Props) {
           rows={8}
           spellCheck={false}
           placeholder={'SmartGym\n\nFICHAS\n\nPush A\nUma vez por semana\n\n\nObjetivo:\n...'}
-          className="input mt-4 resize-y font-mono text-xs"
+          className="input mt-4 resize-y font-mono sm:text-xs"
         />
 
         <div className="mt-3 flex flex-wrap items-center gap-2">

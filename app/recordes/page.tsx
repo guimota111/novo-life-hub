@@ -468,7 +468,7 @@ export default function RecordesPage() {
 
       {/* Records table */}
       <div className="border-2 border-ink bg-paper">
-        <div className="hidden items-center gap-4 border-b-2 border-ink px-4 py-2.5 sm:grid sm:grid-cols-[1fr_auto_auto_auto] sm:px-5">
+        <div className="hidden items-center gap-4 border-b-2 border-ink px-4 py-2.5 lg:grid lg:grid-cols-[1fr_auto_auto_auto] sm:px-5">
           <span className="label-muted">Métrica</span>
           <span className="label-muted w-28 text-center">Melhor dia</span>
           <span className="label-muted w-28 text-center">Melhor semana</span>
@@ -492,8 +492,8 @@ export default function RecordesPage() {
                     <Icon size={16} strokeWidth={2.4} className="shrink-0 text-ink" />
                     <span className="truncate text-sm font-bold text-ink">{row.label}</span>
                   </div>
-                  <div className="inset flex items-center gap-3 px-3 py-1.5">
-                    <span className="label-muted">{streakLabel}</span>
+                  <div className="inset flex shrink-0 items-center gap-3 px-3 py-1.5">
+                    <span className="label-muted hidden min-[400px]:inline">{streakLabel}</span>
                     <span className={cx('num text-sm', loading ? 'text-ink-3' : 'text-ink')}>{dayVal}</span>
                   </div>
                 </div>
@@ -501,20 +501,20 @@ export default function RecordesPage() {
             }
 
             return (
-              <div key={row.id} className="flex flex-col gap-3 px-4 py-3 transition hover:bg-paper-2 sm:grid sm:grid-cols-[1fr_auto_auto_auto] sm:items-center sm:gap-4 sm:px-5">
+              <div key={row.id} className="flex flex-col gap-3 px-4 py-3 transition hover:bg-paper-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_auto_auto] lg:items-center lg:gap-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <Icon size={16} strokeWidth={2.4} className="shrink-0 text-ink" />
                   <span className="truncate text-sm font-bold text-ink">{row.label}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 sm:contents">
+                <div className="grid grid-cols-3 gap-2 lg:contents">
                   {[
                     { label: 'Dia', v: dayVal },
                     { label: 'Semana', v: loading ? '—' : weekVal! },
                     { label: 'Mês', v: loading ? '—' : monthVal! },
                   ].map(({ label, v }, j) => (
-                    <div key={j} className="inset px-2 py-1.5 text-center sm:w-28">
+                    <div key={j} className="inset px-2 py-1.5 text-center lg:w-28">
                       <p className={cx('num text-sm', loading || v === '0' ? 'text-ink-3' : 'text-ink')}>{v}</p>
-                      <p className="label-muted mt-0.5 text-[9px] sm:hidden">{label}</p>
+                      <p className="label-muted mt-0.5 text-[9px] lg:hidden">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -620,7 +620,7 @@ export default function RecordesPage() {
                   <Icon size={14} strokeWidth={2.4} />
                 </div>
 
-                <p className={cx('text-[10px] font-bold leading-tight', earned ? 'text-ink' : 'bg-paper px-0.5 text-ink-2')}>
+                <p className={cx('w-full hyphens-auto break-words text-[10px] font-bold leading-tight', earned ? 'text-ink' : 'bg-paper px-0.5 text-ink-2')}>
                   {t.nome}
                 </p>
 
@@ -631,8 +631,8 @@ export default function RecordesPage() {
                 {/* Tooltip — só no desktop: no celular um troféu de borda ficaria
                     metade fora da tela, então lá o detalhe vira a folha fixa abaixo. */}
                 <div className={cx(
-                  'dialog pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 hidden w-44 -translate-x-1/2 px-3 py-2 text-left shadow-hard-sm transition-opacity duration-150 group-hover:opacity-100 sm:block',
-                  tooltipOpen ? 'opacity-100' : 'opacity-0',
+                  'dialog pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 hidden w-36 -translate-x-1/2 px-3 py-2 text-left shadow-hard-sm',
+                  tooltipOpen ? 'sm:block' : 'sm:group-hover:block',
                 )}>
                   <Tag className="mb-1.5">{t.cat}</Tag>
                   <p className="text-xs font-medium leading-snug text-ink">{t.req}</p>

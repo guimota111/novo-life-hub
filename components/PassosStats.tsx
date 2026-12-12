@@ -94,7 +94,7 @@ function BarChart({ bars, maxVal, goalSteps, showGoalLine = false }: {
           <div className="pointer-events-none absolute left-0 right-0 z-10 border-t-2 border-dashed border-ink"
             style={{ bottom: goalBottom }} />
         )}
-        {bars.map(({ key, label, steps, km, isToday, isFuture }) => {
+        {bars.map(({ key, label, steps, km, isToday, isFuture }, i) => {
           const h = maxVal > 0 && steps > 0 && !isFuture
             ? Math.max((steps / maxVal) * CHART_H, 2) : 0;
           return (
@@ -102,7 +102,8 @@ function BarChart({ bars, maxVal, goalSteps, showGoalLine = false }: {
               style={{ flex: 1, height: CHART_H, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
               className="group/bar">
               {steps > 0 && !isFuture && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 -translate-x-1/2 opacity-0 transition-opacity group-hover/bar:opacity-100">
+                <div className={cx('pointer-events-none absolute bottom-full z-30 mb-1.5 hidden group-hover/bar:block',
+                  i < 3 ? 'left-0' : i >= bars.length - 3 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                   <div className="dialog px-2.5 py-1.5 font-mono shadow-hard-sm" style={{ minWidth: 76 }}>
                     <p className="whitespace-nowrap text-center text-[10px] font-semibold text-ink">{steps.toLocaleString('pt-BR')} passos</p>
                     {km > 0 && <p className="text-center text-[9px] text-ink-2">{km.toFixed(2)} km</p>}
@@ -390,7 +391,7 @@ export default function PassosStats() {
         </Panel>
         <Panel>
           <PanelTitle icon={Ruler}>Distância</PanelTitle>
-          <p className="num text-4xl leading-none text-ink">
+          <p className="num text-3xl leading-none text-ink lg:text-4xl">
             {todayKm.toFixed(2)}<span className="ml-1 font-mono text-base font-medium text-ink-2">km</span>
           </p>
           <p className="label-muted mt-2">hoje</p>
@@ -490,7 +491,7 @@ export default function PassosStats() {
                 )}>
                 {/* conteúdo sobre um chip de papel, pra ler em cima da hachura / cor */}
                 <div className={cx(
-                  'flex min-w-[1.75rem] flex-col items-center gap-px px-1 py-0.5 leading-none',
+                  'flex min-w-0 max-w-full flex-col items-center gap-px px-0.5 py-0.5 leading-none',
                   isFuture ? 'text-ink-3' : 'bg-paper text-ink',
                 )}>
                   <span className="text-xs font-semibold">{day}</span>
@@ -498,7 +499,7 @@ export default function PassosStats() {
                     <span className="text-[9px] font-semibold">{fmtSteps(steps)}</span>
                   )}
                   {km > 0 && !isFuture && (
-                    <span className="text-[8px] text-ink-2">{km.toFixed(1)}km</span>
+                    <span className="hidden text-[8px] text-ink-2 min-[400px]:inline">{km.toFixed(1)}km</span>
                   )}
                 </div>
               </div>

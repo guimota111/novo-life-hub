@@ -104,7 +104,7 @@ export default function CalendarHeatmap({
         />
         {cell?.tooltip && (
           <div
-            className="pointer-events-none absolute z-30 opacity-0 transition-opacity group-hover/cell:pointer-events-auto group-hover/cell:opacity-100"
+            className="pointer-events-auto absolute z-30 hidden group-hover/cell:block"
             style={{ bottom: '100%', marginBottom: 6, ...pos }}
           >
             <div className="dialog px-2.5 py-1.5 shadow-hard-sm" style={{ minWidth: 120 }}>

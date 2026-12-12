@@ -259,14 +259,14 @@ export default function WorkoutLogForm({ data, onSaved, onDataChanged }: Props) 
 
               {!ex.skipped && (
                 <div className="mt-3 space-y-1.5">
-                  <div className="label-muted grid grid-cols-[1fr_1fr_1fr_2rem] gap-1.5 px-1">
+                  <div className="label-muted grid grid-cols-[1fr_1fr_1fr_2.25rem] gap-1.5 px-1">
                     <span className="text-center">Séries</span>
                     <span className="text-center">{ex.groups[0]?.durationSec != null ? 'Seg' : 'Reps'}</span>
                     <span className="text-center">Kg</span>
                     <span />
                   </div>
                   {ex.groups.map((g, gi) => (
-                    <div key={gi} className="grid grid-cols-[1fr_1fr_1fr_2rem] items-center gap-1.5">
+                    <div key={gi} className="grid grid-cols-[1fr_1fr_1fr_2.25rem] items-center gap-1.5">
                       <input inputMode="numeric" value={g.sets} onChange={e => updateGroup(ei, gi, { sets: e.target.value })} className={inputCls} placeholder="4" />
                       <input inputMode="numeric" value={g.durationSec != null ? String(g.durationSec) : g.reps}
                         onChange={e => g.durationSec != null ? updateGroup(ei, gi, { durationSec: Number(e.target.value) || null }) : updateGroup(ei, gi, { reps: e.target.value })}

@@ -181,7 +181,7 @@ export default function TreinosTab({ onGymDaysChanged }: Props) {
                         {s.exercises.map(e => (
                           <div key={e.key} className="flex items-baseline justify-between gap-3 text-xs">
                             <span className={cx('min-w-0 flex-1 truncate', e.performed.length ? 'text-ink' : 'text-ink-3 line-through')}>{e.name}</span>
-                            <span className={cx('shrink-0 font-mono', e.performed.length ? 'text-ink' : 'text-ink-3')}>
+                            <span className={cx('min-w-0 max-w-[65%] text-right font-mono', e.performed.length ? 'text-ink' : 'text-ink-3')}>
                               {e.performed.length ? fmtGroups(e.performed) : 'pulado'}
                             </span>
                           </div>

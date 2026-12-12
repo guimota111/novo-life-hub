@@ -484,7 +484,7 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
           {kind === 'active' && cfg.platforms && (
             <Button size="sm" onClick={() => patch(m, { metric: Math.round((m.metric + 1) * 10) / 10 })}>+1h</Button>
           )}
-          {kind !== 'dropped' && <Button size="sm" variant="done" onClick={() => openDone(m)}><Check size={12} /> {cfg.doneAction}</Button>}
+          {kind !== 'dropped' && <Button size="sm" variant="done" onClick={() => openDone(m)} aria-label={cfg.doneAction}><Check size={12} /><span className="hidden min-[400px]:inline">{cfg.doneAction}</span></Button>}
           {kind === 'dropped' && <Button size="sm" onClick={() => openEdit(m)}><Pencil size={12} /> Editar</Button>}
         </div>
       </div>
@@ -671,7 +671,8 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
               return (
                 <div key={month} className="group/mb relative flex flex-1 items-end" style={{ height: 80 }}>
                   {count > 0 && (
-                    <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 opacity-0 transition-opacity group-hover/mb:opacity-100">
+                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1 hidden group-hover/mb:block',
+                      month < 2 ? 'left-0' : month > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                       <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[10px] font-semibold shadow-hard-sm">
                         {count} {count > 1 ? cfg.plural : cfg.singular} · {cfg.metric.format(total)}
                       </div>

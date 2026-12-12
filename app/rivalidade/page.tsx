@@ -88,13 +88,13 @@ export default function RivalidadePage() {
   return (
     <AppShell title="Rivalidade" subtitle="Compita com seus amigos nos hábitos" icon={Swords}>
       <div className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <Panel>
             <PanelTitle icon={LogIn}>Entrar numa competição</PanelTitle>
             <p className="mb-3 text-sm font-medium text-ink-2">Cole o código que seu amigo mandou.</p>
             <div className="flex gap-2">
               <input value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} placeholder="CÓDIGO" maxLength={12}
-                className="input flex-1 py-2.5 font-mono tracking-widest" />
+                className="input min-w-0 flex-1 py-2.5 font-mono tracking-widest" />
               <button onClick={join} disabled={joining || joinCode.trim().length < 8} className="btn-solid px-5 py-2.5">
                 {joining ? 'Entrando…' : 'Entrar'}
               </button>
