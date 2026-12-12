@@ -44,6 +44,18 @@ Os dados ficam em `rivalries/{id}`, só acessíveis pelo servidor
 participante e devolve só o valor da métrica da competição, dia a dia.
 "Metas batidas" usa as metas de cada um (1 ponto por meta diária batida).
 
+## Amigos (lazer)
+
+Em `/amigos` (grupo Lazer) cada um vê o que os outros usuários estão
+assistindo, lendo e jogando, com as notas: "Agora" (em andamento ou terminado
+há pouco), "Indicações" (nota 7 ou mais e que você ainda não tem, com botão
+para pôr na sua lista) e "Por pessoa" (lista do amigo e o que vocês dois
+avaliaram). Só aparece quem escolheu "Mostrar meu lazer"
+(`users/{uid}/settings/sharing.lazer`; sem escolha vale `SHARING_DEFAULT` em
+`lib/social.ts`). Os dados saem pela rota `/api/social/lazer` (Admin SDK),
+só com título, autor, gêneros, capa, situação, nota e data; as anotações
+escritas nunca saem da conta. As regras do Firestore não mudam.
+
 ## Contas e convites
 
 O app é multiusuário, mas só para convidados: cada pessoa gera até 5 códigos em

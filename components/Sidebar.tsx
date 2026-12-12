@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   Droplet, Film, HeartPulse, Home, BookOpen, Pill,
   LogOut, Calendar, Trophy, Target, KeyRound, X, Check,
-  Footprints, GraduationCap, Menu, Wind, Sprout, Tv, Gamepad2, UserRound, Swords,
+  Footprints, GraduationCap, Menu, Wind, Sprout, Tv, Gamepad2, UserRound, Swords, Users,
 } from 'lucide-react';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
@@ -48,6 +48,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
       { label: 'Filmes', href: '/filmes', icon: Film },
       { label: 'Séries', href: '/series', icon: Tv },
       { label: 'Jogos',  href: '/jogos',  icon: Gamepad2 },
+      { label: 'Amigos', href: '/amigos', icon: Users },
     ],
   },
 ];
