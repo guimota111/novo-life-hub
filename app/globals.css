@@ -29,9 +29,13 @@
   color: var(--ink);
 }
 
+/* clip corta o que passar da largura da tela sem transformar o body num
+   contêiner de rolagem (hidden fazia isso e, no iPhone, não impedia o arrasto
+   lateral). hidden fica de reserva para navegadores sem clip. */
 html, body {
   min-height: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -53,7 +57,7 @@ body {
 ::selection { background: var(--c-done-soft); color: var(--ink); }
 
 input, select, textarea, button { font-family: inherit; }
-input[type='date'], input[type='time'] { color-scheme: light; }
+input[type='date'], input[type='time'] { color-scheme: light; min-width: 0; }
 input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--c-done); }
 
 /* Toda caixa com borda inteira ganha cantos arredondados (as páginas usam
@@ -131,7 +135,9 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
   /* Campo de formulário */
   .input {
-    @apply w-full rounded-xl border border-rule bg-paper px-3 py-2.5 text-sm font-semibold text-ink placeholder:text-ink-3 outline-none transition;
+    /* text-base no celular: com menos de 16px o iPhone dá zoom ao tocar no
+       campo e a página fica ampliada, arrastando para o lado. */
+    @apply w-full min-w-0 rounded-xl border border-rule bg-paper px-3 py-2.5 text-base font-semibold text-ink placeholder:text-ink-3 outline-none transition sm:text-sm;
     @apply focus:border-done focus:ring-4 focus:ring-done-soft;
   }
   .field-label {
@@ -191,6 +197,10 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   .dialog {
     @apply rounded-t-[28px] bg-paper shadow-card-lg sm:rounded-[28px];
   }
+
+  /* Altura máxima das folhas e modais. dvh desconta as barras do navegador no
+     celular; vh fica de reserva para navegadores antigos. */
+  .max-h-sheet { max-height: 92vh; max-height: 92dvh; }
 
   .rule { @apply border-t border-rule; }
   .rule-soft { @apply border-t border-rule-soft; }
@@ -261,6 +271,24 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
 @media (prefers-reduced-motion: reduce) {
   [class*='mascot-'] { animation: none; }
+}
+
+/* iPhone/iPad: nenhum campo abaixo de 16px, senão o Safari amplia a página ao
+   focar e ela passa a arrastar para os lados. Vale também para campos que não
+   usam .input (selects e textareas com text-xs). */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+  /* O campo de data nativo do iOS ignora a largura e vaza da coluna. */
+  input[type='date'].input,
+  input[type='time'].input {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 2.75rem;
+  }
 }
 
 /* Espaço para a barra inferior no celular */

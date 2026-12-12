@@ -147,8 +147,8 @@ export default function MetasPage() {
             const val = form[field.key];
             return (
               <div key={field.key} className="panel">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  <div className="flex items-center gap-3 sm:w-64">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
+                  <div className="flex items-center gap-3 lg:w-64">
                     <IconBox icon={field.icon} size={18} className="h-11 w-11" />
                     <div className="min-w-0">
                       <p className="font-bold text-ink">{field.label}</p>
@@ -164,15 +164,15 @@ export default function MetasPage() {
                       step={field.step}
                       value={val}
                       onChange={e => set(field.key, Number(e.target.value))}
-                      className="flex-1 accent-ink"
+                      className="min-w-0 flex-1 accent-ink"
                     />
-                    <div className="w-28 shrink-0 text-right sm:w-36">
+                    <div className="w-28 shrink-0 text-right lg:w-36">
                       <p className="num text-xl leading-none text-ink">{formatValue(field.key, val)}</p>
                       <p className="label-muted mt-1">{field.unit}</p>
                     </div>
                   </div>
 
-                  <div className="flex gap-2 sm:ml-4">
+                  <div className="flex gap-2 lg:ml-4">
                     <button
                       type="button"
                       onClick={() => set(field.key, Math.max(field.min, val - field.step))}

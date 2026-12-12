@@ -118,7 +118,7 @@ export default function MascotGalleryModal({ open, onClose }: { open: boolean; o
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="mascot-gallery-title">
       <button className="scrim absolute inset-0" onClick={onClose} aria-label="Fechar galeria" />
 
-      <section className="dialog relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden">
+      <section className="dialog relative flex max-h-sheet w-full max-w-6xl flex-col overflow-hidden">
         <header className="flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-ink">

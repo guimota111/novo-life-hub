@@ -156,12 +156,12 @@ export function StatTile({ label, value, sub, icon: Icon, className, tone }: {
   label: ReactNode; value: ReactNode; sub?: ReactNode; icon?: ElementType; className?: string; tone?: 'done' | 'part' | 'low' | 'hi';
 }) {
   return (
-    <div className={cx('inset flex flex-col gap-1.5 p-4', className)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="label-muted leading-tight">{label}</span>
-        {Icon && <Icon size={13} className={tone ? TEXT_CLASS[tone] : 'text-ink'} strokeWidth={2.4} />}
+    <div className={cx('inset flex min-w-0 flex-col gap-1.5 p-3 sm:p-4', className)}>
+      <div className="flex items-start justify-between gap-1.5">
+        <span className="label-muted min-w-0 hyphens-auto break-words leading-tight">{label}</span>
+        {Icon && <Icon size={13} className={cx('shrink-0', tone ? TEXT_CLASS[tone] : 'text-ink')} strokeWidth={2.4} />}
       </div>
-      <span className={cx('num text-2xl leading-none truncate', tone && TEXT_CLASS[tone])}>{value}</span>
+      <span className={cx('num text-xl leading-none truncate sm:text-2xl', tone && TEXT_CLASS[tone])}>{value}</span>
       {sub && <span className="text-[11px] font-bold text-ink-3 truncate">{sub}</span>}
     </div>
   );
@@ -185,7 +185,7 @@ export function Modal({ title, onClose, children, wide = false, eyebrow }: {
   return (
     <div className="scrim fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={cx('dialog max-h-[92vh] w-full overflow-y-auto overscroll-contain', wide ? 'sm:max-w-3xl' : 'sm:max-w-md')}
+      <div className={cx('dialog max-h-sheet w-full overflow-y-auto overflow-x-hidden overscroll-contain', wide ? 'sm:max-w-3xl' : 'sm:max-w-md')}
         role="dialog" aria-modal="true">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-rule-soft bg-paper px-5 py-4 sm:px-6">
           <div className="min-w-0">

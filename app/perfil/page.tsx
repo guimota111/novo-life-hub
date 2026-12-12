@@ -106,7 +106,7 @@ export default function PerfilPage() {
             </button>
           </div>
           {nameError && <p className="mt-2 text-sm font-bold text-low">{nameError}</p>}
-          <p className="mt-2 text-xs font-medium text-ink-3">{user?.email}</p>
+          <p className="mt-2 break-all text-xs font-medium text-ink-3">{user?.email}</p>
         </Panel>
 
         <Panel>

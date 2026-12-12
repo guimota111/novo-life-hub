@@ -871,7 +871,7 @@ export default function LeituraPage() {
             onChange={setTlScale}
             options={[
               { value: 'month',   label: 'Mês' },
-              { value: 'quarter', label: 'Trimestre' },
+              { value: 'quarter', label: 'Trim.' },
               { value: 'year',    label: 'Ano' },
               { value: 'all',     label: 'Tudo' },
             ]}
@@ -900,7 +900,7 @@ export default function LeituraPage() {
         ) : (
           <div>
             {/* X-axis ticks */}
-            <div className="relative mb-2 ml-20 h-5 border-b-2 border-ink sm:ml-28">
+            <div className="relative mb-2 ml-[88px] h-5 border-b-2 border-ink sm:ml-[120px]">
               {tlTicks.map((tick, i) => (
                 <span key={i}
                   className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center"
@@ -986,7 +986,8 @@ export default function LeituraPage() {
                 <div key={month} style={{ flex: 1, height: 80, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
                   className="group/mb">
                   {total > 0 && (
-                    <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 opacity-0 transition-opacity group-hover/mb:opacity-100">
+                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1 hidden group-hover/mb:block',
+                      month < 2 ? 'left-0' : month > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                       <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[9px] font-semibold text-ink shadow-hard-sm">
                         {total} pág.
                       </div>

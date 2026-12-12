@@ -220,7 +220,7 @@ export default function Sidebar() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="scrim absolute inset-0" onClick={() => { setMobileOpen(false); setPasswordMode(false); }} />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[92vh] flex-col overflow-y-auto overscroll-contain rounded-t-[28px] bg-cream shadow-card-lg">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-sheet flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] bg-cream shadow-card-lg">
             <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-paper-3" />
             <div className="flex items-center gap-3 px-4 py-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-paper shadow-card">

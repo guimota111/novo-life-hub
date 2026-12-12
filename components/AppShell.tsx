@@ -52,12 +52,12 @@ export default function AppShell({
   const src = mascot ?? pageMascot(pathname);
 
   return (
-    <div className="min-h-screen text-ink">
+    <div className="min-h-screen overflow-x-clip text-ink">
       <div className="flex min-h-screen w-full">
         <Sidebar />
         <section className="min-w-0 flex-1 px-4 pb-12 pt-4 sm:px-8 sm:pt-6">
           <div className="mx-auto w-full max-w-[1100px]">
-            <header className="mb-5 flex items-center justify-between gap-4 sm:mb-6">
+            <header className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mb-6">
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                 <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper shadow-card sm:h-14 sm:w-14">
                   <Image src={src} alt="" width={44} height={44} className="h-9 w-9 object-contain sm:h-11 sm:w-11" priority />

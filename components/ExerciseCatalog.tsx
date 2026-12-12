@@ -148,7 +148,7 @@ function ExerciseDetail({ exercise, data }: { exercise: ExerciseDoc; data: Worko
   return (
     <div className="border-t-2 border-ink bg-paper-2 p-3 sm:p-4">
       {history.length > 0 && pr && (
-        <div className="mb-4 grid grid-cols-3 gap-2">
+        <div className="mb-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-3">
           <StatTile label="Recorde" value={hasLoad ? `${fmtKg(pr.weight)} × ${pr.reps}` : `${Math.max(...history.map(p => p.reps))} reps`} sub={hasLoad ? fmtDatePt(pr.date, true) : undefined} icon={Trophy} tone="done" className="bg-paper" />
           <StatTile label="1RM estimado" value={hasLoad && pr.e1rm > 0 ? fmtKg(Math.round(pr.e1rm)) : '—'} sub={hasLoad && pr.e1rm > 0 ? `Epley · ${fmtDatePt(pr.e1rmDate)}` : undefined} className="bg-paper" />
           <StatTile label="Último" value={last ? (hasLoad ? `${fmtKg(last.weight)} × ${last.reps}` : `${last.reps} reps`) : '—'} sub={last ? fmtDatePt(last.date, true) : undefined} className="bg-paper" />
@@ -165,7 +165,7 @@ function ExerciseDetail({ exercise, data }: { exercise: ExerciseDoc; data: Worko
               <div key={p.sessionId} className="flex items-baseline justify-between gap-3 py-1.5 font-mono text-xs">
                 <span className="shrink-0 text-ink-2">{fmtDatePt(p.date, true)}</span>
                 <span className="min-w-0 flex-1 truncate text-ink-3">{p.templateName}</span>
-                <span className="shrink-0 font-semibold text-ink">{fmtGroups(p.performed)}</span>
+                <span className="min-w-0 max-w-[60%] text-right font-semibold text-ink">{fmtGroups(p.performed)}</span>
                 {pr && p.date === pr.date && hasLoad && <Trophy size={12} className="shrink-0 text-done" />}
               </div>
             ))}
