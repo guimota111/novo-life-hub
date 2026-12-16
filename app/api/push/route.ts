@@ -4,8 +4,9 @@ import { adminDb } from '@/lib/firebase-admin';
 import { getRequestUid } from '@/lib/apiAuth';
 
 // POST /api/push  body: { title, body, url? }
-// Envia uma notificação para o próprio usuário logado, usando a inscrição
-// salva em users/{uid}/settings/push_subscription. Precisa do cabeçalho
+// Envia uma notificação para todos os aparelhos do próprio usuário logado
+// (users/{uid}/push_subscriptions/*; se ainda não houver nenhum, usa o
+// documento antigo settings/push_subscription). Precisa do cabeçalho
 // Authorization: Bearer <ID token>.
 export async function POST(req: NextRequest) {
   const uid = await getRequestUid(req);
@@ -17,28 +18,58 @@ export async function POST(req: NextRequest) {
     process.env.VAPID_PRIVATE_KEY!,
   );
 
-  const subRef = adminDb.collection('users').doc(uid).collection('settings').doc('push_subscription');
+  const userRef = adminDb.collection('users').doc(uid);
+  const legacyRef = userRef.collection('settings').doc('push_subscription');
 
+  let payload: string;
   try {
     const { title, body, url } = await req.json();
-    const subscription = (await subRef.get()).data();
+    payload = JSON.stringify({
+      title: String(title ?? ''),
+      body: String(body ?? ''),
+      url: typeof url === 'string' ? url : '/recordes',
+    });
+  } catch {
+    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+  }
 
-    if (!subscription?.endpoint) {
+  try {
+    const subsSnap = await userRef.collection('push_subscriptions').get();
+    const targets: { ref: FirebaseFirestore.DocumentReference; sub: webpush.PushSubscription }[] =
+      subsSnap.docs
+        .map(d => ({ ref: d.ref, sub: d.data() as webpush.PushSubscription }))
+        .filter(t => !!t.sub?.endpoint);
+
+    if (!targets.length) {
+      const legacy = (await legacyRef.get()).data() as webpush.PushSubscription | undefined;
+      if (legacy?.endpoint) targets.push({ ref: legacyRef, sub: legacy });
+    }
+    if (!targets.length) {
       return NextResponse.json({ error: 'Notificações não ativadas' }, { status: 400 });
     }
 
-    await webpush.sendNotification(
-      subscription as webpush.PushSubscription,
-      JSON.stringify({ title: String(title ?? ''), body: String(body ?? ''), url: typeof url === 'string' ? url : '/recordes' }),
-    );
+    let sent = 0, expired = 0;
+    await Promise.all(targets.map(async t => {
+      try {
+        await webpush.sendNotification(t.sub, payload);
+        sent++;
+      } catch (err: any) {
+        // 404/410 = inscrição que não existe mais (app removido, permissão retirada)
+        if (err?.statusCode === 404 || err?.statusCode === 410) {
+          expired++;
+          if (t.ref.id === 'push_subscription') await t.ref.set({});
+          else await t.ref.delete();
+        } else {
+          console.error('[push]', err?.statusCode ?? err);
+        }
+      }
+    }));
 
-    return NextResponse.json({ ok: true });
-  } catch (err: any) {
-    // 410 = subscription expired / unsubscribed
-    if (err?.statusCode === 410) {
-      await subRef.set({});
+    if (!sent && expired === targets.length) {
       return NextResponse.json({ error: 'subscription expirada', expired: true }, { status: 410 });
     }
+    return NextResponse.json({ ok: true, sent, expired });
+  } catch (err) {
     console.error('[push]', err);
     return NextResponse.json({ error: 'Erro ao enviar notificação' }, { status: 500 });
   }

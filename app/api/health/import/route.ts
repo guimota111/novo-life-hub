@@ -83,9 +83,9 @@ async function processAndWrite(userId: string, metrics: Metric[]): Promise<numbe
 // Health Auto Export probes with GET before sending POST data.
 // ts: Date.now() forces a unique body/ETag on every request — prevents 304 which blocks the POST.
 export async function GET(request: NextRequest) {
-  const params = Object.fromEntries(request.nextUrl.searchParams.entries());
-  console.log('[health/import GET] params:', JSON.stringify(params));
-  return NextResponse.json({ ok: true, ts: Date.now(), params }, {
+  // Não devolve nem registra os parâmetros: o token vai na URL.
+  console.log('[health/import GET] probe, token present:', request.nextUrl.searchParams.has('token'));
+  return NextResponse.json({ ok: true, ts: Date.now() }, {
     status: 200,
     headers: {
       'Cache-Control': 'no-store, no-cache, must-revalidate',

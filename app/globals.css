@@ -293,5 +293,5 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
 /* Espaço para a barra inferior no celular */
 @media (max-width: 767px) {
-  body { padding-bottom: 5rem; }
+  body { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }

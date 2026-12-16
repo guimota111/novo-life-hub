@@ -9,6 +9,7 @@ import { Panel, PanelTitle, Tag, Empty } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
 import { authedFetch } from '@/lib/authedFetch';
+import { copyText } from '@/lib/platform';
 
 interface Invite { code: string; used: boolean; createdAt: number }
 
@@ -84,8 +85,12 @@ export default function PerfilPage() {
         await navigator.share({ title: 'Tamagochi Me', text: `Vem competir comigo no Tamagochi! Código: ${code}`, url: link });
         return;
       }
-    } catch { /* usuário cancelou o compartilhamento: cai no copiar */ }
-    await navigator.clipboard.writeText(link);
+    } catch (e) {
+      // Cancelou a folha de compartilhar: não faz mais nada (copiar depois
+      // disso falha no Safari, que já perdeu o toque do usuário).
+      if ((e as DOMException)?.name === 'AbortError') return;
+    }
+    if (!(await copyText(link))) return;
     setCopied(code);
     setTimeout(() => setCopied(null), 2000);
   };

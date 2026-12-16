@@ -7,6 +7,7 @@ import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChevronLeft, ChevronRight, Copy, Check, Wifi } from 'lucide-react';
 import { Panel, cx } from '@/components/ui';
+import { copyText, randomId } from '@/lib/platform';
 
 const MONTHS_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -80,7 +81,7 @@ export default function CreatinaCalendar({ onStreak }: { onStreak?: (n: number) 
       if (snap.exists()) {
         setNfcToken(snap.data().token);
       } else {
-        const token = crypto.randomUUID();
+        const token = randomId();
         await setDoc(ref, { token, userId: user.uid });
         setNfcToken(token);
       }
@@ -129,7 +130,7 @@ export default function CreatinaCalendar({ onStreak }: { onStreak?: (n: number) 
 
   const copyUrl = () => {
     if (!nfcToken || !origin) return;
-    navigator.clipboard.writeText(`${origin}/api/creatina/toggle?token=${nfcToken}`);
+    void copyText(`${origin}/api/creatina/toggle?token=${nfcToken}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

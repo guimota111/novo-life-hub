@@ -13,6 +13,7 @@ import {
   addTopic as addTopicTo, topicsWithMinutes, formatElapsed, sessionDate,
 } from '@/lib/studyTimer';
 import { Panel, Field, inputCls, Button, Modal, Tag, cx } from '@/components/ui';
+import { copyText, randomId } from '@/lib/platform';
 
 export interface FinishPayload {
   areaId: string | null;
@@ -186,7 +187,7 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
     if (snap.exists()) {
       setToken(snap.data().token);
     } else {
-      const t = crypto.randomUUID();
+      const t = randomId();
       await setDoc(r, { token: t, userId: user.uid });
       setToken(t);
     }
@@ -195,7 +196,7 @@ export default function StudyTimer({ areas, subAreaSuggestions, onFinish }: Prop
   useEffect(() => { if (showShortcuts) loadToken(); }, [showShortcuts, loadToken]);
 
   function copy(text: string, key: string) {
-    navigator.clipboard.writeText(text);
+    void copyText(text);
     setCopied(key);
     setTimeout(() => setCopied(c => (c === key ? null : c)), 1500);
   }

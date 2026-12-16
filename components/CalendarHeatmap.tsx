@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
+import { useTapToggle } from '@/lib/useTapToggle';
 
 const DAY_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']; // Seg..Dom
 const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -29,6 +30,7 @@ interface CalendarHeatmapProps {
 export default function CalendarHeatmap({
   start, end, today, getCell, emptyClass = 'lv0',
 }: CalendarHeatmapProps) {
+  const tap = useTapToggle<string>();
   const gridStart = useMemo(() => {
     const d = new Date(start);
     const dow = (d.getDay() + 6) % 7; // 0 = segunda
@@ -97,14 +99,15 @@ export default function CalendarHeatmap({
       anchor === 'end'   ? { right: 0 } :
       { left: '50%', transform: 'translateX(-50%)' };
     return (
-      <div key={key} className={`group/cell relative ${fill ? 'aspect-square' : ''}`}>
+      <div key={key} className={`group/cell relative ${fill ? 'aspect-square' : ''} ${cell?.tooltip ? 'cursor-pointer' : ''}`}
+        onClick={cell?.tooltip ? () => tap.toggle(key) : undefined}>
         <div
           className={`cell ${cls} ${fill ? 'h-full w-full' : ''} ${isToday ? 'today-ring' : ''}`}
           style={fill ? undefined : { width: CELL, height: CELL }}
         />
         {cell?.tooltip && (
           <div
-            className="pointer-events-auto absolute z-30 hidden group-hover/cell:block"
+            className={`pointer-events-none absolute z-30 ${tap.active === key ? 'block' : 'hidden group-hover/cell:block'}`}
             style={{ bottom: '100%', marginBottom: 6, ...pos }}
           >
             <div className="dialog px-2.5 py-1.5 shadow-hard-sm" style={{ minWidth: 120 }}>
@@ -118,7 +121,7 @@ export default function CalendarHeatmap({
 
   if (isMonthGrid) {
     return (
-      <div className="w-full max-w-[420px]">
+      <div ref={tap.ref} className="w-full max-w-[420px]">
         <div className="mb-1 grid grid-cols-7 gap-[3px]">
           {DAY_LETTERS.map((d, i) => (
             <div key={i} className="text-center font-mono text-[10px] font-semibold text-ink-2">{d}</div>
@@ -136,7 +139,7 @@ export default function CalendarHeatmap({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div ref={tap.ref} className="overflow-x-auto">
       <div style={{ minWidth: weeks * (CELL + GAP) + 28 }}>
         <div className="relative mb-1 ml-7" style={{ height: 12 }}>
           {monthLabels.map((m, i) => (

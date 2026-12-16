@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { useTapToggle } from '@/lib/useTapToggle';
 import { collection, doc, getDocs, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,6 +10,7 @@ import {
   Footprints, Ruler, Flame, Trophy, Copy, Check, Wifi,
   ChevronLeft, ChevronRight, Upload, RefreshCw,
 } from 'lucide-react';
+import { copyText, randomId } from '@/lib/platform';
 
 const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MONTHS_SHORT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -87,8 +89,9 @@ function BarChart({ bars, maxVal, goalSteps, showGoalLine = false }: {
   const goalBottom = showGoalLine && maxVal > 0 && goalSteps <= maxVal
     ? (goalSteps / maxVal) * CHART_H : null;
 
+  const tap = useTapToggle<string>();
   return (
-    <div>
+    <div ref={tap.ref}>
       <div className="relative flex items-end gap-px border-b-2 border-ink" style={{ height: CHART_H, overflow: 'visible' }}>
         {goalBottom !== null && (
           <div className="pointer-events-none absolute left-0 right-0 z-10 border-t-2 border-dashed border-ink"
@@ -100,9 +103,10 @@ function BarChart({ bars, maxVal, goalSteps, showGoalLine = false }: {
           return (
             <div key={key}
               style={{ flex: 1, height: CHART_H, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
-              className="group/bar">
+              className="group/bar" onClick={() => tap.toggle(key)}>
               {steps > 0 && !isFuture && (
-                <div className={cx('pointer-events-none absolute bottom-full z-30 mb-1.5 hidden group-hover/bar:block',
+                <div className={cx('pointer-events-none absolute bottom-full z-30 mb-1.5',
+                  tap.active === key ? 'block' : 'hidden group-hover/bar:block',
                   i < 3 ? 'left-0' : i >= bars.length - 3 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                   <div className="dialog px-2.5 py-1.5 font-mono shadow-hard-sm" style={{ minWidth: 76 }}>
                     <p className="whitespace-nowrap text-center text-[10px] font-semibold text-ink">{steps.toLocaleString('pt-BR')} passos</p>
@@ -175,7 +179,7 @@ export default function PassosStats() {
       if (tokenSnap.exists()) {
         setHealthToken(tokenSnap.data().token);
       } else {
-        const token = crypto.randomUUID();
+        const token = randomId();
         await setDoc(doc(db, 'health_tokens', user.uid), { token, userId: user.uid });
         setHealthToken(token);
       }
@@ -326,7 +330,7 @@ export default function PassosStats() {
 
   const copyUrl = () => {
     if (!healthToken || !origin) return;
-    navigator.clipboard.writeText(`${origin}/api/health/import?token=${healthToken}`);
+    void copyText(`${origin}/api/health/import?token=${healthToken}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
