@@ -208,10 +208,32 @@ function DeltaVs({
   );
 }
 
+// ── Últimos 7 dias em miniatura (card HOJE) ──────────────────────────────────
+
+const WEEK_BAR: Record<string, string> = { done: 'bar-done', part: 'bar-part', low: 'bar-low' };
+
+function WeekStrip({ days }: { days: { key: string; pct: number }[] }) {
+  const hit = days.filter(d => d.pct >= 100).length;
+  return (
+    <span className="inline-flex items-center gap-1.5" title={`Meta batida em ${hit} dos últimos 7 dias`}>
+      <span className="flex h-5 items-end gap-[3px]" aria-hidden>
+        {days.map((d, i) => (
+          <span key={d.key}
+            className={cx('w-[7px] rounded-[2px]', d.pct > 0 ? cx('bar', WEEK_BAR[barState(d.pct)]) : 'bg-paper-3',
+              i === days.length - 1 && 'outline outline-1 outline-offset-1 outline-ink-3')}
+            style={{ height: d.pct > 0 ? `${Math.max(20, d.pct)}%` : '20%' }} />
+        ))}
+      </span>
+      <span className="font-mono text-[11px] font-semibold text-ink-3">{hit}/7</span>
+      <span className="sr-only">Meta batida em {hit} dos últimos 7 dias</span>
+    </span>
+  );
+}
+
 // ── Habit row (card HOJE) ────────────────────────────────────────────────────
 
 function HabitRow({
-  icon, label, valueNode, pctVal, streak, yesterdayNode, controls,
+  icon, label, valueNode, pctVal, streak, yesterdayNode, controls, week,
 }: {
   icon: React.ElementType;
   label: string;
@@ -220,6 +242,7 @@ function HabitRow({
   streak: { count: number; capped: boolean };
   yesterdayNode: React.ReactNode;
   controls?: React.ReactNode;
+  week?: { key: string; pct: number }[];
 }) {
   return (
     <div className="py-4 first:pt-0 last:pb-0">
@@ -235,11 +258,13 @@ function HabitRow({
               e comparativo com ontem descem para baixo dela. */}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:hidden">
             <StreakBadge count={streak.count} capped={streak.capped} />
+            {week && <WeekStrip days={week} />}
             {yesterdayNode}
           </div>
         </div>
         <div className="hidden w-36 shrink-0 flex-col items-end gap-1 sm:flex">
           <StreakBadge count={streak.count} capped={streak.capped} />
+          {week && <WeekStrip days={week} />}
           {yesterdayNode}
         </div>
       </div>
@@ -733,6 +758,17 @@ export default function Page() {
     return dateStr(d);
   }, [today]);
   const yesterdayData = monthData[yesterdayKey] ?? emptyDay();
+
+  // Últimos 7 dias (até hoje) para a miniatura de cada hábito no card Hoje.
+  const last7Keys = useMemo(() => Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(today + 'T12:00:00');
+    d.setDate(d.getDate() - (6 - i));
+    return dateStr(d);
+  }), [today]);
+  const week7 = (get: (d: DailyData) => number, goal: number) => last7Keys.map(k => ({
+    key: k,
+    pct: pct(get(k === today ? todayData : (monthData[k] ?? emptyDay())), goal),
+  }));
   const yesterdayScore = Math.round(
     (pct(yesterdayData.water_ml, goals.water_ml) +
       pct(yesterdayData.steps, goals.steps) +
@@ -860,6 +896,7 @@ export default function Page() {
               valueNode={habitValue(fmtNum(todayData.water_ml), `${fmtNum(goals.water_ml)} ml`, pct(todayData.water_ml, goals.water_ml))}
               pctVal={pct(todayData.water_ml, goals.water_ml)}
               streak={streaks.water}
+              week={week7(d => d.water_ml, goals.water_ml)}
               yesterdayNode={<DeltaVs current={todayData.water_ml} prev={yesterdayData.water_ml} fmtAbs={v => `${fmtNum(v)} ml`} vs="ontem" />}
               controls={
                 <div className="flex flex-wrap items-center gap-2">
@@ -888,6 +925,7 @@ export default function Page() {
               valueNode={habitValue(fmtNum(todayData.steps), fmtNum(goals.steps), pct(todayData.steps, goals.steps))}
               pctVal={pct(todayData.steps, goals.steps)}
               streak={streaks.steps}
+              week={week7(d => d.steps, goals.steps)}
               yesterdayNode={<DeltaVs current={todayData.steps} prev={yesterdayData.steps} fmtAbs={fmtNum} vs="ontem" />}
             />
 
@@ -898,6 +936,7 @@ export default function Page() {
               valueNode={habitValue(String(todayData.reading_pages), `${goals.reading_pages} páginas`, pct(todayData.reading_pages, goals.reading_pages))}
               pctVal={pct(todayData.reading_pages, goals.reading_pages)}
               streak={streaks.reading}
+              week={week7(d => d.reading_pages, goals.reading_pages)}
               yesterdayNode={<DeltaVs current={todayData.reading_pages} prev={yesterdayData.reading_pages} fmtAbs={v => `${v} págs`} vs="ontem" />}
             />
 
@@ -912,6 +951,7 @@ export default function Page() {
               }
               pctVal={todayData.gym_done ? 100 : 0}
               streak={streaks.gym}
+              week={week7(d => (d.gym_done ? 1 : 0), 1)}
               yesterdayNode={yesterdayBool(yesterdayData.gym_done)}
               controls={
                 <button
@@ -936,6 +976,7 @@ export default function Page() {
               }
               pctVal={todayData.creatine_done ? 100 : 0}
               streak={streaks.creatine}
+              week={week7(d => (d.creatine_done ? 1 : 0), 1)}
               yesterdayNode={yesterdayBool(yesterdayData.creatine_done)}
               controls={
                 <button
@@ -956,6 +997,7 @@ export default function Page() {
               valueNode={habitValue(fmtStudy(todayData.study_minutes), fmtStudy(goals.study_minutes), pct(todayData.study_minutes, goals.study_minutes))}
               pctVal={pct(todayData.study_minutes, goals.study_minutes)}
               streak={streaks.study}
+              week={week7(d => d.study_minutes, goals.study_minutes)}
               yesterdayNode={<DeltaVs current={todayData.study_minutes} prev={yesterdayData.study_minutes} fmtAbs={fmtStudy} vs="ontem" />}
             />
 
@@ -966,6 +1008,7 @@ export default function Page() {
               valueNode={habitValue(fmtStudy(todayData.meditation_minutes), fmtStudy(goals.meditation_minutes), pct(todayData.meditation_minutes, goals.meditation_minutes))}
               pctVal={pct(todayData.meditation_minutes, goals.meditation_minutes)}
               streak={streaks.meditation}
+              week={week7(d => d.meditation_minutes, goals.meditation_minutes)}
               yesterdayNode={<DeltaVs current={todayData.meditation_minutes} prev={yesterdayData.meditation_minutes} fmtAbs={fmtStudy} vs="ontem" />}
             />
 
