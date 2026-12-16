@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { doc, setDoc, addDoc, collection, serverTimestamp, Timestamp } from 'firebase/firestore';
-import { Check, Eye, EyeOff, Plus, Sparkles, Star, Users } from 'lucide-react';
+import { Activity, Check, Eye, EyeOff, Plus, Sparkles, Star, Users } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import HabitsCompare from '@/components/HabitsCompare';
 import { Empty, Panel, PanelTitle, Seg, Tag, cx } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
@@ -107,7 +108,22 @@ function AddButton({ item, onAdded }: { item: SocialItem; onAdded: (item: Social
 
 // ── página ────────────────────────────────────────────────────────────────────
 
+type Tab = 'lazer' | 'habitos';
+
 export default function AmigosPage() {
+  const [tab, setTab] = useState<Tab>('lazer');
+  return (
+    <AppShell title="Amigos" subtitle="Lazer e hábitos da turma, lado a lado com os seus." icon={Users}>
+      <Seg<Tab> grow className="sm:w-auto sm:self-start" value={tab} onChange={setTab} options={[
+        { value: 'lazer', label: <span className="inline-flex items-center gap-1.5"><Sparkles size={14} />Lazer</span> },
+        { value: 'habitos', label: <span className="inline-flex items-center gap-1.5"><Activity size={14} />Hábitos</span> },
+      ]} />
+      {tab === 'lazer' ? <LazerTab /> : <HabitsCompare />}
+    </AppShell>
+  );
+}
+
+function LazerTab() {
   const { user } = useAuth();
   const [feed, setFeed] = useState<SocialFeed | null>(null);
   const [error, setError] = useState('');
@@ -161,7 +177,7 @@ export default function AmigosPage() {
   };
 
   return (
-    <AppShell title="Amigos" subtitle="O que a turma está assistindo, lendo e jogando, com as notas." icon={Users}>
+    <div className="space-y-4 sm:space-y-5">
       <Panel>
         <div className="flex flex-wrap items-center gap-3">
           <span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl', feed?.me.sharing ? 'bg-done-soft text-done' : 'bg-paper-2 text-ink-3')}>
@@ -215,7 +231,7 @@ export default function AmigosPage() {
       ) : (
         <PersonView people={people} person={person} onPick={setPersonId} mine={mine} filter={byKind} onAdded={onAdded} />
       )}
-    </AppShell>
+    </div>
   );
 }
 
@@ -308,6 +324,8 @@ function PersonView({ people, person, onPick, mine, filter, onAdded }: {
   const diff = common.length
     ? common.reduce((s, i) => s + Math.abs((i.rating ?? 0) - (mine.get(i.key)?.rating ?? 0)), 0) / common.length
     : null;
+  // 0 de diferença = 100%; 10 pontos de diferença (o máximo) = 0%.
+  const match = diff != null ? Math.max(0, Math.round(100 - diff * 10)) : null;
 
   return (
     <div className="space-y-4">
@@ -325,6 +343,21 @@ function PersonView({ people, person, onPick, mine, filter, onAdded }: {
           <PanelTitle icon={Check} right={diff != null ? `diferença média ${fmtRating(Math.round(diff * 10) / 10)}` : undefined}>
             Vocês dois avaliaram
           </PanelTitle>
+          {match != null && (
+            <div className="mb-3 rounded-2xl bg-paper-2 px-3 py-2.5">
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <span className="text-sm font-extrabold text-ink">Gosto em comum</span>
+                <span className="num text-lg text-ink">{match}%</span>
+              </div>
+              <div className="track">
+                <span className={cx('bar', match >= 80 ? 'bar-done' : match >= 60 ? 'bar-part' : 'bar-low')} style={{ width: `${match}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs font-bold text-ink-3">
+                {common.length === 1 ? 'Com base em 1 título que vocês dois avaliaram.' : `Com base em ${common.length} títulos que vocês dois avaliaram.`}
+                {common.length < 3 && ' Ainda é pouco para valer muito.'}
+              </p>
+            </div>
+          )}
           <ul className="space-y-2">
             {common.map(item => (
               <ItemRow key={item.key} item={item}

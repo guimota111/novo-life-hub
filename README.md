@@ -44,7 +44,7 @@ Os dados ficam em `rivalries/{id}`, só acessíveis pelo servidor
 participante e devolve só o valor da métrica da competição, dia a dia.
 "Metas batidas" usa as metas de cada um (1 ponto por meta diária batida).
 
-## Amigos (lazer)
+## Amigos (lazer e hábitos)
 
 Em `/amigos` (grupo Lazer) cada um vê o que os outros usuários estão
 assistindo, lendo e jogando, com as notas: "Agora" (em andamento ou terminado
@@ -55,6 +55,16 @@ avaliaram). Só aparece quem escolheu "Mostrar meu lazer"
 `lib/social.ts`). Os dados saem pela rota `/api/social/lazer` (Admin SDK),
 só com título, autor, gêneros, capa, situação, nota e data; as anotações
 escritas nunca saem da conta. As regras do Firestore não mudam.
+
+A aba **Hábitos** de `/amigos` compara passos, água, leitura, estudo, meditação,
+academia e metas batidas em 7 dias ou 4 semanas: ranking com a variação sobre o
+período anterior e um duelo dia a dia com um amigo. A escolha é separada do
+lazer: só entra quem tocou em "Mostrar meus hábitos"
+(`users/{uid}/settings/sharing.habitos`; padrão `HABITS_SHARING_DEFAULT = false`).
+A rota `/api/social/habitos` devolve só os números de cada dia; "metas batidas"
+é calculado no servidor com as metas de cada um, que não saem da conta.
+Em "Por pessoa" o lazer mostra também o "gosto em comum" (100% menos 10 pontos
+por ponto de diferença média nas notas).
 
 ## Contas e convites
 
