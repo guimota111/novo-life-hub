@@ -42,7 +42,7 @@ export async function loadDisplayNames(uids: string[]): Promise<Record<string, s
 type Log = Record<string, unknown>;
 type Goals = Awaited<ReturnType<typeof loadGoals>>;
 
-function dayValue(metric: RivalryMetric, log: Log | undefined, goals: Goals | null): number {
+export function dayValue(metric: RivalryMetric, log: Log | undefined, goals: Goals | null): number {
   if (!log) return 0;
   const n = (k: string) => Number(log[k] ?? 0) || 0;
   switch (metric) {
