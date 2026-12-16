@@ -127,27 +127,35 @@ async function handle(request: NextRequest) {
   // Sem area definida, a sessao fica marcada para voce completar na pagina.
   const needsReview = !active.areaId;
 
-  await adminDb.collection('users').doc(uid).collection('study_sessions').add({
-    areaId: active.areaId ?? '',
-    subArea: active.subArea ?? '',
-    topic: topics.map(t => t.name).join(' · '),
-    topics,
-    date,
-    durationMinutes: minutes,
-    notes: active.notes ?? null,
-    startedAt: active.startedAt,
-    endedAt: now,
-    source: 'timer',
-    needsReview,
-    createdAt: new Date(),
+  // Transação: um "parar" repetido (atalho tocado duas vezes) não pode gravar
+  // a sessão e os minutos em dobro. Quem chegar depois acha o timer já parado.
+  const userRef = adminDb.collection('users').doc(uid);
+  const saved = await adminDb.runTransaction(async tx => {
+    const current = await tx.get(activeRef(uid));
+    if (!current.exists) return false;
+    tx.set(userRef.collection('study_sessions').doc(), {
+      areaId: active.areaId ?? '',
+      subArea: active.subArea ?? '',
+      topic: topics.map(t => t.name).join(' · '),
+      topics,
+      date,
+      durationMinutes: minutes,
+      notes: active.notes ?? null,
+      startedAt: active.startedAt,
+      endedAt: now,
+      source: 'timer',
+      needsReview,
+      createdAt: new Date(),
+    });
+    tx.set(userRef.collection('daily_logs').doc(date),
+      { study_minutes: FieldValue.increment(minutes), updatedAt: new Date() },
+      { merge: true },
+    );
+    tx.delete(activeRef(uid));
+    return true;
   });
 
-  await adminDb.collection('users').doc(uid).collection('daily_logs').doc(date).set(
-    { study_minutes: FieldValue.increment(minutes), updatedAt: new Date() },
-    { merge: true },
-  );
-
-  await activeRef(uid).delete();
+  if (!saved) return reply(null, 'Nenhuma sessão de estudo rodando.');
 
   return reply(null, needsReview
     ? `Estudo encerrado: ${minutes} min. Falta definir a área na página de estudo.`

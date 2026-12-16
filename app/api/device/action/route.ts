@@ -34,26 +34,34 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `'${m.key}' é somente leitura` }, { status: 403 });
   }
 
-  const today = getTodaySP();
-  const ref = adminDb.collection('users').doc(uid).collection('daily_logs').doc(today);
-  const snap = await ref.get();
-  const log = (snap.exists ? snap.data() : {}) as Record<string, unknown>;
-
-  let atual: number;
-  let meta = 1;
-
-  if (m.type === 'bool') {
-    const novo = body.value !== undefined ? !!Number(body.value) : !(log[m.field] === true);
-    await ref.set({ [m.field]: novo, updatedAt: new Date() }, { merge: true });
-    atual = novo ? 1 : 0;
-  } else {
-    const amount = Number(body.amount ?? 0);
+  let amount = 0;
+  if (m.type === 'num') {
+    amount = Number(body.amount ?? 0);
     if (!Number.isFinite(amount)) {
       return NextResponse.json({ error: 'amount inválido' }, { status: 400 });
     }
+  }
+
+  const today = getTodaySP();
+  const ref = adminDb.collection('users').doc(uid).collection('daily_logs').doc(today);
+
+  // Transação: dois toques rápidos no aparelho (ou o app e o aparelho ao mesmo
+  // tempo) não podem se sobrescrever. Antes era ler-somar-gravar sem trava.
+  const atual = await adminDb.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const log = (snap.exists ? snap.data() : {}) as Record<string, unknown>;
+    if (m.type === 'bool') {
+      const novo = body.value !== undefined ? !!Number(body.value) : !(log[m.field] === true);
+      tx.set(ref, { [m.field]: novo, updatedAt: new Date() }, { merge: true });
+      return novo ? 1 : 0;
+    }
     const novo = Math.max(0, (Number(log[m.field] ?? 0) || 0) + amount);
-    await ref.set({ [m.field]: novo, updatedAt: new Date() }, { merge: true });
-    atual = novo;
+    tx.set(ref, { [m.field]: novo, updatedAt: new Date() }, { merge: true });
+    return novo;
+  });
+
+  let meta = 1;
+  if (m.type === 'num') {
     const goals = await loadGoals(uid);
     meta = m.goalField ? Number(goals[m.goalField] ?? 1) || 1 : 1;
   }

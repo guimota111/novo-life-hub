@@ -254,7 +254,7 @@ const RECORD_ROWS: RecordRow[] = [
 
 export default function RecordesPage() {
   const { user } = useAuth();
-  const { permission, subscription, requesting, enable, sendPush } = usePush();
+  const { permission, needsInstall, subscription, requesting, enable, sendPush } = usePush();
 
   const [logs, setLogs]       = useState<Record<string, DailyData>>({});
   const [goals, setGoals]     = useState<Goals>(DEFAULT_GOALS);
@@ -399,6 +399,7 @@ export default function RecordesPage() {
   }, [loading, user, logs, records, earnedKeys, storedTrophies]);
 
   const notifBtnLabel = () => {
+    if (needsInstall) return 'No iPhone: instale o app para ativar';
     if (permission === 'unsupported') return 'Notificações não suportadas';
     if (permission === 'granted') return subscription ? 'Notificações ativas' : 'Reconectar notificações';
     if (permission === 'denied')  return 'Notificações bloqueadas no browser';
@@ -657,7 +658,7 @@ export default function RecordesPage() {
         if (!t) return null;
         const Icon = t.icon;
         return (
-          <div className="dialog fixed inset-x-3 bottom-[5.5rem] z-50 p-4 sm:hidden">
+          <div className="dialog fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 p-4 sm:hidden">
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-ink text-paper">
                 <Icon size={16} strokeWidth={2.4} />

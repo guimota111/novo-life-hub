@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useTapToggle } from '@/lib/useTapToggle';
 import {
   collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, setDoc, increment, Timestamp,
 } from 'firebase/firestore';
@@ -289,6 +290,7 @@ function BookGenreMultiSelect({ selected, onChange }: {
 
 export default function LeituraPage() {
   const { user } = useAuth();
+  const monthTap = useTapToggle<number>();
 
   const [books,    setBooks]    = useState<Book[]>([]);
   const [sessions, setSessions] = useState<ReadingSession[]>([]);
@@ -978,15 +980,16 @@ export default function LeituraPage() {
 
         <div className="rule-soft mt-5 pt-5">
           <p className="label-muted mb-3">Páginas por mês ({new Date().getFullYear()})</p>
-          <div className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
+          <div ref={monthTap.ref} className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
             {monthlyPages.map(({ month, total }) => {
               const h = monthlyMax > 0 ? Math.max(total / monthlyMax * 80, total > 0 ? 2 : 0) : 0;
               const isCur = month === new Date().getMonth();
               return (
                 <div key={month} style={{ flex: 1, height: 80, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
-                  className="group/mb">
+                  className="group/mb" onClick={() => monthTap.toggle(month)}>
                   {total > 0 && (
-                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1 hidden group-hover/mb:block',
+                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1',
+                      monthTap.active === month ? 'block' : 'hidden group-hover/mb:block',
                       month < 2 ? 'left-0' : month > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                       <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[9px] font-semibold text-ink shadow-hard-sm">
                         {total} pág.

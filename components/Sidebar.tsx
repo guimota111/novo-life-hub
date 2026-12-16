@@ -198,7 +198,7 @@ export default function Sidebar() {
       </aside>
 
       {/* ── Barra inferior (celular) ────────────────────────────────────── */}
-      <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] md:hidden">
         <div className="flex items-stretch rounded-3xl bg-paper p-1.5 shadow-card-lg">
           {primaryNav.map(({ label, href, icon: Icon }) => {
             const active = isActive(href);

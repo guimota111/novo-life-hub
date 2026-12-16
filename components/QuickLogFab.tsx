@@ -8,6 +8,7 @@ import {
 import { BookOpen, Brain, Check, Droplet, Dumbbell, GraduationCap, Pill, X, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
+import { useToday } from '@/lib/useToday';
 
 interface QuickData {
   water_ml: number;
@@ -53,12 +54,19 @@ export default function QuickLogFab() {
   const [bookId, setBookId] = useState('');
   const [areaId, setAreaId] = useState('');
   const [busy, setBusy] = useState(false);
+  // Vira à meia-noite com o app aberto (o FAB fica montado o tempo todo).
+  const todayKey = useToday();
 
   useEffect(() => {
     if (!user) return;
-    const unsub = onSnapshot(doc(db, 'users', user.uid, 'daily_logs', getTodayStr()), (snap) => {
+    const unsub = onSnapshot(doc(db, 'users', user.uid, 'daily_logs', todayKey), (snap) => {
       setData(snap.exists() ? { ...emptyData, ...(snap.data() as Partial<QuickData>) } : emptyData);
     });
+    return () => unsub();
+  }, [user, todayKey]);
+
+  useEffect(() => {
+    if (!user) return;
     getDoc(doc(db, 'users', user.uid, 'settings', 'goals')).then((snap) => {
       setGoals({ ...DEFAULT_GOALS, ...(snap.exists() ? (snap.data() as Partial<QuickGoals>) : {}) });
     });
@@ -75,7 +83,6 @@ export default function QuickLogFab() {
       setAreas(list);
       setAreaId((prev) => (prev && list.some((a) => a.id === prev) ? prev : list[0]?.id ?? ''));
     });
-    return () => unsub();
   }, [user]);
 
   // Auto-abre vindo dos atalhos do manifest (?quick=water|gym)
@@ -158,7 +165,7 @@ export default function QuickLogFab() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Registro rápido"
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-done text-white shadow-glow transition-transform hover:-translate-y-0.5 active:scale-95 md:bottom-6 md:right-6"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-done text-white shadow-glow transition-transform hover:-translate-y-0.5 active:scale-95 md:bottom-6 md:right-6"
       >
         <Zap size={22} strokeWidth={2.4} />
       </button>
@@ -167,7 +174,7 @@ export default function QuickLogFab() {
         <div className="fixed inset-0 z-50">
           <div className="scrim absolute inset-0" onClick={() => setOpen(false)} />
 
-          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] bg-paper shadow-card-lg md:bottom-24 md:left-auto md:right-6 md:w-96 md:rounded-[24px]" role="dialog" aria-modal="true" aria-label="Registro rápido">
+          <div className="absolute bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] bg-paper shadow-card-lg md:bottom-24 md:left-auto md:right-6 md:w-96 md:rounded-[24px]" role="dialog" aria-modal="true" aria-label="Registro rápido">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-rule-soft bg-paper px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-done-soft text-done"><Zap size={15} strokeWidth={2.4} /></span>

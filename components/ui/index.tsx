@@ -194,7 +194,7 @@ export function Modal({ title, onClose, children, wide = false, eyebrow }: {
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar" className="btn-ghost btn-icon shrink-0 bg-paper-2"><X size={16} /></button>
         </div>
-        <div className="p-5 sm:p-6">{children}</div>
+        <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">{children}</div>
       </div>
     </div>
   );

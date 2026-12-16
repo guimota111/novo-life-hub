@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import TamagochiCompanion from '@/components/TamagochiCompanion';
 import { Score, Seg, Track, barState, IconBox, cx, StatTile } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
+import { useToday } from '@/lib/useToday';
 import {
   collection, doc, setDoc, increment as fsIncrement, onSnapshot, getDoc, getDocs,
   query, where, documentId,
@@ -60,6 +61,7 @@ const dateStr = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const getTodayStr = () => dateStr(new Date());
+
 
 const emptyDay = (): DailyData => ({
   water_ml: 0, steps: 0, reading_pages: 0,
@@ -456,6 +458,8 @@ export default function Page() {
   const [monthCompareMode, setMonthCompareMode] = useState<'last' | 'best'>('last');
   const [allLogsData, setAllLogsData] = useState<Record<string, DailyData> | null>(null);
   const [allLogsLoading, setAllLogsLoading] = useState(false);
+  // Vira à meia-noite mesmo com o app aberto em segundo plano.
+  const todayKey = useToday();
 
   // ── Fetch helpers ──────────────────────────────────────────────────────────
 
@@ -502,7 +506,7 @@ export default function Page() {
   useEffect(() => {
     if (!user) return;
     const unsub = onSnapshot(
-      doc(db, 'users', user.uid, 'daily_logs', getTodayStr()),
+      doc(db, 'users', user.uid, 'daily_logs', todayKey),
       snap => setTodayData(snap.exists() ? { ...emptyDay(), ...(snap.data() as Partial<DailyData>) } : emptyDay())
     );
     getDoc(doc(db, 'users', user.uid, 'settings', 'goals')).then(snap => {
@@ -511,7 +515,17 @@ export default function Page() {
     fetchDates(getWeekDates()).then(setWeekData);
     fetchDates(getWeekDates(-1)).then(setLastWeekData);
     return () => unsub();
-  }, [user, fetchDates]);
+  }, [user, fetchDates, todayKey]);
+
+  // Dia novo com o app aberto: recarrega mês e ano na próxima vez que forem vistos.
+  const firstDay = useRef(todayKey);
+  useEffect(() => {
+    if (firstDay.current === todayKey) return;
+    firstDay.current = todayKey;
+    setMonthFetched(false);
+    setYearFetched(false);
+    setAllLogsData(null);
+  }, [todayKey]);
 
   // Load month data eagerly — includes 5 previous months for streaks and the monthly comparison table
   useEffect(() => {

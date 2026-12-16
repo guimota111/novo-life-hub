@@ -111,7 +111,7 @@ export default function MeditacaoPage() {
   }
 
   const totalThisMonth = sessions
-    .filter(s => s.date.startsWith(new Date().toISOString().slice(0, 7)))
+    .filter(s => s.date.startsWith(todayStr().slice(0, 7)))
     .reduce((a, s) => a + s.durationMinutes, 0);
 
   const canSave = useTimer ? timerSeconds >= 30 && !timerRunning : manualMinutes >= 1;
@@ -122,7 +122,7 @@ export default function MeditacaoPage() {
       {/* Stats strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
-          { label: 'Sessões este mês', value: String(sessions.filter(s => s.date.startsWith(new Date().toISOString().slice(0, 7))).length) },
+          { label: 'Sessões este mês', value: String(sessions.filter(s => s.date.startsWith(todayStr().slice(0, 7))).length) },
           { label: 'Minutos este mês', value: fmtMin(totalThisMonth) },
           { label: 'Total de sessões', value: String(sessions.length) },
         ].map(item => (

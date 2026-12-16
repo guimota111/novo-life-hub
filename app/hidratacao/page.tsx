@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
 import { collection, doc, setDoc, increment, onSnapshot, getDocs } from 'firebase/firestore';
 import { Droplet, History, ChevronDown } from 'lucide-react';
+import { useTapToggle } from '@/lib/useTapToggle';
 
 // ─── constants ────────────────────────────────────────────────────────────────
 
@@ -50,9 +51,10 @@ function BarChart({
   gapClass?: string;
 }) {
   const goalPct = maxVal > 0 ? Math.min(goalVal / maxVal * 100, 97) : 50;
+  const tap = useTapToggle<string>();
 
   return (
-    <div className="relative" style={{ height }}>
+    <div ref={tap.ref} className="relative" style={{ height }}>
       {/* Goal dashed line */}
       {maxVal > 0 && (
         <div className="pointer-events-none absolute left-0 right-0 flex items-center z-10"
@@ -86,10 +88,10 @@ function BarChart({
           return (
             <div key={d.key}
               style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', position: 'relative' }}
-              className="group/bar">
-              {/* Tooltip */}
+              className="group/bar" onClick={() => tap.toggle(d.key)}>
+              {/* Tooltip (passar o mouse ou tocar na barra) */}
               {!d.isFuture && d.value > 0 && (
-                <div className="pointer-events-none absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-20 opacity-0 group-hover/bar:opacity-100 transition-opacity">
+                <div className={`pointer-events-none absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-20 transition-opacity ${tap.active === d.key ? 'opacity-100' : 'opacity-0 group-hover/bar:opacity-100'}`}>
                   <div className="dialog px-2 py-1 shadow-hard-sm whitespace-nowrap">
                     <p className="font-mono text-[9px] font-semibold text-ink">{fmtMl(d.value)}</p>
                     {d.sublabel && <p className="font-mono text-[8px] text-ink-2">{d.sublabel}</p>}

@@ -21,7 +21,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: token ? 'Token inválido' : 'Token ausente' }, { status: token ? 401 : 400 });
     }
 
-    const body = await request.json();
+    let body: Record<string, unknown>;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+    }
 
     const parseNum = (v: unknown): number | undefined => {
       if (v == null) return undefined;

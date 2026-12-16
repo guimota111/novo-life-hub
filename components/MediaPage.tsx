@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useTapToggle } from '@/lib/useTapToggle';
 import {
   collection, doc, getDocs, addDoc, updateDoc, deleteDoc, Timestamp,
 } from 'firebase/firestore';
@@ -237,6 +238,7 @@ function Rating({ value }: { value?: number }) {
 export default function MediaPage({ kind }: { kind: MediaKind }) {
   const cfg = MEDIA_CONFIGS[kind];
   const { user } = useAuth();
+  const monthTap = useTapToggle<number>();
 
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -664,14 +666,15 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
 
         <div className="mt-5 border-t border-rule-soft pt-4">
           <p className="label-muted mb-3">{cfg.plural} por mês · {new Date().getFullYear()}</p>
-          <div className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
+          <div ref={monthTap.ref} className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
             {monthly.map(({ month, count, total }) => {
               const h = count > 0 ? Math.max(count / monthlyMax * 80, 3) : 0;
               const isCur = month === new Date().getMonth();
               return (
-                <div key={month} className="group/mb relative flex flex-1 items-end" style={{ height: 80 }}>
+                <div key={month} className="group/mb relative flex flex-1 items-end" style={{ height: 80 }} onClick={() => monthTap.toggle(month)}>
                   {count > 0 && (
-                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1 hidden group-hover/mb:block',
+                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1',
+                      monthTap.active === month ? 'block' : 'hidden group-hover/mb:block',
                       month < 2 ? 'left-0' : month > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                       <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[10px] font-semibold shadow-hard-sm">
                         {count} {count > 1 ? cfg.plural : cfg.singular} · {cfg.metric.format(total)}

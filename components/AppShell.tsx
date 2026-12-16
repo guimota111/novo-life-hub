@@ -56,7 +56,7 @@ export default function AppShell({
     <div className="min-h-screen overflow-x-clip text-ink">
       <div className="flex min-h-screen w-full">
         <Sidebar />
-        <section className="min-w-0 flex-1 px-4 pb-12 pt-4 sm:px-8 sm:pt-6">
+        <section className="min-w-0 flex-1 pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] sm:pt-6">
           <div className="mx-auto w-full max-w-[1100px]">
             <header className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mb-6">
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useTapToggle } from '@/lib/useTapToggle';
 import {
   collection, doc, getDocs, addDoc, deleteDoc, setDoc, increment, Timestamp,
 } from 'firebase/firestore';
@@ -123,6 +124,7 @@ function periodDates(view: StatView): { start: string; end: string } {
 
 export default function EstudoPage() {
   const { user } = useAuth();
+  const monthTap = useTapToggle<number>();
 
   const [areas,    setAreas]    = useState<StudyArea[]>([]);
   const [sessions, setSessions] = useState<StudySession[]>([]);
@@ -596,16 +598,17 @@ export default function EstudoPage() {
         {/* Monthly hours bar chart */}
         <div className="rule-soft mt-5 pt-5">
           <p className="label-muted mb-3">Horas por mês ({new Date().getFullYear()})</p>
-          <div className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
+          <div ref={monthTap.ref} className="flex items-end gap-px border-b-2 border-ink" style={{ height: 80 }}>
             {monthlyHours.map(({ month, mins, hours }) => {
               const h = monthlyMax > 0 ? Math.max(mins / monthlyMax * 80, mins > 0 ? 2 : 0) : 0;
               const isCur = month === new Date().getMonth();
               return (
                 <div key={month}
                   style={{ flex: 1, height: 80, display: 'flex', alignItems: 'flex-end', position: 'relative' }}
-                  className="group/mb">
+                  className="group/mb" onClick={() => monthTap.toggle(month)}>
                   {mins > 0 && (
-                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1 hidden group-hover/mb:block',
+                    <div className={cx('pointer-events-none absolute bottom-full z-10 mb-1',
+                      monthTap.active === month ? 'block' : 'hidden group-hover/mb:block',
                       month < 2 ? 'left-0' : month > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                       <div className="dialog whitespace-nowrap px-2 py-1 font-mono text-[9px] font-semibold text-ink shadow-hard-sm">
                         {hours}h
