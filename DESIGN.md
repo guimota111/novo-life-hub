@@ -80,3 +80,58 @@ valendo e agora significam:
 - Página nova: componha com `AppShell` e `Panel`. Se ela tiver um mascote próprio,
   registre em `PAGE_MASCOT` dentro de `components/AppShell.tsx`.
 - Áreas de estudo usam cores próprias fixas, listadas nos próprios componentes.
+
+## Dashboard em grade bento (aba Hoje)
+
+A aba **Hoje** de `app/page.tsx` é montada por `components/dashboard/TodayBento.tsx`
+numa grade bento: cartões menores, cada um com um desenho próprio e ações
+diretas. As cores continuam as do Stepal; o redesign mexeu só na forma.
+
+| Cartão | O que mostra | Dado |
+| --- | --- | --- |
+| Progresso de hoje | Anel do % do dia, hábitos completos, mascote | `daily_logs` |
+| Água | Copo que enche com onda, marcadores de 500 ml, − / + 250 ml e +500/+750/+1L | `daily_logs.water_ml` |
+| Top 3 do dia | Três prioridades com check redondo | `day_notes.top3` |
+| Hábitos | Os 7 hábitos: check redondo, barra fina, 7 pontinhos, sequência, comparação com ontem. Academia e creatina marcam no próprio check | `daily_logs` |
+| Passos / Leitura | Número grande + barrinhas dos últimos 7 dias com linha da meta | `daily_logs` |
+| Foco | Anéis de estudo e meditação (cartão largo) | `daily_logs` |
+| Sequências | Seis maiores sequências com barra até o próximo marco (3, 7, 14, 21, 30…) | calculado |
+| Equilíbrio da semana | Radar da média de cada hábito nos últimos 7 dias | calculado |
+| Semana do corpo | Academia e creatina de segunda a domingo, treinos vs meta semanal | `daily_logs` |
+| Constância | Heatmap de 22 semanas, cor pelo % do dia | `daily_logs` |
+| Uma linha por dia | Uma frase do dia e as dos dias anteriores | `day_notes.line` |
+| Esvaziar a cabeça | Uma ideia por linha, vira pílula que se risca | `settings/brain_dump` |
+
+### Dados novos
+
+- `users/{uid}/day_notes/{AAAA-MM-DD}`: `top3`, `line`. Fica
+  fora de `daily_logs` de propósito: amigos, rivalidade e aparelhos leem
+  `daily_logs`, e anotações pessoais não devem passar por lá.
+- `users/{uid}/settings/brain_dump`: `{ text }`, uma ideia por linha.
+- As regras do Firestore não mudaram: `users/{uid}/**` já é só do dono.
+- Leitura e escrita ficam em `lib/dayNotes.ts`.
+
+### Classes novas (em `app/globals.css`)
+
+| Classe | Uso |
+| --- | --- |
+| `bento` | Grade: 1 coluna no celular, 2 no tablet, 4 no desktop |
+| `bento-card` | Cartão da grade (entra com `card-in`) |
+| `card-head`, `card-chip`, `card-meta` | Cabeçalho: chip verde com ícone, rótulo, meta à direita |
+| `big-num` | Número grande que encolhe com a tela (`clamp`) |
+| `check-circle` (+ `.is-done`) | Check redondo; feito = verde cheio com `check-pop` |
+| `dot`, `dot-done`, `dot-part`, `dot-today` | Pontinhos dos últimos dias |
+| `btn-round`, `btn-round-solid` | Botões redondos de − / + |
+| `line-input` | Campo sem moldura (Top 3) |
+| `ring-track`, `ring-done/part/low` | Anéis de progresso (o traço anima) |
+| `glass-fill`, `wave`, `drop-fall`, `radar-shape` | Animações do copo e do radar |
+
+### Regras do dashboard
+
+- Texto informativo pequeno usa `text-ink-2`. `--ink-3` tem contraste 2,7:1 no
+  branco e só serve para enfeite (borda do check vazio, marca de hoje).
+- Toda animação nova fica sob `prefers-reduced-motion` em `globals.css`.
+- Cartão novo entra em `TodayBento` como componente próprio; dado novo vai para
+  `day_notes` (por dia) ou `settings` (geral), nunca para `daily_logs`.
+- Spans da grade: `sm:col-span-2` para cartão largo, `lg:row-span-2` só para a
+  lista de hábitos. Confira o celular (390 px) antes de aumentar um cartão.
