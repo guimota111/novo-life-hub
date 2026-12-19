@@ -94,8 +94,7 @@ diretas. As cores continuam as do Stepal; o redesign mexeu só na forma.
 | Top 3 do dia | Três prioridades com check redondo | `day_notes.top3` |
 | Hábitos | Os 7 hábitos: check redondo, barra fina, 7 pontinhos, sequência, comparação com ontem. Academia e creatina marcam no próprio check | `daily_logs` |
 | Passos / Leitura | Número grande + barrinhas dos últimos 7 dias com linha da meta | `daily_logs` |
-| Foco | Anéis de estudo e meditação | `daily_logs` |
-| Check-in | Humor e energia de 1 a 5 | `day_notes.mood`, `day_notes.energy` |
+| Foco | Anéis de estudo e meditação (cartão largo) | `daily_logs` |
 | Sequências | Seis maiores sequências com barra até o próximo marco (3, 7, 14, 21, 30…) | calculado |
 | Equilíbrio da semana | Radar da média de cada hábito nos últimos 7 dias | calculado |
 | Semana do corpo | Academia e creatina de segunda a domingo, treinos vs meta semanal | `daily_logs` |
@@ -105,7 +104,7 @@ diretas. As cores continuam as do Stepal; o redesign mexeu só na forma.
 
 ### Dados novos
 
-- `users/{uid}/day_notes/{AAAA-MM-DD}`: `top3`, `mood`, `energy`, `line`. Fica
+- `users/{uid}/day_notes/{AAAA-MM-DD}`: `top3`, `line`. Fica
   fora de `daily_logs` de propósito: amigos, rivalidade e aparelhos leem
   `daily_logs`, e anotações pessoais não devem passar por lá.
 - `users/{uid}/settings/brain_dump`: `{ text }`, uma ideia por linha.
@@ -123,7 +122,6 @@ diretas. As cores continuam as do Stepal; o redesign mexeu só na forma.
 | `check-circle` (+ `.is-done`) | Check redondo; feito = verde cheio com `check-pop` |
 | `dot`, `dot-done`, `dot-part`, `dot-today` | Pontinhos dos últimos dias |
 | `btn-round`, `btn-round-solid` | Botões redondos de − / + |
-| `mood-opt` (+ `.active`) | Opção do check-in |
 | `line-input` | Campo sem moldura (Top 3) |
 | `ring-track`, `ring-done/part/low` | Anéis de progresso (o traço anima) |
 | `glass-fill`, `wave`, `drop-fall`, `radar-shape` | Animações do copo e do radar |

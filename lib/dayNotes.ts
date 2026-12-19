@@ -6,8 +6,8 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-// Anotações pessoais do dia, usadas pelos cartões do dashboard (Top 3,
-// check-in de humor/energia e "uma linha por dia"). Ficam numa coleção
+// Anotações pessoais do dia, usadas pelos cartões do dashboard (Top 3 e
+// "uma linha por dia"). Ficam numa coleção
 // própria, users/{uid}/day_notes/{AAAA-MM-DD}, e não em daily_logs: assim
 // nenhuma rota que lê daily_logs (amigos, rivalidade, aparelhos) as enxerga.
 // As regras do Firestore já cobrem: tudo em users/{uid}/** é só do dono.
@@ -16,8 +16,6 @@ export type Top3Item = { t: string; d: boolean };
 
 export interface DayNotes {
   top3?: Top3Item[];
-  mood?: number;     // 1–5
-  energy?: number;   // 1–5
   line?: string;     // "uma linha por dia"
 }
 

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ElementType, ReactNode } from 'react';
 import {
   Droplet, Footprints, BookOpen, Dumbbell, Pill, GraduationCap, Wind, Check,
-  Flame, Minus, Plus, ListChecks, Target, Smile, PenLine, Brain, X, Repeat,
+  Flame, Minus, Plus, ListChecks, Target, PenLine, Brain, X, Repeat,
   Radar, CalendarDays, Sparkles, Lightbulb, TrendingUp, TrendingDown, ChevronRight,
 } from 'lucide-react';
 import TamagochiCompanion from '@/components/TamagochiCompanion';
@@ -520,7 +520,7 @@ function FocusCard(p: TodayBentoProps) {
     { label: 'Meditação', href: '/meditacao', icon: Wind, v: p.todayData.meditation_minutes, g: p.goals.meditation_minutes, y: p.yesterdayData.meditation_minutes },
   ];
   return (
-    <section className="bento-card" style={{ animationDelay: '240ms' }}>
+    <section className="bento-card sm:col-span-2" style={{ animationDelay: '240ms' }}>
       <CardHead icon={Brain} title="Foco" meta="estudo e meditação" />
       <div className="grid flex-1 grid-cols-2 gap-2">
         {items.map(it => {
@@ -537,49 +537,6 @@ function FocusCard(p: TodayBentoProps) {
             </Link>
           );
         })}
-      </div>
-    </section>
-  );
-}
-
-// ── Check-in de humor e energia ──────────────────────────────────────────────
-
-const MOOD = ['Mal', 'Baixo', 'Ok', 'Bom', 'Ótimo'];
-const ENERGY = ['Zero', 'Baixa', 'Média', 'Alta', 'Cheia'];
-
-function Bars({ n }: { n: number }) {
-  return (
-    <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden>
-      {[0, 1, 2, 3, 4].map(i => (
-        <rect key={i} x={i * 4.5} y={12 - (i + 1) * 2.4} width="3" height={(i + 1) * 2.4 + 2} rx="1.2"
-          fill="currentColor" opacity={i < n ? 1 : 0.22} />
-      ))}
-    </svg>
-  );
-}
-
-function CheckInCard({ mood, energy, onSave }: { mood?: number; energy?: number; onSave: (f: { mood?: number; energy?: number }) => void }) {
-  const row = (title: string, names: string[], value: number | undefined, key: 'mood' | 'energy') => (
-    <div>
-      <p className="field-label mb-1.5">{title}</p>
-      <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={title}>
-        {names.map((n, i) => (
-          <button key={n} type="button" role="radio" aria-checked={value === i + 1}
-            className={cx('mood-opt', value === i + 1 && 'active')}
-            onClick={() => onSave({ [key]: value === i + 1 ? 0 : i + 1 })}>
-            <Bars n={i + 1} />
-            <span className="w-full truncate text-center">{n}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-  return (
-    <section className="bento-card" style={{ animationDelay: '280ms' }}>
-      <CardHead icon={Smile} title="Check-in" meta="como você está" />
-      <div className="flex flex-1 flex-col justify-center gap-3">
-        {row('Humor', MOOD, mood, 'mood')}
-        {row('Energia', ENERGY, energy, 'energy')}
       </div>
     </section>
   );
@@ -879,7 +836,6 @@ export default function TodayBento(p: TodayBentoProps) {
       <StepsCard p={p} keys={last7} />
       <ReadingCard p={p} keys={last7} />
       <FocusCard {...p} />
-      <CheckInCard mood={notes.mood} energy={notes.energy} onSave={f => save(f)} />
       <StreaksCard lines={lines} streaks={p.streaks} />
       <BalanceCard lines={lines} />
       <BodyWeekCard p={p} />

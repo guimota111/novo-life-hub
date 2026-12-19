@@ -254,15 +254,6 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   .btn-round-solid {
     @apply btn-round border-transparent bg-done text-white shadow-glow hover:bg-done hover:brightness-95;
   }
-  /* Opção de check-in (humor / energia). */
-  .mood-opt {
-    @apply flex min-w-0 flex-col items-center gap-1 rounded-xl bg-paper-2 px-1 py-2 text-[10px] font-extrabold leading-none text-ink-2 transition;
-    @apply hover:text-ink active:scale-95;
-  }
-  .mood-opt.active {
-    @apply bg-done-soft text-done;
-    box-shadow: inset 0 0 0 1.5px var(--c-done);
-  }
   /* Campo sem moldura dentro de uma linha (Top 3). */
   .line-input {
     @apply w-full min-w-0 bg-transparent py-1 text-base font-bold text-ink outline-none placeholder:text-ink-3 sm:text-sm;
