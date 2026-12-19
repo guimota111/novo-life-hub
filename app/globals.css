@@ -202,6 +202,81 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
      celular; vh fica de reserva para navegadores antigos. */
   .max-h-sheet { max-height: 92vh; max-height: 92dvh; }
 
+  /* ── Dashboard em grade bento (página inicial, aba Hoje) ──────────────────
+     Mesmas cores do Stepal; só muda a forma: cartões menores e interativos. */
+  .bento {
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4;
+  }
+  .bento-card {
+    @apply relative flex min-w-0 flex-col rounded-card bg-paper p-4 shadow-card transition-shadow sm:p-5;
+    animation: card-in 0.45s ease-out both;
+  }
+  .bento-card:hover { @apply shadow-card-lg; }
+  /* Cabeçalho do cartão: ícone em chip verde claro + rótulo em caixa alta. */
+  .card-head {
+    @apply mb-3 flex items-center gap-2;
+  }
+  .card-chip {
+    @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-done-soft text-done;
+  }
+  .card-meta {
+    @apply ml-auto text-right text-[11px] font-bold text-ink-2;
+  }
+  /* Número grande do cartão (1,7 / 4 L). */
+  .big-num {
+    @apply font-black leading-none tracking-tight text-ink tabular-nums;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+  }
+  /* Check redondo: vazio com borda, verde cheio quando feito. */
+  .check-circle {
+    @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper text-white transition;
+    border: 2px solid var(--line);
+    border-color: var(--line);
+    border-radius: 9999px;
+  }
+  button.check-circle:hover { border-color: var(--c-done); }
+  .check-circle.is-done {
+    background: var(--c-done);
+    border-color: var(--c-done);
+    animation: check-pop 0.35s ease-out;
+  }
+  /* Pontinhos dos últimos dias. */
+  .dot { @apply inline-block h-2 w-2 shrink-0 rounded-full; background: var(--paper-3); }
+  .dot-done { background: var(--c-done); }
+  .dot-part { background: #8edcaa; }
+  .dot-today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink-3); }
+  /* Botão redondo de + / − dos cartões. */
+  .btn-round {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rule bg-paper text-ink transition;
+    @apply hover:bg-paper-2 active:scale-90 disabled:pointer-events-none disabled:opacity-40;
+    border-radius: 9999px;
+  }
+  .btn-round-solid {
+    @apply btn-round border-transparent bg-done text-white shadow-glow hover:bg-done hover:brightness-95;
+  }
+  /* Opção de check-in (humor / energia). */
+  .mood-opt {
+    @apply flex min-w-0 flex-col items-center gap-1 rounded-xl bg-paper-2 px-1 py-2 text-[10px] font-extrabold leading-none text-ink-2 transition;
+    @apply hover:text-ink active:scale-95;
+  }
+  .mood-opt.active {
+    @apply bg-done-soft text-done;
+    box-shadow: inset 0 0 0 1.5px var(--c-done);
+  }
+  /* Campo sem moldura dentro de uma linha (Top 3). */
+  .line-input {
+    @apply w-full min-w-0 bg-transparent py-1 text-base font-bold text-ink outline-none placeholder:text-ink-3 sm:text-sm;
+  }
+  .ring-track { stroke: var(--paper-3); }
+  .ring-done { stroke: var(--c-done); transition: stroke-dashoffset 0.9s cubic-bezier(.2,.8,.2,1); }
+  .ring-part { stroke: var(--c-part); transition: stroke-dashoffset 0.9s cubic-bezier(.2,.8,.2,1); }
+  .ring-low  { stroke: var(--c-low);  transition: stroke-dashoffset 0.9s cubic-bezier(.2,.8,.2,1); }
+  /* Copo d'água: o nível sobe com transição e a superfície ondula. */
+  .glass-fill { transition: height 0.8s cubic-bezier(.2,.8,.2,1), y 0.8s cubic-bezier(.2,.8,.2,1); }
+  .wave { animation: wave-move 3.2s linear infinite; }
+  .drop-fall { animation: drop-fall 0.7s ease-in forwards; }
+  .radar-shape { transform-origin: center; animation: radar-in 0.7s cubic-bezier(.2,.8,.2,1) both; }
+
   .rule { @apply border-t border-rule; }
   .rule-soft { @apply border-t border-rule-soft; }
 }
@@ -269,8 +344,34 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 .mascot-meditate  { animation: mascot-meditate 5s ease-in-out infinite; }
 .mascot-guardian  { animation: mascot-guardian 3.2s ease-in-out infinite; }
 
+/* ─── Animações do dashboard ────────────────────────────────────────────────── */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes check-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes wave-move {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-40px); }
+}
+@keyframes drop-fall {
+  0%   { transform: translateY(-14px); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translateY(46px); opacity: 0; }
+}
+@keyframes radar-in {
+  from { transform: scale(0.2); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*='mascot-'] { animation: none; }
+  .bento-card, .check-circle.is-done, .wave, .drop-fall, .radar-shape { animation: none; }
+  .glass-fill, .ring-done, .ring-part, .ring-low { transition: none; }
 }
 
 /* iPhone/iPad: nenhum campo abaixo de 16px, senão o Safari amplia a página ao
