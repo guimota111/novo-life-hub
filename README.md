@@ -66,6 +66,16 @@ A rota `/api/social/habitos` devolve só os números de cada dia; "metas batidas
 Em "Por pessoa" o lazer mostra também o "gosto em comum" (100% menos 10 pontos
 por ponto de diferença média nas notas).
 
+## Metas anuais
+
+Em `/metas-anuais` a pessoa escolhe, para cada hábito, a porcentagem do ano em
+que quer bater a meta diária. Fica em `users/{uid}/settings/annual_goals_{ano}`.
+Na academia a conta é sobre os treinos planejados (meta semanal), para descanso
+não virar falha. O mascote comenta o ritmo e a projeção na página e na aba Hoje
+(`lib/annualGoals.ts`): a projeção é a média entre o ritmo do ano e o dos últimos
+28 dias, e só aparece depois de 14 dias. Em dezembro já dá para definir o ano
+seguinte.
+
 ## Contas e convites
 
 O app é multiusuário, mas só para convidados: cada pessoa gera até 5 códigos em

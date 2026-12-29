@@ -711,6 +711,7 @@ export default function Page() {
           yesterdayData={yesterdayData}
           getDay={k => (k === today ? todayData : (monthData[k] ?? emptyDay()))}
           dataStart={dateStr(new Date(curYear, curMonth - 5, 1))}
+          historyLoaded={monthFetched}
           streaks={streaks}
           overallScore={overallScore}
           yesterdayScore={yesterdayScore}
