@@ -101,6 +101,7 @@ diretas. As cores continuam as do Stepal; o redesign mexeu só na forma.
 | Progresso de hoje | Anel do % do dia, hábitos completos, mascote | `daily_logs` |
 | Água | Copo que enche com onda, marcadores de 500 ml, − / + 250 ml e +500/+750/+1L | `daily_logs.water_ml` |
 | Top 3 do dia | Três prioridades com check redondo | `day_notes.top3` |
+| Metas do ano | Mascote comentando ritmo e projeção, uma fala por vez | `settings/annual_goals_{ano}` + `daily_logs` |
 | Hábitos | Os 7 hábitos: check redondo, barra fina, 7 pontinhos, sequência, comparação com ontem. Academia e creatina marcam no próprio check | `daily_logs` |
 | Passos / Leitura | Número grande + barrinhas dos últimos 7 dias com linha da meta | `daily_logs` |
 | Foco | Anéis de estudo e meditação (cartão largo) | `daily_logs` |

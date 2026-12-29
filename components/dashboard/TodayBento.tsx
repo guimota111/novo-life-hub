@@ -8,6 +8,7 @@ import {
   Flame, Minus, Plus, ListChecks, Target, PenLine, Brain, X, Repeat,
   Radar, CalendarDays, Sparkles, Lightbulb, TrendingUp, TrendingDown, ChevronRight,
 } from 'lucide-react';
+import AnnualCard from '@/components/dashboard/AnnualCard';
 import TamagochiCompanion from '@/components/TamagochiCompanion';
 import { Track, barState, cx, level, LEVEL_CLASS } from '@/components/ui';
 import { useDayNotes, useBrainDump, EMPTY_TOP3, type Top3Item } from '@/lib/dayNotes';
@@ -52,6 +53,8 @@ export interface TodayBentoProps {
   getDay: (key: string) => DailyData;
   /** Primeiro dia que tem dado carregado (para o heatmap não mostrar furo falso). */
   dataStart: string;
+  /** false enquanto os meses anteriores ainda não chegaram. */
+  historyLoaded: boolean;
   streaks: Record<HabitKey, Streak>;
   overallScore: number;
   yesterdayScore: number;
@@ -832,6 +835,7 @@ export default function TodayBento(p: TodayBentoProps) {
       <HeroCard {...p} />
       <WaterCard {...p} />
       <Top3Card items={top3} onSave={next => save({ top3: next })} />
+      <AnnualCard uid={p.uid} today={p.today} goals={g} getDay={p.getDay} dataStart={p.dataStart} loaded={p.historyLoaded} />
       <HabitsCard lines={lines} streaks={p.streaks} busy={p.busy} />
       <StepsCard p={p} keys={last7} />
       <ReadingCard p={p} keys={last7} />

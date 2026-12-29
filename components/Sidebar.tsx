@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   Droplet, Film, HeartPulse, Home, BookOpen, Pill,
   LogOut, Calendar, Trophy, Target, KeyRound, X, Check,
-  Footprints, GraduationCap, Menu, Wind, Sprout, Tv, Gamepad2, UserRound, Swords, Users,
+  Footprints, GraduationCap, Menu, Wind, Sprout, Tv, Gamepad2, UserRound, Swords, Users, CalendarRange,
 } from 'lucide-react';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,6 +21,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Dashboard',  short: 'Início', href: '/',           icon: Home },
       { label: 'Calendário', href: '/calendario', icon: Calendar },
+      { label: 'Metas anuais', href: '/metas-anuais', icon: CalendarRange },
       { label: 'Recordes',   href: '/recordes',   icon: Trophy },
       { label: 'Rivalidade', href: '/rivalidade', icon: Swords },
     ],

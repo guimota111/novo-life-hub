@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import { IconBox, Tag } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { Droplet, Footprints, BookOpen, Dumbbell, Pill, GraduationCap, Save, CheckCircle2, Target } from 'lucide-react';
+import { Droplet, Footprints, BookOpen, Dumbbell, Pill, GraduationCap, Save, CheckCircle2, Target, CalendarRange } from 'lucide-react';
 
 interface GoalsForm {
   water_ml: number;
@@ -129,6 +130,7 @@ export default function MetasPage() {
       title="Metas Pessoais"
       subtitle="Personalize suas metas diárias e semanais"
       icon={Target}
+      right={<Link href="/metas-anuais" className="btn"><CalendarRange size={14} /> Metas anuais</Link>}
     >
       {saved && (
         <div className="flex items-center gap-3 border-2 border-done px-4 py-3 text-sm font-bold text-done">
