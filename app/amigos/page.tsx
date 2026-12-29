@@ -252,7 +252,7 @@ function NowView({ people, mine, filter, onAdded }: {
       {rows.length === 0 ? (
         <Empty>Nada em andamento por aqui. Veja as indicações ou a lista de cada pessoa.</Empty>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 2xl:grid-cols-2 3xl:grid-cols-3">
           {rows.map(({ person, item }) => (
             <ItemRow key={`${person.uid}-${item.key}-${item.status}`} item={item} mine={mine.get(item.key)} onAdded={onAdded}
               line={<><span className="text-ink">{person.displayName}</span> {STATUS_VERB[item.kind][item.status]}{item.date ? ` · ${fmtWhen(item.date)}` : ''}</>}
@@ -293,7 +293,7 @@ function TipsView({ people, mine, filter, onAdded }: {
       {tips.length === 0 ? (
         <Empty>Sem indicações novas por enquanto.</Empty>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 2xl:grid-cols-2 3xl:grid-cols-3">
           {tips.map(({ item, votes }) => (
             <ItemRow key={item.key} item={item} onAdded={onAdded} canAdd
               line={<>{KIND_LABEL[item.kind].one}{item.creator ? ` · ${item.creator}` : ''}</>}
@@ -358,7 +358,7 @@ function PersonView({ people, person, onPick, mine, filter, onAdded }: {
               </p>
             </div>
           )}
-          <ul className="space-y-2">
+          <ul className="grid gap-2 2xl:grid-cols-2 3xl:grid-cols-3">
             {common.map(item => (
               <ItemRow key={item.key} item={item}
                 line={<>{KIND_LABEL[item.kind].one}{item.creator ? ` · ${item.creator}` : ''}</>}
@@ -374,7 +374,7 @@ function PersonView({ people, person, onPick, mine, filter, onAdded }: {
       {groups.filter(g => g.list.length).map(g => (
         <Panel key={g.title}>
           <PanelTitle right={`${g.list.length}`}>{g.title}</PanelTitle>
-          <ul className="space-y-2">
+          <ul className="grid gap-2 2xl:grid-cols-2 3xl:grid-cols-3">
             {g.list.map(item => (
               <ItemRow key={item.key} item={item} mine={mine.get(item.key)} onAdded={onAdded}
                 line={<>{KIND_LABEL[item.kind].one}{item.progress ? ` · ${item.progress}` : ''}{item.date ? ` · ${fmtWhen(item.date)}` : ''}</>}

@@ -100,7 +100,7 @@ export default function PerfilPage() {
 
   return (
     <AppShell title="Perfil" subtitle="Seu apelido e convites para amigos" icon={UserRound}>
-      <div className="space-y-4">
+      <div className="grid items-start gap-4 2xl:grid-cols-2">
         <Panel>
           <PanelTitle icon={UserRound}>Apelido</PanelTitle>
           <p className="mb-3 text-sm font-medium text-ink-2">É o nome que seus amigos veem nas competições. Seus dados continuam privados.</p>

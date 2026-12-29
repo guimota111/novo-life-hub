@@ -179,6 +179,22 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   .lv4 { background: var(--c-done); }
   .lv-future { background: var(--paper-2); }
 
+  /* Heatmap do ano que preenche a largura: o quadradinho cresce com o espaço
+     do contêiner (.heat-fluid), entre --heat-min e --heat-max. No elemento de
+     dentro (.heat-grid) defina --heat-weeks (colunas) e --heat-side (px fixos
+     ao lado). Sem suporte a cqw, fica no tamanho mínimo. */
+  .heat-grid { --heat-cell: var(--heat-min, 10px); }
+  @supports (width: 1cqw) {
+    .heat-fluid { container-type: inline-size; }
+    .heat-grid {
+      --heat-cell: clamp(
+        var(--heat-min, 10px),
+        calc((100cqw - var(--heat-side, 0px)) / var(--heat-weeks, 53) - 3px),
+        var(--heat-max, 40px)
+      );
+    }
+  }
+
   /* Texturas suaves para vazio / bloqueado */
   .hatch       { background: repeating-linear-gradient(45deg, var(--paper-3) 0 6px, var(--paper-2) 6px 12px); }
   .hatch-dense { background: repeating-linear-gradient(45deg, #ddd2c1 0 3px, var(--paper-2) 3px 6px); }
@@ -205,7 +221,7 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   /* ── Dashboard em grade bento (página inicial, aba Hoje) ──────────────────
      Mesmas cores do Stepal; só muda a forma: cartões menores e interativos. */
   .bento {
-    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4;
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 3xl:grid-cols-6 4xl:grid-cols-8;
   }
   .bento-card {
     @apply relative flex min-w-0 flex-col rounded-card bg-paper p-4 shadow-card transition-shadow sm:p-5;
@@ -253,10 +269,6 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   }
   .btn-round-solid {
     @apply btn-round border-transparent bg-done text-white shadow-glow hover:bg-done hover:brightness-95;
-  }
-  /* Campo sem moldura dentro de uma linha (Top 3). */
-  .line-input {
-    @apply w-full min-w-0 bg-transparent py-1 text-base font-bold text-ink outline-none placeholder:text-ink-3 sm:text-sm;
   }
   .ring-track { stroke: var(--paper-3); }
   .ring-done { stroke: var(--c-done); transition: stroke-dashoffset 0.9s cubic-bezier(.2,.8,.2,1); }

@@ -467,6 +467,7 @@ export default function RecordesPage() {
         </div>
       )}
 
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2">
       {/* Records table */}
       <div className="border-2 border-ink bg-paper">
         <div className="hidden items-center gap-4 border-b-2 border-ink px-4 py-2.5 lg:grid lg:grid-cols-[1fr_auto_auto_auto] sm:px-5">
@@ -525,10 +526,11 @@ export default function RecordesPage() {
         </div>
       </div>
 
+      <div className="space-y-4 sm:space-y-5">
       {/* Totals */}
       <div className="panel">
         <h2 className="panel-title">Totais Acumulados</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-3">
           {[
             { label: 'Passos',      value: loading ? '—' : totals.steps.toLocaleString('pt-BR'),  icon: Footprints },
             { label: 'Distância',   value: loading ? '—' : `${totals.km} km`,                     icon: Ruler },
@@ -569,6 +571,9 @@ export default function RecordesPage() {
         </div>
       )}
 
+      </div>
+      </div>
+
       {/* Trophy gallery */}
       <div className="panel">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -586,7 +591,7 @@ export default function RecordesPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11 3xl:grid-cols-[repeat(16,minmax(0,1fr))]">
           {TROPHIES.map((t) => {
             const Icon  = t.icon;
             const earned = t.canCheck ? earnedKeys.has(t.key) : false;

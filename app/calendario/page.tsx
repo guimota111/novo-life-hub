@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type CSSProperties } from 'react';
 import AppShell from '@/components/AppShell';
 import { Score, Track, LEVEL_CLASS, level, cx } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
@@ -258,16 +258,16 @@ export default function CalendarioPage() {
               ))}
             </div>
           ) : (
-            <div className="-mx-1 overflow-x-auto px-1">
+            <div className="heat-fluid -mx-1 overflow-x-auto px-1">
               <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-label text-ink-3 sm:hidden">deslize para o lado →</p>
-              <div className="min-w-max">
+              <div className="heat-grid min-w-max" style={{ '--heat-weeks': yearWeeks.length, '--heat-side': '180px', '--heat-max': '22px' } as CSSProperties}>
 
                 {/* Month labels row */}
                 <div className="mb-2 flex">
                   <div className="sticky left-0 z-10 w-24 shrink-0 bg-paper sm:w-28" />
                   <div className="flex gap-[3px]">
                     {yearWeeks.map((_, wi) => (
-                      <div key={wi} className="w-2.5 shrink-0 font-mono text-[9px] font-semibold uppercase leading-none text-ink-2">
+                      <div key={wi} className="w-[var(--heat-cell)] shrink-0 whitespace-nowrap font-mono text-[9px] font-semibold uppercase leading-none text-ink-2">
                         {monthLabels[wi] ?? ''}
                       </div>
                     ))}
@@ -298,7 +298,7 @@ export default function CalendarioPage() {
                             <div key={wi} className="flex flex-col gap-[3px]">
                               {week.map((cell, di) => {
                                 if (!cell) {
-                                  return <div key={di} className="h-2.5 w-2.5" />;
+                                  return <div key={di} className="h-[var(--heat-cell)] w-[var(--heat-cell)]" />;
                                 }
                                 const data = logs[cell.key];
                                 const done = data ? h.done(data, goals) : false;
@@ -312,7 +312,7 @@ export default function CalendarioPage() {
                                     onClick={() => cell.isPast && setSelectedDay(isSelected ? null : cell.key)}
                                     disabled={isFuture}
                                     className={cx(
-                                      'cell h-2.5 w-2.5 transition-all',
+                                      'cell h-[var(--heat-cell)] w-[var(--heat-cell)] transition-all',
                                       isFuture ? 'lv-future cursor-default' : cellLevel(done),
                                       !isFuture && 'hover:outline hover:outline-1 hover:outline-ink',
                                       (isSelected || cell.isToday) && 'today-ring relative z-[1]',
@@ -339,9 +339,9 @@ export default function CalendarioPage() {
                   <div className="sticky left-0 z-10 w-24 shrink-0 bg-paper sm:w-28" />
                   <div className="flex gap-[3px]">
                     {yearWeeks.map((_, wi) => (
-                      <div key={wi} className="flex w-2.5 flex-col gap-[3px]">
+                      <div key={wi} className="flex w-[var(--heat-cell)] flex-col gap-[3px]">
                         {[0,1,2,3,4,5,6].map(di => (
-                          <div key={di} className="h-2.5 w-2.5 text-center font-mono text-[7px] font-semibold leading-[10px] text-ink-2">
+                          <div key={di} className="h-[var(--heat-cell)] w-[var(--heat-cell)] text-center font-mono text-[7px] font-semibold leading-[10px] text-ink-2">
                             {wi === 0 && (di === 0 || di === 2 || di === 4) ? DOW_LABELS[di].charAt(0) : ''}
                           </div>
                         ))}

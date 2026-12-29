@@ -493,6 +493,8 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
     );
   };
 
+  const wideTimeline = tlScale === 'year' || tlScale === 'all';
+
   const statusOptions = cfg.statuses.map(s => ({ value: s.value, label: s.label }));
 
   const formFields = (
@@ -584,6 +586,9 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
         <Button className="ml-auto" size="sm" onClick={loadData} title="Atualizar"><RefreshCw size={12} /> Atualizar</Button>
       </div>
 
+      {/* Tela larga: listas lado a lado; sozinha, a lista ocupa a linha toda */}
+      {(active.length > 0 || queued.length > 0) && (
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2 2xl:[&>:only-child]:col-span-2">
       {/* Em andamento */}
       {active.length > 0 && (
         <div className="panel">
@@ -600,12 +605,17 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
         </div>
       )}
 
+      </div>
+      )}
+
       {items.length === 0 && (
         <Empty>{cfg.none} {cfg.singular} ainda. Adicione {cfg.article === 'a' ? 'a primeira' : 'o primeiro'}.</Empty>
       )}
 
+      {/* Tela larga: o ano precisa da linha toda; mês e trimestre dividem com as estatísticas */}
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2">
       {/* Linha do tempo */}
-      <div className="panel">
+      <div className={cx('panel min-w-0', wideTimeline && '2xl:col-span-2')}>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <Seg value={tlScale} onChange={setTlScale} options={[
             { value: 'month', label: 'Mês' }, { value: 'quarter', label: 'Trim.' }, { value: 'year', label: 'Ano' }, { value: 'all', label: 'Tudo' },
@@ -657,7 +667,7 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
         <Seg grow className="mb-4" value={statView} onChange={setStatView} options={[
           { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mês' }, { value: 'year', label: 'Ano' },
         ]} />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 2xl:grid-cols-2 3xl:grid-cols-4">
           <StatTile label={`${cfg.plural} ${cfg.doneAdjPlural}`} value={stats.count} />
           <StatTile label={cfg.metric.totalLabel} value={cfg.metric.format(stats.total)} />
           <StatTile label="Nota média" value={stats.avg > 0 ? `${stats.avg}/10` : '–'} />
@@ -697,7 +707,7 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
       </div>
 
       {/* Concluídos por ano */}
-      <div className="panel">
+      <div className={cx('panel min-w-0', !wideTimeline && '2xl:col-span-2')}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Button size="icon" onClick={() => setListYear(y => y - 1)} aria-label="Ano anterior"><ChevronLeft size={14} /></Button>
@@ -737,6 +747,8 @@ export default function MediaPage({ kind }: { kind: MediaKind }) {
         {doneInYear.length === 0 && (
           <p className="label-muted py-2 text-center">{cfg.none} {cfg.singular} {cfg.doneAdj} em {listYear}.</p>
         )}
+      </div>
+
       </div>
 
       {/* Abandonados */}

@@ -130,6 +130,7 @@ export default function MeditacaoPage() {
         ))}
       </div>
 
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2">
       {/* Timer / Entry card */}
       <Panel>
         <PanelTitle icon={Wind} right={
@@ -289,6 +290,7 @@ export default function MeditacaoPage() {
           </div>
         )}
       </Panel>
+      </div>
 
     </div>
   );

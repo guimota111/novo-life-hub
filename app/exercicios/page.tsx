@@ -253,6 +253,7 @@ export default function ExerciciosPage() {
             <StatTile label={MONTH_PT_FULL[(viewDate.getMonth() + 11) % 12]} value={`${prevMonthCnt} dias`} icon={Check} />
           </div>
 
+          <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* Calendar */}
           <Panel>
             {/* Month navigator */}
@@ -353,6 +354,7 @@ export default function ExerciciosPage() {
               </div>
             </div>
           </Panel>
+          </div>
         </div>
       )}
 
@@ -450,7 +452,7 @@ export default function ExerciciosPage() {
               <Loader2 size={24} className="animate-spin text-ink" />
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
               {aerobicStats.map(stat => {
                 const Icon = stat.icon;
                 if (stat.count === 0) return (

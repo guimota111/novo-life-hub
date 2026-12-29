@@ -1,17 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { ElementType, ReactNode } from 'react';
 import {
-  Droplet, Footprints, BookOpen, Dumbbell, Pill, GraduationCap, Wind, Check,
-  Flame, Minus, Plus, ListChecks, Target, PenLine, Brain, X, Repeat,
-  Radar, CalendarDays, Sparkles, Lightbulb, TrendingUp, TrendingDown, ChevronRight,
+  Droplet, Footprints, BookOpen, Dumbbell, Pill, GraduationCap, Wind, Check, Flame,
+  Minus, Plus, ListChecks, Brain, X, Repeat, Radar, CalendarDays, Sparkles,
+  TrendingUp, TrendingDown, ChevronRight,
 } from 'lucide-react';
 import AnnualCard from '@/components/dashboard/AnnualCard';
 import TamagochiCompanion from '@/components/TamagochiCompanion';
 import { Track, barState, cx, level, LEVEL_CLASS } from '@/components/ui';
-import { useDayNotes, useBrainDump, EMPTY_TOP3, type Top3Item } from '@/lib/dayNotes';
 
 // Aba "Hoje" do dashboard em grade bento: cartões menores, cada um com um
 // desenho próprio (copo que enche, anéis, barras da semana, radar, heatmap)
@@ -165,7 +164,7 @@ function Dots({ values }: { values: number[] }) {
 
 function HeroCard(p: TodayBentoProps) {
   return (
-    <section className="bento-card sm:col-span-2" style={{ animationDelay: '0ms' }}>
+    <section className="bento-card sm:col-span-2 3xl:-order-1" style={{ animationDelay: '0ms' }}>
       <CardHead icon={Sparkles} title="Progresso de hoje" meta={<Delta cur={p.overallScore} prev={p.yesterdayScore} fmt={v => `${v}%`} />} />
       <div className="flex items-center gap-4 sm:gap-6">
         <Ring value={p.overallScore} size={124} stroke={13}>
@@ -221,7 +220,7 @@ function WaterCard(p: TodayBentoProps) {
   const H = 84; const top = 8;
   const waterH = (fill / 100) * H;
   return (
-    <section className="bento-card" style={{ animationDelay: '40ms' }}>
+    <section className="bento-card sm:col-span-2" style={{ animationDelay: '40ms' }}>
       <CardHead icon={Droplet} title="Água" meta={<Link href="/hidratacao" className="hover:text-ink">ver mais</Link>} />
       <div className="flex items-center gap-4">
         <div className="relative shrink-0">
@@ -277,56 +276,6 @@ function WaterCard(p: TodayBentoProps) {
         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ink-2"><Flame size={11} /> {p.streaks.water.count}{p.streaks.water.capped ? '+' : ''} dias</span>
         <Delta cur={ml} prev={p.yesterdayData.water_ml} fmt={v => `${fmtNum(v)} ml`} />
       </div>
-    </section>
-  );
-}
-
-// ── Top 3 do dia ─────────────────────────────────────────────────────────────
-
-const TOP3_HINT = ['A coisa mais importante', 'Depois esta', 'E esta'];
-
-function Top3Card({ items, onSave }: { items: Top3Item[]; onSave: (next: Top3Item[]) => void }) {
-  const [draft, setDraft] = useState<Top3Item[]>(items);
-  const editing = useRef(false);
-  useEffect(() => { if (!editing.current) setDraft(items); }, [items]);
-  const done = draft.filter(i => i.t.trim() && i.d).length;
-  const filled = draft.filter(i => i.t.trim()).length;
-
-  const commit = (next: Top3Item[]) => { setDraft(next); onSave(next); };
-
-  return (
-    <section className="bento-card" style={{ animationDelay: '80ms' }}>
-      <CardHead icon={Target} title="Top 3 do dia" meta={filled ? `${done}/${filled} feitas` : 'o que importa hoje'} />
-      <ul className="divide-y divide-rule-soft">
-        {draft.map((it, i) => (
-          <li key={i} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
-            <button
-              type="button"
-              className={cx('check-circle', it.d && 'is-done')}
-              aria-pressed={it.d}
-              aria-label={it.d ? 'Desmarcar' : 'Marcar como feita'}
-              disabled={!it.t.trim()}
-              onClick={() => commit(draft.map((x, j) => (j === i ? { ...x, d: !x.d } : x)))}
-            >
-              {it.d && <Check size={14} strokeWidth={3.2} />}
-            </button>
-            <input
-              className={cx('line-input', it.d && 'text-ink-2 line-through')}
-              value={it.t}
-              maxLength={80}
-              placeholder={TOP3_HINT[i]}
-              aria-label={`Prioridade ${i + 1}`}
-              onFocus={() => { editing.current = true; }}
-              onChange={e => setDraft(draft.map((x, j) => (j === i ? { ...x, t: e.target.value } : x)))}
-              onBlur={() => {
-                editing.current = false;
-                if (draft[i].t !== items[i]?.t) commit(draft.map((x, j) => (j === i ? { ...x, t: x.t.trim(), d: x.t.trim() ? x.d : false } : x)));
-              }}
-              onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-            />
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -634,94 +583,6 @@ function BalanceCard({ lines }: { lines: HabitLine[] }) {
   );
 }
 
-// ── Uma linha por dia ────────────────────────────────────────────────────────
-
-function OneLineCard({ value, recent, onSave }: { value: string; recent: { key: string; line: string }[]; onSave: (v: string) => void }) {
-  const [draft, setDraft] = useState(value);
-  const editing = useRef(false);
-  const [saved, setSaved] = useState(false);
-  useEffect(() => { if (!editing.current) setDraft(value); }, [value]);
-  const fmtKey = (k: string) => { const d = new Date(k + 'T12:00:00'); return `${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d.getDay()]} ${d.getDate()}`; };
-  return (
-    <section className="bento-card sm:col-span-2" style={{ animationDelay: '520ms' }}>
-      <CardHead icon={PenLine} title="Uma linha por dia" meta={saved ? 'salvo' : undefined} />
-      <textarea
-        className="input min-h-[64px] resize-none"
-        rows={2}
-        maxLength={240}
-        placeholder="O que vale lembrar de hoje?"
-        value={draft}
-        onFocus={() => { editing.current = true; setSaved(false); }}
-        onChange={e => setDraft(e.target.value)}
-        onBlur={() => {
-          editing.current = false;
-          const v = draft.trim();
-          if (v !== value) { onSave(v); setSaved(true); }
-        }}
-      />
-      {recent.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
-          {recent.map(r => (
-            <li key={r.key} className="flex gap-3 text-[13px] font-semibold text-ink-2">
-              <span className="w-12 shrink-0 font-extrabold capitalize text-ink-2">{fmtKey(r.key)}</span>
-              <span className="min-w-0">{r.line}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-// ── Esvaziar a cabeça ────────────────────────────────────────────────────────
-
-function BrainDumpCard({ text, onSave }: { text: string; onSave: (v: string) => void }) {
-  const [draft, setDraft] = useState('');
-  const items = text.split('\n').map(s => s.trim()).filter(Boolean);
-  const addLines = () => {
-    const extra = draft.split('\n').map(s => s.trim()).filter(Boolean);
-    if (!extra.length) return;
-    onSave([...items, ...extra].join('\n'));
-    setDraft('');
-  };
-  const remove = (i: number) => onSave(items.filter((_, j) => j !== i).join('\n'));
-  return (
-    <section className="bento-card sm:col-span-2" style={{ animationDelay: '560ms' }}>
-      <CardHead icon={Lightbulb} title="Esvaziar a cabeça" meta="uma ideia por linha" />
-      <div className="flex items-end gap-2">
-        <textarea
-          className="input min-h-[44px] flex-1 resize-none"
-          rows={1}
-          maxLength={500}
-          placeholder="ligar para o contador…"
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addLines(); } }}
-        />
-        <button type="button" className="btn-round-solid" onClick={addLines} disabled={!draft.trim()} aria-label="Guardar ideia">
-          <Plus size={16} strokeWidth={2.6} />
-        </button>
-      </div>
-      {items.length > 0 ? (
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {items.map((it, i) => (
-            <li key={`${i}-${it}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-dashed border-rule bg-paper-2 py-1 pl-3 pr-1 text-[13px] font-bold text-ink"
-              style={{ borderRadius: 9999 }}>
-              <span className="truncate">{it}</span>
-              <button type="button" onClick={() => remove(i)} aria-label={`Riscar "${it}"`}
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-paper-3 hover:text-ink">
-                <X size={12} strokeWidth={2.6} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-[13px] font-bold text-ink-2">Nada guardado. Escreva o que está ocupando a cabeça e tire daqui quando resolver.</p>
-      )}
-    </section>
-  );
-}
-
 // ── Heatmap dos últimos meses ────────────────────────────────────────────────
 
 function HeatmapCard({ p }: { p: TodayBentoProps }) {
@@ -788,11 +649,6 @@ export default function TodayBento(p: TodayBentoProps) {
 
   // Últimos 7 dias, terminando hoje.
   const last7 = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDay(p.today, i - 6)), [p.today]);
-  const prev3 = useMemo(() => [shiftDay(p.today, -3), shiftDay(p.today, -1)], [p.today]);
-
-  const { notes, recent, save } = useDayNotes(p.uid, p.today, prev3);
-  const brain = useBrainDump(p.uid);
-
   const week = (get: (d: DailyData) => number, goal: number) => last7.map(k => pct(get(p.getDay(k)), goal));
   const yesterdayBool = (done: boolean) => (
     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ink-2">
@@ -825,16 +681,10 @@ export default function TodayBento(p: TodayBentoProps) {
       delta: <Delta cur={t.meditation_minutes} prev={y.meditation_minutes} fmt={fmtMin} /> },
   ];
 
-  const top3 = (notes.top3 && notes.top3.length === 3 ? notes.top3 : EMPTY_TOP3);
-  // Busca de [hoje-3, ontem]: mostra as linhas dos três dias anteriores.
-  const recentLines = Object.keys(recent).filter(k => k < p.today && recent[k]?.line).sort().reverse().slice(0, 3)
-    .map(k => ({ key: k, line: recent[k]!.line! }));
-
   return (
     <div className="bento">
       <HeroCard {...p} />
       <WaterCard {...p} />
-      <Top3Card items={top3} onSave={next => save({ top3: next })} />
       <AnnualCard uid={p.uid} today={p.today} goals={g} getDay={p.getDay} dataStart={p.dataStart} loaded={p.historyLoaded} />
       <HabitsCard lines={lines} streaks={p.streaks} busy={p.busy} />
       <StepsCard p={p} keys={last7} />
@@ -844,8 +694,6 @@ export default function TodayBento(p: TodayBentoProps) {
       <BalanceCard lines={lines} />
       <BodyWeekCard p={p} />
       <HeatmapCard p={p} />
-      <OneLineCard value={notes.line ?? ''} recent={recentLines} onSave={v => save({ line: v })} />
-      <BrainDumpCard text={brain.text} onSave={brain.save} />
     </div>
   );
 }

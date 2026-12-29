@@ -49,7 +49,7 @@ export default function AnnualCard({ uid, today, goals, getDay, dataStart, loade
   }, [targets, older.logs, loaded, year, thisYear, dataStart, today, goals, getDay]);
 
   return (
-    <section className="bento-card sm:col-span-2 lg:col-span-4">
+    <section className="bento-card sm:col-span-2 lg:col-span-4 3xl:-order-1">
       <div className="card-head">
         <span className="card-chip"><CalendarRange size={14} strokeWidth={2.6} /></span>
         <span className="label">Metas de {year}</span>

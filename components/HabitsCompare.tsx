@@ -150,7 +150,7 @@ export default function HabitsCompare() {
       {!feed ? (
         <Panel><p className="label-muted">{error ? 'Não carregou.' : 'Carregando…'}</p></Panel>
       ) : (
-        <>
+        <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2">
           <Panel>
             <PanelTitle icon={Trophy} right={`${fmtDay(days[0])} a ${fmtDay(days[days.length - 1])}`}>
               {metricDef.label}
@@ -186,7 +186,7 @@ export default function HabitsCompare() {
           ) : me && rival && (
             <Duel me={me} rival={rival} others={others} onPick={setRivalId} days={days} metric={metric} />
           )}
-        </>
+        </div>
       )}
     </div>
   );
