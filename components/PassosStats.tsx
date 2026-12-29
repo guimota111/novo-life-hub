@@ -416,6 +416,7 @@ export default function PassosStats() {
         <StatTile label="Total percorrido" value={`${totalKmAllTime.toFixed(0)} km`} sub="desde o início" icon={Ruler} />
       </div>
 
+      <div className="grid gap-4 sm:gap-5 2xl:grid-cols-2">
       {/* Period analysis */}
       <Panel>
         {/* Tabs */}
@@ -518,6 +519,8 @@ export default function PassosStats() {
           <span className="flex items-center gap-1.5"><span className="cell lv0 h-3 w-3" /> Sem dados</span>
         </div>
       </Panel>
+
+      </div>
 
       {/* Health Auto Export setup */}
       <Panel>

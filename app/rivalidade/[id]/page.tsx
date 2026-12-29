@@ -83,6 +83,7 @@ export default function RivalryDetailPage() {
 
         {data && metric && (
           <>
+            <div className="grid items-start gap-4 2xl:grid-cols-2 2xl:[&>:only-child]:col-span-2">
             <Panel>
               <PanelTitle icon={Crown} right={`${data.memberCount} participante${data.memberCount > 1 ? 's' : ''}`}>Ranking</PanelTitle>
               <p className="mb-3 text-xs font-medium text-ink-3">{metric.description}</p>
@@ -111,6 +112,7 @@ export default function RivalryDetailPage() {
                 <CumulativeChart data={data} colors={colors} />
               </Panel>
             )}
+            </div>
 
             <div className="flex flex-wrap gap-2">
               {data.status !== 'finished' && (

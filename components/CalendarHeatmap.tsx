@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTapToggle } from '@/lib/useTapToggle';
 
 const DAY_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']; // Seg..Dom
@@ -62,7 +62,8 @@ export default function CalendarHeatmap({
     return cols;
   }, [gridStart, weeks]);
 
-  const CELL = 13;
+  // Tamanho do quadradinho na grade do ano: cresce com a largura (globals.css).
+  const CELL = 'var(--heat-cell)';
   const GAP = 3;
   const isMonthGrid = weeks <= 6;
 
@@ -139,11 +140,17 @@ export default function CalendarHeatmap({
   }
 
   return (
-    <div ref={tap.ref} className="overflow-x-auto">
-      <div style={{ minWidth: weeks * (CELL + GAP) + 28 }}>
+    <div ref={tap.ref} className="heat-fluid overflow-x-auto">
+      <div
+        className="heat-grid"
+        style={{
+          '--heat-weeks': weeks, '--heat-side': '28px', '--heat-min': '13px',
+          minWidth: `calc(${weeks} * (${CELL} + ${GAP}px) + 28px)`,
+        } as CSSProperties}
+      >
         <div className="relative mb-1 ml-7" style={{ height: 12 }}>
           {monthLabels.map((m, i) => (
-            <span key={i} className="absolute font-mono text-[9px] font-semibold uppercase text-ink-2" style={{ left: m.colIndex * (CELL + GAP) }}>
+            <span key={i} className="absolute font-mono text-[9px] font-semibold uppercase text-ink-2" style={{ left: `calc(${m.colIndex} * (${CELL} + ${GAP}px))` }}>
               {m.label}
             </span>
           ))}
@@ -151,7 +158,7 @@ export default function CalendarHeatmap({
         <div className="flex gap-[3px]">
           <div className="flex flex-col gap-[3px]" style={{ width: 20 }}>
             {DAY_LETTERS.map((d, i) => (
-              <span key={i} className="font-mono text-[9px] font-semibold text-ink-2" style={{ height: CELL, lineHeight: `${CELL}px` }}>
+              <span key={i} className="font-mono text-[9px] font-semibold text-ink-2" style={{ height: CELL, lineHeight: CELL }}>
                 {i % 2 === 0 ? d : ''}
               </span>
             ))}

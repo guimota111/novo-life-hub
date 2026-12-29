@@ -132,6 +132,7 @@ export default function TreinosTab({ onGymDaysChanged }: Props) {
             <StatTile label="Último treino"   value={summary.last ? fmtDatePt(summary.last.date) : '—'} icon={PenLine} sub={summary.last?.templateName} />
           </div>
 
+          <div className="grid items-start gap-4 2xl:grid-cols-2 2xl:[&>:only-child]:col-span-2">
           {/* recordes recentes */}
           {summary.events.length > 0 && (
             <Panel>
@@ -198,6 +199,7 @@ export default function TreinosTab({ onGymDaysChanged }: Props) {
               </button>
             )}
           </Panel>
+          </div>
         </>
       )}
     </div>

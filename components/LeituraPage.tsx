@@ -772,6 +772,7 @@ export default function LeituraPage() {
         </Button>
       </div>
 
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2 2xl:[&>:only-child]:col-span-2">
       {/* Currently reading */}
       {readingBooks.length > 0 && (
         <Panel>
@@ -864,6 +865,8 @@ export default function LeituraPage() {
         )}
       </Panel>
 
+      </div>
+
       {/* Timeline */}
       <Panel>
         {/* Scale tabs + navigation */}
@@ -951,6 +954,7 @@ export default function LeituraPage() {
         )}
       </Panel>
 
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2">
       {/* Statistics */}
       <Panel>
         <PanelTitle>Estatísticas</PanelTitle>
@@ -967,7 +971,7 @@ export default function LeituraPage() {
           ]}
         />
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-2 3xl:grid-cols-4">
           {[
             { label: 'Total de páginas', value: statPages.total.toLocaleString('pt-BR') },
             { label: 'Média/dia',        value: `${statPages.avg}` },
@@ -1078,6 +1082,7 @@ export default function LeituraPage() {
           <Empty>Nenhum livro finalizado em {showFinishedYear}.</Empty>
         )}
       </Panel>
+      </div>
 
       {/* ── Modals ── */}
 

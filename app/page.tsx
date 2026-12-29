@@ -797,8 +797,9 @@ export default function Page() {
               </p>
             )}
 
-            {/* Quantitative habits — bar charts */}
-            <div className="grid gap-4 sm:grid-cols-2">
+            {/* Tela larga: 4 gráficos em cima, 1 gráfico + 2 fitas embaixo */}
+            <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-12 2xl:[&>*]:col-span-3 2xl:[&>*:nth-child(n+5)]:col-span-4">
+              {/* Quantitative habits — bar charts */}
               <WeekBarChart
                 label="Água" icon={Droplet}
                 weekDates={displayWeekDates} today={today}
@@ -839,10 +840,8 @@ export default function Page() {
                 formatTotal={fmtStudy}
                 prevTotal={prevTotalFor(d => d.meditation_minutes)}
               />
-            </div>
 
-            {/* Boolean habits — day strips */}
-            <div className="grid gap-4 sm:grid-cols-2">
+              {/* Boolean habits — day strips */}
               <div className="panel">
                 <ChartTitle icon={Dumbbell} label="Academia" right={<span className="text-sm text-ink">{gymDaysDisplay}/{goals.gym_days_per_week} dias</span>} />
                 <div className="mb-3 text-right">
@@ -946,7 +945,7 @@ export default function Page() {
             {!monthFetched ? (
               <p className="label-muted text-center">Carregando dados do mês...</p>
             ) : (
-              <div className="space-y-4">
+              <div className="grid gap-4 2xl:grid-cols-6 2xl:[&>*]:col-span-3 2xl:[&>*:nth-child(-n+3)]:col-span-2 2xl:[&>*:last-child]:col-span-6">
                 <MonthBarChart
                   label="Água" icon={Droplet}
                   dates={dispDates} today={today} goal={goals.water_ml}
@@ -1003,7 +1002,7 @@ export default function Page() {
                   <p className="mb-4 mt-1 text-xs font-medium text-ink-2">
                     Projeção pelo ritmo dos primeiros {daysElapsed} {daysElapsed === 1 ? 'dia' : 'dias'} · comparado com {monthCompareLabel}
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-7">
                     {monthTotalsItems.map(item => {
                       const Icon = item.icon;
                       const projected = item.cur * projFactor;
@@ -1089,7 +1088,7 @@ export default function Page() {
                             </div>
                             <div className="flex gap-5">
                               {monthCols.map(c => (
-                                <div key={c.key} className={cx('w-24 shrink-0', c.isCurrent && 'border-l-2 border-ink pl-2')}>
+                                <div key={c.key} className={cx('w-24 shrink-0 lg:w-auto lg:min-w-24 lg:flex-1', c.isCurrent && 'border-l-2 border-ink pl-2')}>
                                   <p className="label-muted mb-1">{c.label}</p>
                                   <p className="num text-sm text-ink">{row.fmt(row.get(c.stats))}</p>
                                   {c.projected && (
@@ -1215,7 +1214,7 @@ export default function Page() {
               return (
                 <div className="panel">
                   <p className="label mb-4">Totais do ano</p>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-7">
                     {[
                       { label: 'Água consumida', icon: Droplet, value: `${fmtNum(Math.round(water / 1000))} litros` },
                       { label: 'Passos dados', icon: Footprints, value: fmtNum(steps) },

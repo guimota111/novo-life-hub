@@ -17,6 +17,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Monitores grandes: o conteúdo ocupa a largura toda (AppShell) e os
+      // cartões se dividem em mais colunas.
+      screens: { '3xl': '1800px', '4xl': '2300px' },
       colors: {
         ink: {
           DEFAULT: 'var(--ink)',

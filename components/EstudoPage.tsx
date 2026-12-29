@@ -382,6 +382,8 @@ export default function EstudoPage() {
   }
 
   // ── loading ───────────────────────────────────────────────────────────────
+  const wideTimeline = tlScale === 'year' || tlScale === 'all';
+
   if (loading) {
     return <div className="flex h-48 items-center justify-center font-mono text-sm font-semibold text-ink-2">Carregando...</div>;
   }
@@ -442,7 +444,7 @@ export default function EstudoPage() {
 
       {/* Area summary cards */}
       {areas.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-6">
           {areas.map(area => {
             const stats = areaStats[area.id] ?? { totalMin: 0, sessionCount: 0 };
             const active = filterArea === area.id;
@@ -474,9 +476,11 @@ export default function EstudoPage() {
         </Panel>
       )}
 
+      {/* Tela larga: o ano precisa da linha toda; mês e trimestre dividem com as estatísticas */}
+      <div className="grid items-start gap-4 sm:gap-5 2xl:grid-cols-2">
       {/* Timeline */}
       {areas.length > 0 && (
-        <Panel>
+        <Panel className={cx('min-w-0', wideTimeline && '2xl:col-span-2')}>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <Seg<TlScale>
               value={tlScale}
@@ -580,7 +584,7 @@ export default function EstudoPage() {
           ]}
         />
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-2 3xl:grid-cols-4">
           {[
             { label: 'Sessões',         value: String(statData.count) },
             { label: 'Horas estudadas', value: fmtDuration(statData.totalMin) },
@@ -634,7 +638,7 @@ export default function EstudoPage() {
       </Panel>
 
       {/* Session history */}
-      <Panel>
+      <Panel className={cx('min-w-0', areas.length > 0 && !wideTimeline && '2xl:col-span-2')}>
         <PanelTitle right={filterArea ? (
           <Button size="sm" onClick={() => setFilterArea(null)}>Limpar filtro</Button>
         ) : undefined}>
@@ -709,6 +713,7 @@ export default function EstudoPage() {
           </div>
         )}
       </Panel>
+      </div>
 
       {/* ── Modals ── */}
 

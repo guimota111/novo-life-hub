@@ -293,7 +293,7 @@ export default function HidratacaoPage() {
       </Panel>
 
       {/* ── Week + Month charts ── */}
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2 2xl:grid-cols-3">
 
         {/* Week */}
         <Panel>
@@ -338,10 +338,9 @@ export default function HidratacaoPage() {
             ))}
           </div>
         </Panel>
-      </div>
 
       {/* ── Year chart ── */}
-      <Panel>
+      <Panel className="lg:col-span-2 2xl:col-span-1">
         <PanelTitle right={`média diária por mês · meta ${fmtMl(META)}/dia`}>
           {new Date().getFullYear()}
         </PanelTitle>
@@ -349,7 +348,7 @@ export default function HidratacaoPage() {
           Média de {fmtMl(yearData[curMonth]?.value ?? 0)}/dia este mês
         </p>
 
-        <BarChart data={yearData} maxVal={yearMax} goalVal={META} height={100} />
+        <BarChart data={yearData} maxVal={yearMax} goalVal={META} height={90} />
 
         <div className="mt-2 flex gap-1">
           {yearData.map(d => (
@@ -362,6 +361,7 @@ export default function HidratacaoPage() {
           ))}
         </div>
       </Panel>
+      </div>
 
       {/* ── Retroactive form ── */}
       <div className="panel p-0 sm:p-0">

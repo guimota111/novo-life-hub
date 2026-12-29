@@ -81,6 +81,15 @@ valendo e agora significam:
   registre em `PAGE_MASCOT` dentro de `components/AppShell.tsx`.
 - Áreas de estudo usam cores próprias fixas, listadas nos próprios componentes.
 
+## Telas largas
+
+O conteúdo ocupa toda a largura da tela (`AppShell` não tem largura máxima). Para
+os cartões não ficarem só esticados, eles se dividem em mais colunas: `2xl`
+(1536 px), `3xl` (1800 px) e `4xl` (2300 px), estes dois definidos em
+`tailwind.config.ts`. Página nova com cartões empilhados: agrupe-os numa grade
+`2xl:grid-cols-2`. Heatmap do ano usa `heat-fluid` + `heat-grid`
+(`app/globals.css`), que aumentam o quadradinho até preencher a linha.
+
 ## Dashboard em grade bento (aba Hoje)
 
 A aba **Hoje** de `app/page.tsx` é montada por `components/dashboard/TodayBento.tsx`
@@ -115,7 +124,7 @@ diretas. As cores continuam as do Stepal; o redesign mexeu só na forma.
 
 | Classe | Uso |
 | --- | --- |
-| `bento` | Grade: 1 coluna no celular, 2 no tablet, 4 no desktop |
+| `bento` | Grade: 1 coluna no celular, 2 no tablet, 4 no desktop, 6 a partir de 1800 px e 8 a partir de 2300 px |
 | `bento-card` | Cartão da grade (entra com `card-in`) |
 | `card-head`, `card-chip`, `card-meta` | Cabeçalho: chip verde com ícone, rótulo, meta à direita |
 | `big-num` | Número grande que encolhe com a tela (`clamp`) |
